@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#241044">
-<title>Digimap | Dashboard Performa Pembelajaran</title>
+<title>Digimap | Laporan Ringkasan Evaluasi Staff</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -138,6 +138,18 @@ main{max-width:1500px;margin:18px auto;padding:0 clamp(12px,3vw,36px) 44px}
 .kpi .value{font-size:clamp(22px,3vw,32px);font-weight:900;color:var(--purple);margin-top:6px;line-height:1.1}
 .kpi.alert-card .value{color:#dc2626}
 .kpi .sub{font-size:11px;color:var(--muted);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpi-breakdown{
+  display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;
+}
+.kpi-chip{
+  font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:999px;
+  font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:4px;
+}
+.kpi-chip.c80{background:#fef3c7;color:#92400e}
+.kpi-chip.c90{background:#dcfce7;color:#166534}
+.kpi-chip.c100{background:#ede7f6;color:#482078}
+.kpi-chip.clow{background:#fee2e2;color:#b91c1c}
+
 
 .content{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
 .section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
@@ -282,11 +294,11 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
     <div class="head-controls">
       <div class="tabs" role="tablist">
         <button class="tab active" data-mode="gs" role="tab" aria-selected="true">GS Digimap</button>
+        <button class="tab" data-mode="remidi" role="tab" aria-selected="false">GS Remidi</button>
         <button class="tab" data-mode="ns" role="tab" aria-selected="false">NS Digimap</button>
       </div>
       <div class="ctrl-group">
         <button class="btn ghost" id="resetFilter" type="button">Reset Filter</button>
-        <button class="btn ghost" id="refresh" type="button">↻ Perbarui Data</button>
         <div class="status" id="connection">● MEMERIKSA...</div>
       </div>
     </div>
@@ -301,6 +313,8 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
       <div class="field" id="trainerField"><label for="trainer">TRAINER HO</label><select id="trainer"><option value="">Semua Trainer HO</option></select></div>
       <div class="field" id="periodField" style="display:none"><label for="period">PERIODE</label><select id="period"><option value="">Semua Periode</option></select></div>
       <div class="field" id="topicField" style="display:none"><label for="topic">TOPIK EVALUASI</label><select id="topic"><option value="">Semua Topik</option></select></div>
+      <div class="field" id="statusField" style="display:none"><label for="statusFilter">STATUS REMIDI</label><select id="statusFilter"><option value="">Semua Status</option></select></div>
+      <div class="field" id="remidiTopicField" style="display:none"><label for="remidiTopic">TOPIC REMIDI</label><select id="remidiTopic"><option value="">Semua Topic</option></select></div>
     </div>
   </section>
 
@@ -332,6 +346,7 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
       </div>
       <div class="value" id="kStaff">—</div>
       <div class="sub" id="kStaffSub">Jumlah peserta terfilter</div>
+      <div class="kpi-breakdown" id="kStaffBreakdown" style="display:none"></div>
     </div>
 
     <div class="kpi" id="kpiStoreCard">
@@ -408,6 +423,35 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
     </section>
   </div>
 
+
+  <!-- Chart per Trainer HO (Khusus GS) -->
+  <section class="content" id="gsTrainerPanel" style="margin-top:14px">
+    <div class="panel" style="margin-bottom:0">
+      <div class="section-title">
+        <h2>
+          <span class="sec-ico">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </span>
+          Rata-rata Nilai per Trainer HO
+        </h2>
+        <small>Horizontal Bar • Merah &lt;80 • Kuning 80–89,9 • Hijau ≥90</small>
+      </div>
+      <div class="chart-wrap" style="height:260px"><canvas id="trainerChart"></canvas></div>
+    </div>
+    <div class="panel" style="margin-bottom:0">
+      <div class="section-title">
+        <h2>
+          <span class="sec-ico">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+          </span>
+          Proporsi Staff per Trainer HO
+        </h2>
+        <small>Distribusi jumlah staff dinilai</small>
+      </div>
+      <div class="chart-wrap" style="height:260px"><canvas id="trainerPieChart"></canvas></div>
+    </div>
+  </section>
+
   <!-- Top 10 Nilai Tertinggi (Tampil di GS & NS) -->
   <section class="panel table-panel" style="margin-top:14px">
     <div class="table-top">
@@ -480,6 +524,43 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
     </div>
   </section>
 
+  <!-- Summary & Breakdown GS Remidi -->
+  <section class="panel" id="remidiSummaryPanel" style="display:none;margin-top:14px">
+    <div class="section-title">
+      <h2>
+        <span class="sec-ico">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </span>
+        Ringkasan Status &amp; Topic GS Remidi
+      </h2>
+      <small id="remidiSummaryMeta">Rekapitulasi berdasarkan filter aktif</small>
+    </div>
+    <div class="content" style="grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+      <div class="panel" style="margin-bottom:0">
+        <div class="section-title"><h2>Distribusi Status</h2><small>Jumlah &amp; persentase</small></div>
+        <div class="chart-wrap" style="height:240px"><canvas id="remidiStatusChart"></canvas></div>
+      </div>
+      <div class="panel" style="margin-bottom:0">
+        <div class="section-title"><h2>Jumlah Remidi per Topic</h2><small>Topik terbanyak</small></div>
+        <div class="chart-wrap" style="height:240px"><canvas id="remidiTopicChart"></canvas></div>
+      </div>
+    </div>
+    <div class="table-scroll" style="max-height:280px;border-radius:12px;border:1px solid var(--line)">
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Topic</th>
+            <th style="text-align:right">Total Data</th>
+            <th style="text-align:right">Jumlah Store</th>
+            <th style="text-align:right">Rincian Status</th>
+          </tr>
+        </thead>
+        <tbody id="remidiTopicSummaryTbody"><tr><td colspan="5" class="empty">Belum ada data remidi.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
   <section class="panel table-panel" style="margin-top:14px">
     <div class="table-top">
       <div>
@@ -544,6 +625,7 @@ if (typeof ChartDataLabels !== 'undefined') {
 const API_URL = 'https://script.google.com/macros/s/AKfycbyVnDAEm8BOEeRiKVDhO6LpT9-dthSkB5SGs__wn7dWTTlZbAC0mXDBUGFTFOAiVmVI6A/exec';
 const GS_HEADERS = ['No.','Store','Nama','NIK','Work Experience','SEED Registered Email','Positions','RH','AM','Type Store','Trainer HO','Sub Region','Region','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const NS_HEADERS = ['No','Nama','Store','Lokasi','Div','Batch','Periode','Topic','Nilai'];
+const REMIDI_HEADERS = ['Store','Nama','NIK','Status','Topic'];
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
 const GS_MAP = {
@@ -558,10 +640,11 @@ const NS_MAP = {
 
 const filterState = {
   gs: { search: '', store: '', trainer: '' },
-  ns: { search: '', store: '', period: '', topic: '' }
+  ns: { search: '', store: '', period: '', topic: '' },
+  remidi: { search: '', store: '', status: '', topic: '' }
 };
 
-let mode = 'gs', rawGS = [], rawNS = [], scoreChart = null, trendChart = null, filtered = [];
+let mode = 'gs', rawGS = [], rawNS = [], rawRemidi = [], scoreChart = null, trendChart = null, trainerChart = null, trainerPieChart = null, remidiStatusChart = null, remidiTopicChart = null, filtered = [];
 let healthTimer = null, lastGoodAt = '', splashHidden = false;
 let splashCurrent = 0, splashTimer = null;
 const $ = id => document.getElementById(id);
@@ -676,14 +759,17 @@ function saveCurrentFilters() {
   st.store = $('store').value.trim();
   if (mode === 'gs') {
     st.trainer = $('trainer').value.trim();
-  } else {
+  } else if (mode === 'ns') {
     st.period = $('period').value.trim();
     st.topic = $('topic').value.trim();
+  } else {
+    st.status = $('statusFilter').value.trim();
+    st.topic = $('remidiTopic').value.trim();
   }
 }
 
 function applySavedFiltersToUI() {
-  const data = mode === 'gs' ? rawGS : rawNS;
+  const data = mode === 'gs' ? rawGS : (mode === 'ns' ? rawNS : rawRemidi);
   const st = filterState[mode];
 
   $('search').value = st.search || '';
@@ -695,19 +781,35 @@ function applySavedFiltersToUI() {
     $('trainerField').style.display = '';
     $('periodField').style.display = 'none';
     $('topicField').style.display = 'none';
+    $('statusField').style.display = 'none';
+    $('remidiTopicField').style.display = 'none';
     const trainers = unique(data.map(r => val(r, ['trainerHO', 'Trainer HO'])));
     fillSelect($('trainer'), trainers, 'Semua Trainer HO', st.trainer);
     st.trainer = $('trainer').value;
-  } else {
+  } else if (mode === 'ns') {
     $('trainerField').style.display = 'none';
     $('periodField').style.display = '';
     $('topicField').style.display = '';
+    $('statusField').style.display = 'none';
+    $('remidiTopicField').style.display = 'none';
     const periods = unique(data.map(r => formatPeriodeText(val(r, ['periode', 'Periode']))));
     const topics = unique(data.map(r => val(r, ['topic', 'Topic'])));
     fillSelect($('period'), periods, 'Semua Periode', st.period);
     fillSelect($('topic'), topics, 'Semua Topik', st.topic);
     st.period = $('period').value;
     st.topic = $('topic').value;
+  } else {
+    $('trainerField').style.display = 'none';
+    $('periodField').style.display = 'none';
+    $('topicField').style.display = 'none';
+    $('statusField').style.display = '';
+    $('remidiTopicField').style.display = '';
+    const statuses = unique(data.map(r => val(r, ['status', 'Status'])));
+    const topics = unique(data.map(r => val(r, ['topic', 'Topic'])));
+    fillSelect($('statusFilter'), statuses, 'Semua Status', st.status);
+    fillSelect($('remidiTopic'), topics, 'Semua Topic', st.topic);
+    st.status = $('statusFilter').value;
+    st.topic = $('remidiTopic').value;
   }
 }
 
@@ -809,11 +911,22 @@ async function fetchData(force = false, isInitial = false) {
     }
     const gsRows = Array.isArray(payload.generalStaff?.rows) ? payload.generalStaff.rows : [];
     const nsRows = Array.isArray(payload.newStaff?.rows) ? payload.newStaff.rows : [];
+    const remidiRows = Array.isArray(payload.gsRemidi?.rows) ? payload.gsRemidi.rows
+      : Array.isArray(payload.remidi?.rows) ? payload.remidi.rows
+      : Array.isArray(payload.gs_remidi?.rows) ? payload.gs_remidi.rows : [];
     rawGS = normalizeGSList(gsRows);
     rawNS = nsRows;
+    rawRemidi = remidiRows.map(r => ({
+      ...r,
+      store: val(r, ['store', 'Store']),
+      nama: val(r, ['nama', 'Nama']),
+      nik: val(r, ['nik', 'NIK']),
+      status: val(r, ['status', 'Status']),
+      topic: val(r, ['topic', 'Topic'])
+    }));
     lastGoodAt = payload.updatedAt || new Date().toLocaleTimeString('id-ID');
     setStatus('ok', '● ONLINE');
-    $('dataNote').textContent = `Data tersinkronisasi • GS: ${rawGS.length} baris, NS: ${rawNS.length} baris • Pembaruan terakhir: ${lastGoodAt}.`;
+    $('dataNote').textContent = `Data tersinkronisasi • GS: ${rawGS.length} baris, NS: ${rawNS.length} baris, Remidi: ${rawRemidi.length} baris • Pembaruan terakhir: ${lastGoodAt}.`;
     applySavedFiltersToUI();
     render();
     if (isInitial) finishSplashNatural();
@@ -839,13 +952,14 @@ function scoreValues(r) {
 }
 
 function getFilteredForMode(targetMode) {
-  const data = targetMode === 'gs' ? rawGS : rawNS;
+  const data = targetMode === 'gs' ? rawGS : (targetMode === 'ns' ? rawNS : rawRemidi);
   const st = filterState[targetMode];
   const search = norm(st.search);
   const store = st.store || '';
   const trainer = st.trainer || '';
   const period = st.period || '';
   const topic = st.topic || '';
+  const status = st.status || '';
 
   return data.filter(r => {
     const hay = norm([
@@ -854,6 +968,8 @@ function getFilteredForMode(targetMode) {
       val(r, ['store', 'Store']),
       val(r, ['lokasi', 'Lokasi']),
       val(r, ['trainerHO', 'Trainer HO']),
+      val(r, ['status', 'Status']),
+      val(r, ['topic', 'Topic']),
       val(r, ['email', 'SEED Registered Email'])
     ].join(' '));
     if (search && !hay.includes(search)) return false;
@@ -861,8 +977,11 @@ function getFilteredForMode(targetMode) {
 
     if (targetMode === 'gs') {
       if (trainer && String(val(r, ['trainerHO', 'Trainer HO'])).trim() !== trainer) return false;
-    } else {
+    } else if (targetMode === 'ns') {
       if (period && formatPeriodeText(val(r, ['periode', 'Periode'])) !== period) return false;
+      if (topic && String(val(r, ['topic', 'Topic'])).trim() !== topic) return false;
+    } else {
+      if (status && String(val(r, ['status', 'Status'])).trim() !== status) return false;
       if (topic && String(val(r, ['topic', 'Topic'])).trim() !== topic) return false;
     }
     return true;
@@ -889,6 +1008,33 @@ function buildGSUnder80(rows) {
   }).filter(Boolean).sort((a, b) => a.avg - b.avg || a.nama.localeCompare(b.nama, 'id'));
 }
 
+
+// Daftar Staff NS dengan rata-rata nilai < 80
+function buildNSUnder80(rows) {
+  return buildNSAverageSummary(rows)
+    .filter(x => x.avg !== null && x.avg < 80)
+    .map(x => {
+      const scores = rows
+        .filter(r => String(val(r, ['nama', 'Nama'])).trim().toLowerCase() === x.nama.toLowerCase())
+        .map(r => {
+          const rv = val(r, ['nilai', 'Nilai', 'Score', 'Skor']);
+          return (rv === '' || rv === null || rv === undefined) ? null : num(rv);
+        })
+        .filter(n => n !== null && n > 0);
+      return {
+        nama: x.nama,
+        batch: x.batch || '-',
+        store: x.store || '-',
+        div: x.div || '-',
+        jmlTopik: x.jmlTopik,
+        avg: x.avg,
+        low: scores.length ? Math.min(...scores) : x.avg,
+        high: scores.length ? Math.max(...scores) : x.high
+      };
+    })
+    .sort((a, b) => a.avg - b.avg || a.nama.localeCompare(b.nama, 'id'));
+}
+
 function buildNSBatchSummary(rows) {
   const map = new Map();
   rows.forEach(r => {
@@ -906,11 +1052,12 @@ function buildNSBatchSummary(rows) {
     const nama = String(val(r, ['nama', 'Nama'])).trim();
     const topik = String(val(r, ['topic', 'Topic'])).trim();
     const periode = formatPeriodeText(val(r, ['periode', 'Periode']));
-    const n = num(val(r, ['nilai', 'Nilai', 'Score', 'Skor']));
+    const rawVal = val(r, ['nilai', 'Nilai', 'Score', 'Skor']);
+    const n = (rawVal === '' || rawVal === null || rawVal === undefined) ? null : num(rawVal);
     if (nama) item.staff.add(nama.toLowerCase());
     if (topik) item.topics.add(topik);
     if (periode) item.periods.add(periode);
-    if (n !== null) item.scores.push(n);
+    if (n !== null && n > 0) item.scores.push(n);
   });
 
   return Array.from(map.values()).map(x => {
@@ -951,7 +1098,8 @@ function buildNSAverageSummary(rows) {
     const item = map.get(key);
     const p = formatPeriodeText(val(r, ['periode', 'Periode']));
     const t = String(val(r, ['topic', 'Topic'])).trim();
-    const n = num(val(r, ['nilai', 'Nilai', 'Score', 'Skor']));
+    const rawScore = val(r, ['nilai', 'Nilai', 'Score', 'Skor']);
+    const n = (rawScore === '' || rawScore === null || rawScore === undefined) ? null : num(rawScore);
     if (p) item.periods.add(p);
     if (t) item.topics.add(t);
     if (n !== null) item.scores.push(n);
@@ -1088,25 +1236,160 @@ function renderNSAverageTable() {
 }
 
 function openUnder80Modal() {
-  const gsData = getFilteredForMode('gs');
-  const under80 = buildGSUnder80(gsData);
-  $('under80FootCount').textContent = `${under80.length} staff dengan rata-rata nilai < 80`;
-  if (!under80.length) {
-    $('under80Tbody').innerHTML = '<tr><td colspan="9" class="empty">Tidak ada staff dengan rata-rata nilai di bawah 80 pada filter aktif.</td></tr>';
+  const thead = $('under80Modal').querySelector('thead');
+  if (mode === 'ns') {
+    $('under80Title').innerHTML = '⚠ Daftar New Staff dengan Rata-rata Nilai &lt; 80';
+    thead.innerHTML = '<tr><th>No</th><th>Nama</th><th>Batch</th><th>Store</th><th>Div</th><th style="text-align:right">Jumlah Topik</th><th style="text-align:right">Rata-rata</th><th style="text-align:right">Terendah</th><th style="text-align:right">Tertinggi</th></tr>';
+    const under80 = buildNSUnder80(getFilteredForMode('ns'));
+    $('under80FootCount').textContent = `${under80.length} peserta NS dengan rata-rata nilai < 80`;
+    if (!under80.length) {
+      $('under80Tbody').innerHTML = '<tr><td colspan="9" class="empty">Tidak ada peserta NS dengan rata-rata nilai di bawah 80 pada filter aktif.</td></tr>';
+    } else {
+      $('under80Tbody').innerHTML = under80.map((r, i) => `<tr>
+        <td>${i + 1}</td>
+        <td><strong>${escapeHtml(r.nama)}</strong></td>
+        <td>${escapeHtml(r.batch)}</td>
+        <td>${escapeHtml(r.store)}</td>
+        <td>${escapeHtml(r.div)}</td>
+        <td class="num">${r.jmlTopik}</td>
+        <td class="num">${scoreBadgeHtml(r.avg, 2)}</td>
+        <td class="num">${r.low}</td>
+        <td class="num">${r.high}</td>
+      </tr>`).join('');
+    }
   } else {
-    $('under80Tbody').innerHTML = under80.map((r, i) => `<tr>
-      <td>${i + 1}</td>
-      <td><strong>${escapeHtml(r.nama)}</strong></td>
-      <td>${escapeHtml(r.nik)}</td>
-      <td>${escapeHtml(r.store)}</td>
-      <td>${escapeHtml(r.trainerHO)}</td>
-      <td class="num">${r.bulanDinilai}</td>
-      <td class="num">${scoreBadgeHtml(r.avg, 2)}</td>
-      <td class="num">${r.low}</td>
-      <td class="num">${r.high}</td>
-    </tr>`).join('');
+    $('under80Title').innerHTML = '⚠ Daftar General Staff dengan Rata-rata Nilai &lt; 80';
+    thead.innerHTML = '<tr><th>No</th><th>Nama</th><th>NIK</th><th>Store</th><th>Trainer HO</th><th style="text-align:right">Bulan Dinilai</th><th style="text-align:right">Rata-rata</th><th style="text-align:right">Terendah</th><th style="text-align:right">Tertinggi</th></tr>';
+    const under80 = buildGSUnder80(getFilteredForMode('gs'));
+    $('under80FootCount').textContent = `${under80.length} staff GS dengan rata-rata nilai < 80`;
+    if (!under80.length) {
+      $('under80Tbody').innerHTML = '<tr><td colspan="9" class="empty">Tidak ada staff GS dengan rata-rata nilai di bawah 80 pada filter aktif.</td></tr>';
+    } else {
+      $('under80Tbody').innerHTML = under80.map((r, i) => `<tr>
+        <td>${i + 1}</td>
+        <td><strong>${escapeHtml(r.nama)}</strong></td>
+        <td>${escapeHtml(r.nik)}</td>
+        <td>${escapeHtml(r.store)}</td>
+        <td>${escapeHtml(r.trainerHO)}</td>
+        <td class="num">${r.bulanDinilai}</td>
+        <td class="num">${scoreBadgeHtml(r.avg, 2)}</td>
+        <td class="num">${r.low}</td>
+        <td class="num">${r.high}</td>
+      </tr>`).join('');
+    }
   }
   $('under80Modal').classList.add('open');
+}
+
+function renderRemidiSummary() {
+  const panel = $('remidiSummaryPanel');
+  if (mode !== 'remidi') {
+    panel.style.display = 'none';
+    if (remidiStatusChart) { remidiStatusChart.destroy(); remidiStatusChart = null; }
+    if (remidiTopicChart) { remidiTopicChart.destroy(); remidiTopicChart = null; }
+    return;
+  }
+  panel.style.display = '';
+
+  const total = filtered.length;
+  const uniqueStaff = unique(filtered.map(r => val(r, ['nama', 'Nama']))).length;
+  const uniqueStores = unique(filtered.map(r => val(r, ['store', 'Store']))).length;
+  const uniqueTopics = unique(filtered.map(r => val(r, ['topic', 'Topic']))).length;
+  $('remidiSummaryMeta').textContent = `${total.toLocaleString('id-ID')} baris • ${uniqueStaff.toLocaleString('id-ID')} staff unik • ${uniqueStores.toLocaleString('id-ID')} store • ${uniqueTopics.toLocaleString('id-ID')} topic`;
+
+  const statusCounts = new Map();
+  filtered.forEach(r => {
+    const s = String(val(r, ['status', 'Status'])).trim() || '(Tanpa Status)';
+    statusCounts.set(s, (statusCounts.get(s) || 0) + 1);
+  });
+  const sEntries = Array.from(statusCounts.entries()).sort((a, b) => b[1] - a[1]);
+
+  if (remidiStatusChart) remidiStatusChart.destroy();
+  const palette = ['#2a7f7c', '#d7ad52', '#482078', '#dc2626', '#5f6b85', '#16a34a'];
+  remidiStatusChart = new Chart($('remidiStatusChart'), {
+    type: 'doughnut',
+    data: {
+      labels: sEntries.map(x => x[0]),
+      datasets: [{
+        data: sEntries.map(x => x[1]),
+        backgroundColor: sEntries.map((_, i) => palette[i % palette.length]),
+        borderColor: '#fff', borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '56%',
+      plugins: {
+        legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11, weight: '600' } } },
+        datalabels: {
+          display: ctx => ctx.dataset.data[ctx.dataIndex] > 0,
+          color: '#fff', font: { weight: 'bold', size: 10.5 },
+          formatter: (v, ctx) => {
+            const sum = ctx.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+            return `${v}\n(${sum ? Math.round((v / sum) * 100) : 0}%)`;
+          }
+        }
+      }
+    }
+  });
+
+  const topicMap = new Map();
+  filtered.forEach(r => {
+    const t = String(val(r, ['topic', 'Topic'])).trim() || '(Tanpa Topic)';
+    if (!topicMap.has(t)) topicMap.set(t, { topic: t, total: 0, stores: new Set(), statuses: new Map() });
+    const item = topicMap.get(t);
+    item.total += 1;
+    const st = String(val(r, ['store', 'Store'])).trim();
+    if (st) item.stores.add(st);
+    const status = String(val(r, ['status', 'Status'])).trim() || '(Tanpa Status)';
+    item.statuses.set(status, (item.statuses.get(status) || 0) + 1);
+  });
+  const tList = Array.from(topicMap.values()).sort((a, b) => b.total - a.total || a.topic.localeCompare(b.topic, 'id'));
+
+  if (remidiTopicChart) remidiTopicChart.destroy();
+  const topT = tList.slice(0, 10);
+  remidiTopicChart = new Chart($('remidiTopicChart'), {
+    type: 'bar',
+    data: {
+      labels: topT.map(x => x.topic),
+      datasets: [{
+        label: 'Jumlah Remidi',
+        data: topT.map(x => x.total),
+        backgroundColor: '#482078',
+        borderRadius: 6, maxBarThickness: 28
+      }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      layout: { padding: { right: 28 } },
+      plugins: {
+        legend: { display: false },
+        datalabels: {
+          display: ctx => ctx.dataset.data[ctx.dataIndex] > 0,
+          color: '#fff', font: { weight: 'bold', size: 10.5 }, anchor: 'center', align: 'center'
+        }
+      },
+      scales: {
+        x: { beginAtZero: true, ticks: { precision: 0 } },
+        y: { grid: { display: false }, ticks: { font: { weight: '700', size: 11 } } }
+      }
+    }
+  });
+
+  const tbody = $('remidiTopicSummaryTbody');
+  if (!tList.length) {
+    tbody.innerHTML = '<tr><td colspan="5" class="empty">Tidak ada data remidi sesuai filter aktif.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = tList.map((item, i) => {
+    const statusText = Array.from(item.statuses.entries()).map(([k, v]) => `${k}: ${v}`).join(' • ');
+    return `<tr>
+      <td>${i + 1}</td>
+      <td><strong>${escapeHtml(item.topic)}</strong></td>
+      <td class="num">${item.total}</td>
+      <td class="num">${item.stores.size}</td>
+      <td>${escapeHtml(statusText)}</td>
+    </tr>`;
+  }).join('');
 }
 
 function render() {
@@ -1114,9 +1397,57 @@ function render() {
 
   const totalStores = unique(filtered.map(r => val(r, ['store', 'Store']))).length;
   const totalBatches = unique(filtered.map(r => val(r, ['batch', 'Batch']))).length;
-  const totalStaffDisplay = mode === 'ns'
-    ? unique(filtered.map(r => val(r, ['nama', 'Nama']))).length
-    : filtered.length;
+  const totalStaffDisplay = mode === 'gs'
+    ? filtered.length
+    : unique(filtered.map(r => val(r, ['nama', 'Nama']))).length;
+
+  const breakdownEl = $('kStaffBreakdown');
+  breakdownEl.style.display = 'none';
+  breakdownEl.innerHTML = '';
+
+  if (mode === 'remidi') {
+    const uniqueTopics = unique(filtered.map(r => val(r, ['topic', 'Topic']))).length;
+    const statusMap = new Map();
+    filtered.forEach(r => {
+      const s = String(val(r, ['status', 'Status'])).trim() || '(Tanpa Status)';
+      statusMap.set(s, (statusMap.get(s) || 0) + 1);
+    });
+    const topStatus = Array.from(statusMap.entries()).sort((a, b) => b[1] - a[1])[0];
+
+    $('kStaff').textContent = totalStaffDisplay.toLocaleString('id-ID');
+    $('kStaffSub').textContent = 'Jumlah peserta unik remidi terfilter';
+    $('kStores').textContent = totalStores.toLocaleString('id-ID');
+    $('kBatch').textContent = uniqueTopics.toLocaleString('id-ID');
+    $('kAvgLabel').textContent = 'Status Terbanyak';
+    $('kAvg').textContent = topStatus ? `${topStatus[1]}` : '—';
+    $('kAvg').style.color = 'var(--purple)';
+    $('kUnder80').textContent = filtered.length.toLocaleString('id-ID');
+    $('kUnder80Sub').textContent = topStatus ? `${topStatus[0]} (${topStatus[1]} data)` : 'Total baris remidi';
+
+    $('kpiStoreCard').style.display = '';
+    $('kpiBatchCard').style.display = '';
+    $('kpiBatchCard').querySelector('.label').textContent = 'Total Topic';
+    $('kpiUnder80Card').style.display = 'none';
+
+    $('tableTitle').textContent = 'Rincian Data GS Remidi';
+    $('tableDesc').textContent = 'Daftar remidi General Staff (Store, Nama, NIK, Status, Topic) berdasarkan filter aktif.';
+    $('rowCount').textContent = filtered.length.toLocaleString('id-ID') + ' BARIS';
+
+    document.querySelector('.content').style.display = 'none';
+    $('gsTrainerPanel').style.display = 'none';
+    $('top10Desc').closest('.panel').style.display = 'none';
+    $('nsBatchPanel').style.display = 'none';
+    $('nsAvgPanel').style.display = 'none';
+    renderRemidiSummary();
+    renderTable();
+    return;
+  }
+
+  document.querySelector('.content').style.display = '';
+  $('top10Desc').closest('.panel').style.display = '';
+  $('kpiBatchCard').querySelector('.label').textContent = 'Total Batch';
+  $('kAvgLabel').textContent = 'Rata-rata Nilai';
+
   const scoreRows = filtered.flatMap(r => scoreValues(r).map(n => ({ n, name: val(r, ['nama', 'Nama']) || '-' })));
   const scores = scoreRows.map(x => x.n);
   const avg = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null;
@@ -1130,12 +1461,33 @@ function render() {
 
   $('kpiStoreCard').style.display = mode === 'ns' ? 'none' : '';
   $('kpiBatchCard').style.display = mode === 'ns' ? '' : 'none';
-  $('kpiUnder80Card').style.display = mode === 'gs' ? '' : 'none';
+  $('kpiUnder80Card').style.display = '';
 
   if (mode === 'gs') {
     const under80Count = buildGSUnder80(filtered).length;
     $('kUnder80').textContent = under80Count.toLocaleString('id-ID');
-    $('kUnder80Sub').textContent = `Dari ${filtered.length.toLocaleString('id-ID')} staff terfilter (< 80)`;
+    $('kUnder80Sub').textContent = `Dari ${filtered.length.toLocaleString('id-ID')} staff GS terfilter (< 80)`;
+  } else {
+    const nsAvgRows = buildNSAverageSummary(filtered).filter(x => x.avg !== null);
+    const totalScored = nsAvgRows.length;
+    const denom = totalStaffDisplay || totalScored;
+    const cnt100 = nsAvgRows.filter(x => Math.round(x.avg) >= 100).length;
+    const cnt90 = nsAvgRows.filter(x => x.avg >= 90 && Math.round(x.avg) < 100).length;
+    const cnt80 = nsAvgRows.filter(x => x.avg >= 80 && x.avg < 90).length;
+    const cntLow = nsAvgRows.filter(x => x.avg < 80).length;
+    const pct = c => denom ? ((c / denom) * 100).toFixed(1).replace('.', ',') : '0';
+
+    breakdownEl.style.display = 'flex';
+    breakdownEl.innerHTML = totalScored
+      ? `<span class="kpi-chip c100" title="Rata-rata 100">100: ${cnt100} (${pct(cnt100)}%)</span>` +
+        `<span class="kpi-chip c90" title="Rata-rata 90–99,9">90–99: ${cnt90} (${pct(cnt90)}%)</span>` +
+        `<span class="kpi-chip c80" title="Rata-rata 80–89,9">80–89: ${cnt80} (${pct(cnt80)}%)</span>` +
+        (cntLow ? `<span class="kpi-chip clow" title="Rata-rata < 80">&lt;80: ${cntLow} (${pct(cntLow)}%)</span>` : '')
+      : '';
+
+    const under80Count = buildNSUnder80(filtered).length;
+    $('kUnder80').textContent = under80Count.toLocaleString('id-ID');
+    $('kUnder80Sub').textContent = `Dari ${totalStaffDisplay.toLocaleString('id-ID')} peserta NS terfilter (< 80)`;
   }
 
   $('chartTitle').textContent = mode === 'gs' ? 'Rata-rata Nilai per Bulan' : 'Komposisi Distribusi Nilai';
@@ -1148,6 +1500,7 @@ function render() {
     : 'Detail setiap transaksi nilai per topik, batch, dan periode berdasarkan filter aktif NS Digimap.';
   $('rowCount').textContent = filtered.length.toLocaleString('id-ID') + ' BARIS';
 
+  renderRemidiSummary();
   renderCharts();
   renderTop10Table();
   renderNSBatchTable();
@@ -1158,6 +1511,10 @@ function render() {
 function renderCharts() {
   if (scoreChart) scoreChart.destroy();
   if (trendChart) trendChart.destroy();
+  if (trainerChart) trainerChart.destroy();
+  if (trainerPieChart) trainerPieChart.destroy();
+  const trainerPanel = $('gsTrainerPanel');
+  if (trainerPanel) trainerPanel.style.display = mode === 'gs' ? '' : 'none';
 
   const gridColor = '#ece7f2';
   const tickColor = '#665d75';
@@ -1245,6 +1602,103 @@ function renderCharts() {
         }
       }
     });
+
+    const trainerMap = new Map();
+    filtered.forEach(r => {
+      const tName = String(val(r, ['trainerHO', 'Trainer HO'])).trim() || '(Tanpa Trainer HO)';
+      const vals = MONTHS.map(m => getMonthScore(r, m)).filter(n => n !== null);
+      if (!trainerMap.has(tName)) {
+        trainerMap.set(tName, { name: tName, scores: [], staffCount: 0 });
+      }
+      const entry = trainerMap.get(tName);
+      entry.staffCount += 1;
+      entry.scores.push(...vals);
+    });
+
+    const trainerList = Array.from(trainerMap.values())
+      .map(x => ({
+        name: x.name,
+        staffCount: x.staffCount,
+        avg: x.scores.length ? Number((x.scores.reduce((a, b) => a + b, 0) / x.scores.length).toFixed(2)) : null
+      }))
+      .sort((a, b) => (b.avg ?? -1) - (a.avg ?? -1) || a.name.localeCompare(b.name, 'id'));
+
+    const tLabels = trainerList.map(x => x.name);
+    const tAvgs = trainerList.map(x => x.avg);
+    const tCounts = trainerList.map(x => x.staffCount);
+    const tColors = tAvgs.map(v => scoreToColor(v));
+
+    trainerChart = new Chart($('trainerChart'), {
+      type: 'bar',
+      data: {
+        labels: tLabels,
+        datasets: [{
+          label: 'Rata-rata Nilai',
+          data: tAvgs,
+          backgroundColor: tColors,
+          borderRadius: 8,
+          barThickness: 28
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: { padding: { right: 32 } },
+        plugins: {
+          legend: { display: false },
+          datalabels: {
+            display: ctx => ctx.dataset.data[ctx.dataIndex] !== null,
+            color: ctx => {
+              const v = ctx.dataset.data[ctx.dataIndex];
+              return (v >= 80 && v < 90) ? '#3b2500' : '#fff';
+            },
+            font: { weight: 'bold', size: 11 },
+            anchor: 'center',
+            align: 'center',
+            formatter: v => Number(v).toFixed(1)
+          }
+        },
+        scales: {
+          x: { beginAtZero: true, max: 100, grid: { color: gridColor }, ticks: { color: tickColor } },
+          y: { grid: { display: false }, ticks: { color: tickColor, font: { weight: '700', size: 11.5 } } }
+        }
+      }
+    });
+
+    const piePalette = ['#482078', '#2a7f7c', '#d7ad52', '#6d3aa4', '#3f3b7b', '#5f6b85', '#16a34a', '#ea580c'];
+    trainerPieChart = new Chart($('trainerPieChart'), {
+      type: 'doughnut',
+      data: {
+        labels: tLabels,
+        datasets: [{
+          data: tCounts,
+          backgroundColor: tLabels.map((_, i) => piePalette[i % piePalette.length]),
+          borderColor: '#fff',
+          borderWidth: 2,
+          hoverOffset: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '54%',
+        plugins: {
+          legend: { position: 'right', labels: { boxWidth: 12, color: tickColor, font: { size: 11, weight: '600' } } },
+          datalabels: {
+            display: ctx => ctx.dataset.data[ctx.dataIndex] > 0,
+            color: '#fff',
+            font: { weight: 'bold', size: 10.5 },
+            formatter: (v, ctx) => {
+              const total = ctx.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+              const pct = total ? Math.round((v / total) * 100) : 0;
+              return `${v}\n(${pct}%)`;
+            }
+          }
+        }
+      }
+    });
+
   } else {
     const bins = ['<80 (Merah)', '80–89,9 (Kuning)', '≥90 (Hijau)'];
     const palette = ['#dc2626', '#eab308', '#16a34a'];
@@ -1338,6 +1792,10 @@ function renderCharts() {
 }
 
 function cellValue(r, h, targetMode = mode) {
+  if (targetMode === 'remidi') {
+    const keyMap = { Store: 'store', Nama: 'nama', NIK: 'nik', Status: 'status', Topic: 'topic' };
+    return r[keyMap[h]] ?? val(r, [keyMap[h], h]) ?? '';
+  }
   if (targetMode === 'gs') {
     if (MONTHS.includes(h)) {
       const n = getMonthScore(r, h);
@@ -1350,7 +1808,7 @@ function cellValue(r, h, targetMode = mode) {
 }
 
 function renderTable() {
-  const headers = mode === 'gs' ? GS_HEADERS : NS_HEADERS;
+  const headers = mode === 'gs' ? GS_HEADERS : (mode === 'ns' ? NS_HEADERS : REMIDI_HEADERS);
   $('thead').innerHTML = '<tr>' + headers.map(h => `<th>${escapeHtml(h)}</th>`).join('') + '</tr>';
   if (!filtered.length) {
     $('tbody').innerHTML = `<tr><td colspan="${headers.length}" class="empty">Tidak ada data yang sesuai dengan kriteria filter aktif.</td></tr>`;
@@ -1385,16 +1843,28 @@ function exportUnder80XLSX() {
     alert('Pustaka ekspor Excel belum selesai dimuat.');
     return;
   }
-  const under80 = buildGSUnder80(getFilteredForMode('gs'));
   const wb = XLSX.utils.book_new();
-  const aoa = [
-    ['No','Nama','NIK','Store','Trainer HO','Bulan Dinilai','Rata-rata','Terendah','Tertinggi'],
-    ...under80.map((r, i) => [i + 1, r.nama, r.nik, r.store, r.trainerHO, r.bulanDinilai, r.avg, r.low, r.high])
-  ];
-  const ws = XLSX.utils.aoa_to_sheet(aoa);
-  autoFitCols(ws, aoa);
-  XLSX.utils.book_append_sheet(wb, ws, 'GS Staff Dibawah 80');
-  XLSX.writeFile(wb, 'GS_Staff_Dibawah_80.xlsx');
+  if (mode === 'ns') {
+    const under80 = buildNSUnder80(getFilteredForMode('ns'));
+    const aoa = [
+      ['No','Nama','Batch','Store','Div','Jumlah Topik','Rata-rata','Terendah','Tertinggi'],
+      ...under80.map((r, i) => [i + 1, r.nama, r.batch, r.store, r.div, r.jmlTopik, r.avg, r.low, r.high])
+    ];
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    autoFitCols(ws, aoa);
+    XLSX.utils.book_append_sheet(wb, ws, 'NS Staff Dibawah 80');
+    XLSX.writeFile(wb, 'NS_Staff_Dibawah_80.xlsx');
+  } else {
+    const under80 = buildGSUnder80(getFilteredForMode('gs'));
+    const aoa = [
+      ['No','Nama','NIK','Store','Trainer HO','Bulan Dinilai','Rata-rata','Terendah','Tertinggi'],
+      ...under80.map((r, i) => [i + 1, r.nama, r.nik, r.store, r.trainerHO, r.bulanDinilai, r.avg, r.low, r.high])
+    ];
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    autoFitCols(ws, aoa);
+    XLSX.utils.book_append_sheet(wb, ws, 'GS Staff Dibawah 80');
+    XLSX.writeFile(wb, 'GS_Staff_Dibawah_80.xlsx');
+  }
 }
 
 function exportXLSX() {
@@ -1509,8 +1979,10 @@ function exportXLSX() {
 function resetCurrentFilters() {
   if (mode === 'gs') {
     filterState.gs = { search: '', store: '', trainer: '' };
-  } else {
+  } else if (mode === 'ns') {
     filterState.ns = { search: '', store: '', period: '', topic: '' };
+  } else {
+    filterState.remidi = { search: '', store: '', status: '', topic: '' };
   }
   applySavedFiltersToUI();
   render();
@@ -1529,7 +2001,7 @@ document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () =>
   render();
 }));
 
-['search', 'store', 'trainer', 'period', 'topic'].forEach(id => {
+['search', 'store', 'trainer', 'period', 'topic', 'statusFilter', 'remidiTopic'].forEach(id => {
   $(id).addEventListener(id === 'search' ? 'input' : 'change', () => {
     saveCurrentFilters();
     render();
@@ -1543,7 +2015,6 @@ $('under80Modal').addEventListener('click', e => {
 });
 $('exportUnder80Only').addEventListener('click', exportUnder80XLSX);
 $('resetFilter').addEventListener('click', resetCurrentFilters);
-$('refresh').addEventListener('click', () => fetchData(true, false));
 $('export').addEventListener('click', exportXLSX);
 window.addEventListener('offline', () => setStatus('err', '● OFFLINE'));
 window.addEventListener('online', () => fetchData(true, false));
