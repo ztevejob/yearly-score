@@ -340,7 +340,7 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
   <section class="panel" aria-label="Filter Data">
     <div class="filters" id="filters">
       <div class="field"><label for="search">PENCARIAN NAMA / NIK / TOKO</label><input id="search" placeholder="Masukkan kata kunci..."></div>
-      <div class="field"><label for="store">STORE</label><select id="store"><option value="">Semua Store</option></select></div>
+      <div class="field" id="storeField"><label for="store">STORE</label><select id="store"><option value="">Semua Store</option></select></div>
       <div class="field" id="trainerField"><label for="trainer">TRAINER HO</label><select id="trainer"><option value="">Semua Trainer HO</option></select></div>
       <div class="field" id="periodField" style="display:none"><label for="period">PERIODE</label><select id="period"><option value="">Semua Periode</option></select></div>
       <div class="field" id="topicField" style="display:none"><label for="topic">TOPIK EVALUASI</label><select id="topic"><option value="">Semua Topik</option></select></div>
@@ -889,6 +889,7 @@ function saveCurrentFilters() {
   if (mode === 'gs') {
     st.trainer = $('trainer').value.trim();
   } else if (mode === 'ns') {
+    st.store = '';
     st.period = $('period').value.trim();
     st.topic = $('topic').value.trim();
   } else {
@@ -907,6 +908,7 @@ function applySavedFiltersToUI() {
   st.store = $('store').value;
 
   if (mode === 'gs') {
+    $('storeField').style.display = '';
     $('trainerField').style.display = '';
     $('periodField').style.display = 'none';
     $('topicField').style.display = 'none';
@@ -916,6 +918,9 @@ function applySavedFiltersToUI() {
     fillSelect($('trainer'), trainers, 'Semua Trainer HO', st.trainer);
     st.trainer = $('trainer').value;
   } else if (mode === 'ns') {
+    $('storeField').style.display = 'none';
+    st.store = '';
+    $('store').value = '';
     $('trainerField').style.display = 'none';
     $('periodField').style.display = '';
     $('topicField').style.display = '';
@@ -928,6 +933,7 @@ function applySavedFiltersToUI() {
     st.period = $('period').value;
     st.topic = $('topic').value;
   } else {
+    $('storeField').style.display = '';
     $('trainerField').style.display = 'none';
     $('periodField').style.display = 'none';
     $('topicField').style.display = 'none';
@@ -1102,7 +1108,7 @@ function getFilteredForMode(targetMode) {
       val(r, ['email', 'SEED Registered Email'])
     ].join(' '));
     if (search && !hay.includes(search)) return false;
-    if (store && String(val(r, ['store', 'Store'])).trim() !== store) return false;
+    if (targetMode !== 'ns' && store && String(val(r, ['store', 'Store'])).trim() !== store) return false;
 
     if (targetMode === 'gs') {
       if (trainer && String(val(r, ['trainerHO', 'Trainer HO'])).trim() !== trainer) return false;
