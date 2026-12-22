@@ -559,6 +559,32 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
         <tbody id="remidiTopicSummaryTbody"><tr><td colspan="5" class="empty">Belum ada data remidi.</td></tr></tbody>
       </table>
     </div>
+
+    <div class="section-title" style="margin-top:16px">
+      <h2>
+        <span class="sec-ico">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+        </span>
+        Top 10 Nama Paling Sering Muncul (GS Remidi)
+      </h2>
+      <small id="remidiTop10Meta">10 staff dengan frekuensi remidi terbanyak</small>
+    </div>
+    <div class="table-scroll" style="max-height:340px;border-radius:12px;border:1px solid var(--line)">
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Nama</th>
+            <th>NIK</th>
+            <th>Store</th>
+            <th style="text-align:right">Jumlah Muncul</th>
+            <th>Rincian Status</th>
+            <th>Topic</th>
+          </tr>
+        </thead>
+        <tbody id="remidiTop10Tbody"><tr><td colspan="7" class="empty">Belum ada data remidi.</td></tr></tbody>
+      </table>
+    </div>
   </section>
 
   <section class="panel table-panel" style="margin-top:14px">
@@ -622,7 +648,7 @@ if (typeof ChartDataLabels !== 'undefined') {
   Chart.register(ChartDataLabels);
 }
 
-const API_URL = 'https://script.google.com/macros/s/AKfycbxtTZ7ty6obicZ9MMwfhTocVb880MMlA3PFcMxXZDqJ/dev';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzZo6QmQE9-mRBk-Dz6xkn8TSzCyD6i5m4v3s_SGJjP_7kW0gGc3gIOiVTKBJ33wPHHpg/exec';
 const GS_HEADERS = ['No.','Store','Nama','NIK','Work Experience','SEED Registered Email','Positions','RH','AM','Type Store','Trainer HO','Sub Region','Region','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const NS_HEADERS = ['No','Nama','Store','Lokasi','Div','Batch','Periode','Topic','Nilai'];
 const REMIDI_HEADERS = ['Store','Nama','NIK','Status','Topic'];
@@ -1390,6 +1416,68 @@ function renderRemidiSummary() {
       <td>${escapeHtml(statusText)}</td>
     </tr>`;
   }).join('');
+
+  // Top 10 kemunculan nama di GS Remidi
+  const top10Remidi = buildRemidiTop10(filtered);
+  const rTopMeta = $('remidiTop10Meta');
+  if (rTopMeta) rTopMeta.textContent = `${top10Remidi.length} staff dengan frekuensi remidi terbanyak`;
+  const rTopBody = $('remidiTop10Tbody');
+  if (rTopBody) {
+    if (!top10Remidi.length) {
+      rTopBody.innerHTML = '<tr><td colspan="7" class="empty">Tidak ada data remidi sesuai filter aktif.</td></tr>';
+    } else {
+      rTopBody.innerHTML = top10Remidi.map((item, i) => {
+        const rankCls = i === 0 ? 'r1' : i === 1 ? 'r2' : i === 2 ? 'r3' : '';
+        return `<tr>
+          <td><span class="rank-badge ${rankCls}">${i + 1}</span></td>
+          <td><strong>${escapeHtml(item.nama)}</strong></td>
+          <td>${escapeHtml(item.nik)}</td>
+          <td>${escapeHtml(item.store)}</td>
+          <td class="num"><strong>${item.count}</strong></td>
+          <td>${escapeHtml(item.statusText)}</td>
+          <td>${escapeHtml(item.topicText)}</td>
+        </tr>`;
+      }).join('');
+    }
+  }
+}
+
+function buildRemidiTop10(rows) {
+  const map = new Map();
+  rows.forEach(r => {
+    const nama = String(val(r, ['nama', 'Nama'])).trim();
+    if (!nama) return;
+    const nik = String(val(r, ['nik', 'NIK'])).trim();
+    const key = `${nama.toLowerCase()}|${nik.toLowerCase()}`;
+    if (!map.has(key)) {
+      map.set(key, {
+        nama,
+        nik: nik || '-',
+        store: String(val(r, ['store', 'Store'])).trim() || '-',
+        count: 0,
+        statuses: new Map(),
+        topics: new Set()
+      });
+    }
+    const item = map.get(key);
+    item.count += 1;
+    const st = String(val(r, ['status', 'Status'])).trim() || '(Tanpa Status)';
+    item.statuses.set(st, (item.statuses.get(st) || 0) + 1);
+    const tp = String(val(r, ['topic', 'Topic'])).trim();
+    if (tp) item.topics.add(tp);
+  });
+
+  return Array.from(map.values())
+    .sort((a, b) => b.count - a.count || a.nama.localeCompare(b.nama, 'id'))
+    .slice(0, 10)
+    .map(item => ({
+      nama: item.nama,
+      nik: item.nik,
+      store: item.store,
+      count: item.count,
+      statusText: Array.from(item.statuses.entries()).map(([k, v]) => `${k}: ${v}`).join(' • '),
+      topicText: Array.from(item.topics).join(', ') || '-'
+    }));
 }
 
 function render() {
@@ -1418,9 +1506,7 @@ function render() {
     $('kStaffSub').textContent = 'Jumlah peserta unik remidi terfilter';
     $('kStores').textContent = totalStores.toLocaleString('id-ID');
     $('kBatch').textContent = uniqueTopics.toLocaleString('id-ID');
-    $('kAvgLabel').textContent = 'Status Terbanyak';
-    $('kAvg').textContent = topStatus ? `${topStatus[1]}` : '—';
-    $('kAvg').style.color = 'var(--purple)';
+    $('kAvg').closest('.kpi').style.display = 'none';
     $('kUnder80').textContent = filtered.length.toLocaleString('id-ID');
     $('kUnder80Sub').textContent = topStatus ? `${topStatus[0]} (${topStatus[1]} data)` : 'Total baris remidi';
 
@@ -1445,6 +1531,7 @@ function render() {
 
   document.querySelector('.content').style.display = '';
   $('top10Desc').closest('.panel').style.display = '';
+  $('kAvg').closest('.kpi').style.display = '';
   $('kpiBatchCard').querySelector('.label').textContent = 'Total Batch';
   $('kAvgLabel').textContent = 'Rata-rata Nilai';
 
@@ -1972,6 +2059,51 @@ function exportXLSX() {
   const wsNS = XLSX.utils.aoa_to_sheet(nsRows);
   autoFitCols(wsNS, nsRows);
   XLSX.utils.book_append_sheet(wb, wsNS, 'NS Detail Topik');
+
+  // --- GS REMIDI (Keseluruhan) ---
+  const remidiData = getFilteredForMode('remidi');
+  const remidiRows = [
+    REMIDI_HEADERS,
+    ...remidiData.map(r => REMIDI_HEADERS.map(h => cellValue(r, h, 'remidi') ?? ''))
+  ];
+  const wsRemidi = XLSX.utils.aoa_to_sheet(remidiRows);
+  autoFitCols(wsRemidi, remidiRows);
+  XLSX.utils.book_append_sheet(wb, wsRemidi, 'GS Remidi Data');
+
+  const remidiTop10 = buildRemidiTop10(remidiData);
+  const remidiTopAoA = [
+    ['Rank', 'Nama', 'NIK', 'Store', 'Jumlah Muncul', 'Rincian Status', 'Topic'],
+    ...remidiTop10.map((r, i) => [i + 1, r.nama, r.nik, r.store, r.count, r.statusText, r.topicText])
+  ];
+  const wsRemidiTop = XLSX.utils.aoa_to_sheet(remidiTopAoA);
+  autoFitCols(wsRemidiTop, remidiTopAoA);
+  XLSX.utils.book_append_sheet(wb, wsRemidiTop, 'GS Remidi Top 10');
+
+  const rTopicMap = new Map();
+  remidiData.forEach(r => {
+    const t = String(val(r, ['topic', 'Topic'])).trim() || '(Tanpa Topic)';
+    if (!rTopicMap.has(t)) rTopicMap.set(t, { topic: t, total: 0, stores: new Set(), statuses: new Map() });
+    const item = rTopicMap.get(t);
+    item.total += 1;
+    const st = String(val(r, ['store', 'Store'])).trim();
+    if (st) item.stores.add(st);
+    const status = String(val(r, ['status', 'Status'])).trim() || '(Tanpa Status)';
+    item.statuses.set(status, (item.statuses.get(status) || 0) + 1);
+  });
+  const rTopicList = Array.from(rTopicMap.values()).sort((a, b) => b.total - a.total || a.topic.localeCompare(b.topic, 'id'));
+  const rTopicAoA = [
+    ['No', 'Topic', 'Total Data', 'Jumlah Store', 'Rincian Status'],
+    ...rTopicList.map((item, i) => [
+      i + 1,
+      item.topic,
+      item.total,
+      item.stores.size,
+      Array.from(item.statuses.entries()).map(([k, v]) => `${k}: ${v}`).join(' • ')
+    ])
+  ];
+  const wsRemidiTopic = XLSX.utils.aoa_to_sheet(rTopicAoA);
+  autoFitCols(wsRemidiTopic, rTopicAoA);
+  XLSX.utils.book_append_sheet(wb, wsRemidiTopic, 'GS Remidi Topic');
 
   XLSX.writeFile(wb, 'Digimap_Laporan_Evaluasi_Lengkap.xlsx');
 }
