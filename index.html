@@ -167,6 +167,10 @@ main{max-width:1500px;margin:18px auto;padding:0 clamp(12px,3vw,36px) 44px}
 table{border-collapse:separate;border-spacing:0;width:100%;min-width:720px;font-size:12px}
 th,td{padding:10px 11px;text-align:left;border-bottom:1px solid #eee9f3;white-space:nowrap}
 th{position:sticky;top:0;background:#f1ebf7;color:#49305f;font-size:11px;z-index:2}
+th.sortable{cursor:pointer;user-select:none;transition:background .15s ease,color .15s ease}
+th.sortable:hover{background:#e5d9f4;color:#2a124d}
+th.sortable .sort-ind{display:inline-block;margin-left:5px;font-size:10px;opacity:.55;font-variant-numeric:tabular-nums}
+th.sortable.sort-asc .sort-ind,th.sortable.sort-desc .sort-ind{opacity:1;color:#2a124d}
 tbody tr:hover{background:#fbf9fd}
 td.num{text-align:right;font-variant-numeric:tabular-nums}
 td.score{font-weight:850;color:var(--purple)}
@@ -671,6 +675,57 @@ const filterState = {
 };
 
 let mode = 'gs', rawGS = [], rawNS = [], rawRemidi = [], scoreChart = null, trendChart = null, trainerChart = null, trainerPieChart = null, remidiStatusChart = null, remidiTopicChart = null, filtered = [];
+const sortState = {
+  gs: { key: 'nama', dir: 'asc' },
+  ns: { key: 'nama', dir: 'asc' },
+  remidi: { key: 'nama', dir: 'asc' },
+  top10: { key: 'avg', dir: 'desc' },
+  nsBatch: { key: 'avg', dir: 'desc' },
+  nsAvg: { key: 'avg', dir: 'desc' },
+  remidiTopic: { key: 'total', dir: 'desc' },
+  remidiTop10: { key: 'count', dir: 'desc' }
+};
+
+function compareValues(a, b, dir = 'asc') {
+  const factor = dir === 'desc' ? -1 : 1;
+  const aEmpty = a === null || a === undefined || String(a).trim() === '';
+  const bEmpty = b === null || b === undefined || String(b).trim() === '';
+  if (aEmpty && bEmpty) return 0;
+  if (aEmpty) return 1;
+  if (bEmpty) return -1;
+
+  const na = typeof a === 'number' ? a : num(a);
+  const nb = typeof b === 'number' ? b : num(b);
+  const bothNum = na !== null && nb !== null && String(a).trim() !== '' && String(b).trim() !== '' &&
+    !Number.isNaN(na) && !Number.isNaN(nb) &&
+    /^[-+]?[\d.,\s]+%?$/.test(String(a).trim()) && /^[-+]?[\d.,\s]+%?$/.test(String(b).trim());
+  if (bothNum) {
+    if (na !== nb) return (na - nb) * factor;
+    return 0;
+  }
+  return String(a).localeCompare(String(b), 'id', { numeric: true, sensitivity: 'base' }) * factor;
+}
+
+function toggleSort(tableKey, colKey, defaultDir = 'asc') {
+  const st = sortState[tableKey];
+  if (!st) return;
+  if (st.key === colKey) {
+    st.dir = st.dir === 'asc' ? 'desc' : 'asc';
+  } else {
+    st.key = colKey;
+    st.dir = defaultDir;
+  }
+  render();
+}
+
+function renderSortableTh(label, tableKey, colKey, alignRight = false, defaultDir = 'asc') {
+  const st = sortState[tableKey];
+  const isActive = st && st.key === colKey;
+  const cls = 'sortable' + (isActive ? ` sort-${st.dir}` : '');
+  const icon = isActive ? (st.dir === 'asc' ? '▲' : '▼') : '⇅';
+  const style = alignRight ? ' style="text-align:right"' : '';
+  return `<th class="${cls}" data-sort-table="${escapeHtml(tableKey)}" data-sort-key="${escapeHtml(colKey)}" data-sort-default="${defaultDir}"${style}>${escapeHtml(label)}<span class="sort-ind">${icon}</span></th>`;
+}
 let healthTimer = null, lastGoodAt = '', splashHidden = false;
 let splashCurrent = 0, splashTimer = null;
 const $ = id => document.getElementById(id);
@@ -1182,14 +1237,24 @@ function buildTop10Rows(rows, targetMode = mode) {
 }
 
 function renderTop10Table() {
-  const topRows = buildTop10Rows(filtered, mode);
+  const topRows = [...buildTop10Rows(filtered, mode)];
+  const st = sortState.top10;
+  topRows.sort((a, b) => compareValues(a[st.key], b[st.key], st.dir) || a.nama.localeCompare(b.nama, 'id'));
   $('top10Count').textContent = topRows.length + ' PESERTA';
   const colInfo = mode === 'ns' ? 'Batch' : 'Trainer HO';
   const colJml = mode === 'ns' ? 'Jumlah Topik' : 'Bulan Dinilai';
   $('top10Desc').textContent = mode === 'ns'
-    ? '10 peserta New Staff dengan capaian rata-rata akhir tertinggi berdasarkan filter aktif.'
-    : '10 peserta General Staff dengan capaian rata-rata skor bulanan tertinggi berdasarkan filter aktif.';
-  $('top10Thead').innerHTML = `<tr><th>Rank</th><th>Nama</th><th>Store</th><th>${colInfo}</th><th style="text-align:right">${colJml}</th><th style="text-align:right">Rata-rata</th><th style="text-align:right">Tertinggi</th></tr>`;
+    ? '10 peserta New Staff dengan capaian rata-rata akhir tertinggi berdasarkan filter aktif (klik header untuk urutkan).'
+    : '10 peserta General Staff dengan capaian rata-rata skor bulanan tertinggi berdasarkan filter aktif (klik header untuk urutkan).';
+  $('top10Thead').innerHTML = `<tr>
+    <th>Rank</th>
+    ${renderSortableTh('Nama', 'top10', 'nama', false, 'asc')}
+    ${renderSortableTh('Store', 'top10', 'store', false, 'asc')}
+    ${renderSortableTh(colInfo, 'top10', 'info', false, 'asc')}
+    ${renderSortableTh(colJml, 'top10', 'jml', true, 'desc')}
+    ${renderSortableTh('Rata-rata', 'top10', 'avg', true, 'desc')}
+    ${renderSortableTh('Tertinggi', 'top10', 'high', true, 'desc')}
+  </tr>`;
   if (!topRows.length) {
     $('top10Tbody').innerHTML = '<tr><td colspan="7" class="empty">Belum ada data nilai untuk peringkat.</td></tr>';
     return;
@@ -1215,9 +1280,20 @@ function renderNSBatchTable() {
     return;
   }
   panel.style.display = '';
-  const batchRows = buildNSBatchSummary(filtered);
+  const batchRows = [...buildNSBatchSummary(filtered)];
+  const st = sortState.nsBatch;
+  batchRows.sort((a, b) => compareValues(a[st.key], b[st.key], st.dir) || a.batch.localeCompare(b.batch, 'id'));
   $('nsBatchCount').textContent = batchRows.length.toLocaleString('id-ID') + ' BATCH';
-  $('nsBatchThead').innerHTML = '<tr><th>No</th><th>Batch</th><th>Periode</th><th style="text-align:right">Jumlah Peserta</th><th style="text-align:right">Jumlah Topik</th><th style="text-align:right">Rata-rata Nilai</th><th style="text-align:right">Tertinggi</th><th style="text-align:right">Terendah</th></tr>';
+  $('nsBatchThead').innerHTML = `<tr>
+    <th>No</th>
+    ${renderSortableTh('Batch', 'nsBatch', 'batch', false, 'asc')}
+    ${renderSortableTh('Periode', 'nsBatch', 'periode', false, 'asc')}
+    ${renderSortableTh('Jumlah Peserta', 'nsBatch', 'jmlPeserta', true, 'desc')}
+    ${renderSortableTh('Jumlah Topik', 'nsBatch', 'jmlTopik', true, 'desc')}
+    ${renderSortableTh('Rata-rata Nilai', 'nsBatch', 'avg', true, 'desc')}
+    ${renderSortableTh('Tertinggi', 'nsBatch', 'high', true, 'desc')}
+    ${renderSortableTh('Terendah', 'nsBatch', 'low', true, 'asc')}
+  </tr>`;
   if (!batchRows.length) {
     $('nsBatchTbody').innerHTML = '<tr><td colspan="8" class="empty">Tidak ada data batch yang sesuai filter aktif.</td></tr>';
     return;
@@ -1241,9 +1317,21 @@ function renderNSAverageTable() {
     return;
   }
   panel.style.display = '';
-  const summaryRows = buildNSAverageSummary(filtered);
+  const summaryRows = [...buildNSAverageSummary(filtered)];
+  const st = sortState.nsAvg;
+  summaryRows.sort((a, b) => compareValues(a[st.key], b[st.key], st.dir) || a.nama.localeCompare(b.nama, 'id'));
   $('nsAvgCount').textContent = summaryRows.length.toLocaleString('id-ID') + ' PESERTA';
-  $('nsAvgThead').innerHTML = '<tr><th>No</th><th>Nama</th><th>Store</th><th>Div</th><th>Batch</th><th>Periode</th><th style="text-align:right">Jumlah Topik</th><th style="text-align:right">Rata-rata Akhir</th><th style="text-align:right">Tertinggi</th></tr>';
+  $('nsAvgThead').innerHTML = `<tr>
+    <th>No</th>
+    ${renderSortableTh('Nama', 'nsAvg', 'nama', false, 'asc')}
+    ${renderSortableTh('Store', 'nsAvg', 'store', false, 'asc')}
+    ${renderSortableTh('Div', 'nsAvg', 'div', false, 'asc')}
+    ${renderSortableTh('Batch', 'nsAvg', 'batch', false, 'asc')}
+    ${renderSortableTh('Periode', 'nsAvg', 'periode', false, 'asc')}
+    ${renderSortableTh('Jumlah Topik', 'nsAvg', 'jmlTopik', true, 'desc')}
+    ${renderSortableTh('Rata-rata Akhir', 'nsAvg', 'avg', true, 'desc')}
+    ${renderSortableTh('Tertinggi', 'nsAvg', 'high', true, 'desc')}
+  </tr>`;
   if (!summaryRows.length) {
     $('nsAvgTbody').innerHTML = '<tr><td colspan="9" class="empty">Tidak ada data peserta yang sesuai filter aktif.</td></tr>';
     return;
@@ -1401,24 +1489,53 @@ function renderRemidiSummary() {
     }
   });
 
+  const rTopicThead = $('remidiTopicSummaryTbody')?.closest('table')?.querySelector('thead');
+  if (rTopicThead) {
+    rTopicThead.innerHTML = `<tr>
+      <th>No</th>
+      ${renderSortableTh('Topic', 'remidiTopic', 'topic', false, 'asc')}
+      ${renderSortableTh('Total Data', 'remidiTopic', 'total', true, 'desc')}
+      ${renderSortableTh('Jumlah Store', 'remidiTopic', 'storeCount', true, 'desc')}
+      ${renderSortableTh('Rincian Status', 'remidiTopic', 'statusText', false, 'asc')}
+    </tr>`;
+  }
+  const stTopic = sortState.remidiTopic;
+  const tListSorted = tList.map(item => ({
+    ...item,
+    storeCount: item.stores.size,
+    statusText: Array.from(item.statuses.entries()).map(([k, v]) => `${k}: ${v}`).join(' • ')
+  })).sort((a, b) => compareValues(a[stTopic.key], b[stTopic.key], stTopic.dir) || a.topic.localeCompare(b.topic, 'id'));
+
   const tbody = $('remidiTopicSummaryTbody');
-  if (!tList.length) {
+  if (!tListSorted.length) {
     tbody.innerHTML = '<tr><td colspan="5" class="empty">Tidak ada data remidi sesuai filter aktif.</td></tr>';
     return;
   }
-  tbody.innerHTML = tList.map((item, i) => {
-    const statusText = Array.from(item.statuses.entries()).map(([k, v]) => `${k}: ${v}`).join(' • ');
-    return `<tr>
-      <td>${i + 1}</td>
-      <td><strong>${escapeHtml(item.topic)}</strong></td>
-      <td class="num">${item.total}</td>
-      <td class="num">${item.stores.size}</td>
-      <td>${escapeHtml(statusText)}</td>
-    </tr>`;
-  }).join('');
+  tbody.innerHTML = tListSorted.map((item, i) => `<tr>
+    <td>${i + 1}</td>
+    <td><strong>${escapeHtml(item.topic)}</strong></td>
+    <td class="num">${item.total}</td>
+    <td class="num">${item.storeCount}</td>
+    <td>${escapeHtml(item.statusText)}</td>
+  </tr>`).join('');
 
   // Top 10 kemunculan nama di GS Remidi
-  const top10Remidi = buildRemidiTop10(filtered);
+  const top10Remidi = [...buildRemidiTop10(filtered)];
+  const rTopThead = $('remidiTop10Tbody')?.closest('table')?.querySelector('thead');
+  if (rTopThead) {
+    rTopThead.innerHTML = `<tr>
+      <th>Rank</th>
+      ${renderSortableTh('Nama', 'remidiTop10', 'nama', false, 'asc')}
+      ${renderSortableTh('NIK', 'remidiTop10', 'nik', false, 'asc')}
+      ${renderSortableTh('Store', 'remidiTop10', 'store', false, 'asc')}
+      ${renderSortableTh('Jumlah Muncul', 'remidiTop10', 'count', true, 'desc')}
+      ${renderSortableTh('Rincian Status', 'remidiTop10', 'statusText', false, 'asc')}
+      ${renderSortableTh('Topic', 'remidiTop10', 'topicText', false, 'asc')}
+    </tr>`;
+  }
+  const stTop10 = sortState.remidiTop10;
+  top10Remidi.sort((a, b) => compareValues(a[stTop10.key], b[stTop10.key], stTop10.dir) || a.nama.localeCompare(b.nama, 'id'));
+
   const rTopMeta = $('remidiTop10Meta');
   if (rTopMeta) rTopMeta.textContent = `${top10Remidi.length} staff dengan frekuensi remidi terbanyak`;
   const rTopBody = $('remidiTop10Tbody');
@@ -1555,21 +1672,25 @@ function render() {
     $('kUnder80').textContent = under80Count.toLocaleString('id-ID');
     $('kUnder80Sub').textContent = `Dari ${filtered.length.toLocaleString('id-ID')} staff GS terfilter (< 80)`;
   } else {
-    const nsAvgRows = buildNSAverageSummary(filtered).filter(x => x.avg !== null);
-    const totalScored = nsAvgRows.length;
-    const denom = totalStaffDisplay || totalScored;
-    const cnt100 = nsAvgRows.filter(x => Math.round(x.avg) >= 100).length;
-    const cnt90 = nsAvgRows.filter(x => x.avg >= 90 && Math.round(x.avg) < 100).length;
-    const cnt80 = nsAvgRows.filter(x => x.avg >= 80 && x.avg < 90).length;
-    const cntLow = nsAvgRows.filter(x => x.avg < 80).length;
-    const pct = c => denom ? ((c / denom) * 100).toFixed(1).replace('.', ',') : '0';
+    const allScores = filtered
+      .map(r => {
+        const rawVal = val(r, ['nilai', 'Nilai', 'Score', 'Skor']);
+        return (rawVal === '' || rawVal === null || rawVal === undefined) ? null : num(rawVal);
+      })
+      .filter(n => n !== null);
+    const totalScored = allScores.length;
+    const cnt100 = allScores.filter(n => Math.round(n) >= 100).length;
+    const cnt90 = allScores.filter(n => n >= 90 && Math.round(n) < 100).length;
+    const cnt80 = allScores.filter(n => n >= 80 && n < 90).length;
+    const cntLow = allScores.filter(n => n < 80).length;
+    const pct = c => totalScored ? ((c / totalScored) * 100).toFixed(1).replace('.', ',') : '0';
 
     breakdownEl.style.display = 'flex';
     breakdownEl.innerHTML = totalScored
-      ? `<span class="kpi-chip c100" title="Rata-rata 100">100: ${cnt100} (${pct(cnt100)}%)</span>` +
-        `<span class="kpi-chip c90" title="Rata-rata 90–99,9">90–99: ${cnt90} (${pct(cnt90)}%)</span>` +
-        `<span class="kpi-chip c80" title="Rata-rata 80–89,9">80–89: ${cnt80} (${pct(cnt80)}%)</span>` +
-        (cntLow ? `<span class="kpi-chip clow" title="Rata-rata < 80">&lt;80: ${cntLow} (${pct(cntLow)}%)</span>` : '')
+      ? `<span class="kpi-chip c100" title="Jumlah kemunculan nilai 100">100: ${cnt100} (${pct(cnt100)}%)</span>` +
+        `<span class="kpi-chip c90" title="Jumlah kemunculan nilai 90–99">90–99: ${cnt90} (${pct(cnt90)}%)</span>` +
+        `<span class="kpi-chip c80" title="Jumlah kemunculan nilai 80–89">80–89: ${cnt80} (${pct(cnt80)}%)</span>` +
+        (cntLow ? `<span class="kpi-chip clow" title="Jumlah kemunculan nilai &lt; 80">&lt;80: ${cntLow} (${pct(cntLow)}%)</span>` : '')
       : '';
 
     const under80Count = buildNSUnder80(filtered).length;
@@ -1787,14 +1908,18 @@ function renderCharts() {
     });
 
   } else {
-    const bins = ['<80 (Merah)', '80–89,9 (Kuning)', '≥90 (Hijau)'];
-    const palette = ['#dc2626', '#eab308', '#16a34a'];
-    const scores = filtered.map(r => num(val(r, ['nilai', 'Nilai', 'Score', 'Skor']))).filter(n => n !== null);
-    const counts = [0, 0, 0];
+    const bins = ['100', '90–99', '80–89', '<80'];
+    const palette = ['#16a34a', '#84cc16', '#eab308', '#dc2626'];
+    const scores = filtered.map(r => {
+      const rawVal = val(r, ['nilai', 'Nilai', 'Score', 'Skor']);
+      return (rawVal === '' || rawVal === null || rawVal === undefined) ? null : num(rawVal);
+    }).filter(n => n !== null);
+    const counts = [0, 0, 0, 0];
     scores.forEach(n => {
-      if (n < 80) counts[0]++;
-      else if (n < 90) counts[1]++;
-      else counts[2]++;
+      if (Math.round(n) >= 100) counts[0]++;
+      else if (n >= 90) counts[1]++;
+      else if (n >= 80) counts[2]++;
+      else counts[3]++;
     });
 
     scoreChart = new Chart($('scoreChart'), {
@@ -1816,11 +1941,11 @@ function renderCharts() {
           legend: { position: 'right', labels: { boxWidth: 12, color: tickColor, font: { size: 11, weight: '600' } } },
           datalabels: {
             display: ctx => ctx.dataset.data[ctx.dataIndex] > 0,
-            color: (ctx) => ctx.dataIndex === 1 ? '#3b2500' : '#fff',
+            color: (ctx) => ctx.dataIndex === 2 ? '#3b2500' : '#fff',
             font: { weight: 'bold', size: 11 },
             formatter: (v, ctx) => {
               const total = ctx.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
-              const pct = total ? Math.round((v / total) * 100) : 0;
+              const pct = total ? ((v / total) * 100).toFixed(1).replace('.', ',') : '0';
               return `${v}\n(${pct}%)`;
             }
           }
@@ -1896,12 +2021,27 @@ function cellValue(r, h, targetMode = mode) {
 
 function renderTable() {
   const headers = mode === 'gs' ? GS_HEADERS : (mode === 'ns' ? NS_HEADERS : REMIDI_HEADERS);
-  $('thead').innerHTML = '<tr>' + headers.map(h => `<th>${escapeHtml(h)}</th>`).join('') + '</tr>';
+  const st = sortState[mode];
+  $('thead').innerHTML = '<tr>' + headers.map(h => {
+    if (h === 'No.' || h === 'No') return `<th>${escapeHtml(h)}</th>`;
+    const isNum = (mode === 'gs' && MONTHS.includes(h)) || h === 'Nilai';
+    return renderSortableTh(h, mode, h, isNum, isNum ? 'desc' : 'asc');
+  }).join('') + '</tr>';
+
   if (!filtered.length) {
     $('tbody').innerHTML = `<tr><td colspan="${headers.length}" class="empty">Tidak ada data yang sesuai dengan kriteria filter aktif.</td></tr>`;
     return;
   }
-  $('tbody').innerHTML = filtered.map(r => '<tr>' + headers.map(h => {
+
+  const sortedRows = [...filtered].sort((a, b) => {
+    const va = cellValue(a, st.key, mode);
+    const vb = cellValue(b, st.key, mode);
+    const cmp = compareValues(va, vb, st.dir);
+    if (cmp !== 0) return cmp;
+    return String(val(a, ['nama', 'Nama'])).localeCompare(String(val(b, ['nama', 'Nama'])), 'id');
+  });
+
+  $('tbody').innerHTML = sortedRows.map(r => '<tr>' + headers.map(h => {
     const v = cellValue(r, h, mode);
     const isNum = (mode === 'gs' && MONTHS.includes(h)) || h === 'Nilai';
     if (isNum) {
@@ -2148,6 +2288,11 @@ $('under80Modal').addEventListener('click', e => {
 $('exportUnder80Only').addEventListener('click', exportUnder80XLSX);
 $('resetFilter').addEventListener('click', resetCurrentFilters);
 $('export').addEventListener('click', exportXLSX);
+document.addEventListener('click', e => {
+  const th = e.target.closest('th.sortable[data-sort-table][data-sort-key]');
+  if (!th) return;
+  toggleSort(th.dataset.sortTable, th.dataset.sortKey, th.dataset.sortDefault || 'asc');
+});
 window.addEventListener('offline', () => setStatus('err', '● OFFLINE'));
 window.addEventListener('online', () => fetchData(true, false));
 
