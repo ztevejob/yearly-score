@@ -1,536 +1,135 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Summary Nilai Digimap — Gold & Sky Blue</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <style>
-    :root {
-      --sky-50: #f0f9ff;
-      --sky-100: #e0f2fe;
-      --sky-500: #0ea5e9;
-      --sky-600: #0284c7;
-      --gold-100: #fef3c7;
-      --gold-400: #fbbf24;
-      --gold-500: #d97706;
-      --gold-600: #b45309;
-    }
-    body {
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      background:
-        radial-gradient(circle at 12% 0%, rgba(14, 165, 233, 0.16), transparent 42%),
-        radial-gradient(circle at 90% 8%, rgba(245, 158, 11, 0.18), transparent 38%),
-        linear-gradient(180deg, #f0f9ff 0%, #fffbeb 55%, #f8fafc 100%);
-      color: #0f172a;
-      min-height: 100vh;
-    }
-    .glass-header {
-      background: linear-gradient(120deg, rgba(2, 132, 199, 0.96) 0%, rgba(14, 165, 233, 0.94) 58%, rgba(217, 119, 6, 0.92) 100%);
-      box-shadow: 0 10px 30px -12px rgba(2, 132, 199, 0.35);
-    }
-    .gold-border {
-      border-color: rgba(245, 158, 11, 0.38);
-    }
-    .kpi-card {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(14, 165, 233, 0.18);
-      box-shadow: 0 6px 20px -10px rgba(15, 23, 42, 0.12);
-    }
-    .kpi-gold {
-      border-top: 3px solid #d97706;
-    }
-    .kpi-sky {
-      border-top: 3px solid #0284c7;
-    }
-    .table-wrap::-webkit-scrollbar { height: 8px; width: 8px; }
-    .table-wrap::-webkit-scrollbar-thumb {
-      background: linear-gradient(180deg, #38bdf8, #f59e0b);
-      border-radius: 999px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#241044">
+<title>GS & NS Digimap | Summary Nilai</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+:root{--purple:#2a124d;--purple2:#482078;--purple3:#6d3aa4;--gold:#d7ad52;--gold2:#f2d58b;--ink:#211735;--muted:#766b86;--bg:#f6f3fa;--card:#fff;--line:#e9e2f1;--green:#16865b;--red:#c44755}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(120deg,#1d0d38,#482078 65%,#6a3a91);color:white;padding:24px clamp(16px,4vw,48px) 22px;border-bottom:4px solid var(--gold)}
+.head{max-width:1500px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:14px}.mark{width:48px;height:48px;border:1px solid #e8c875;border-radius:15px;display:grid;place-items:center;color:var(--gold2);font-weight:900;font-size:21px;background:#ffffff12}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--gold2);font-weight:800}.head h1{margin:3px 0 0;font-size:clamp(21px,3vw,31px)}.head p{margin:5px 0 0;color:#e3d9ef;font-size:13px}.status{font-size:12px;border:1px solid #ffffff35;border-radius:30px;padding:8px 12px;white-space:nowrap}
+main{max-width:1500px;margin:22px auto;padding:0 clamp(12px,3vw,36px) 45px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}.tabs{display:flex;gap:8px;background:#ebe5f2;padding:5px;border-radius:13px}.tab{border:0;background:transparent;color:#5e4d73;font-weight:800;padding:11px 19px;border-radius:9px;cursor:pointer}.tab.active{background:var(--purple);color:white;box-shadow:0 3px 10px #2a124d30}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:white;color:var(--purple);padding:10px 14px;border-radius:9px;font-weight:750;cursor:pointer}.btn.primary{background:var(--gold);border-color:var(--gold);color:#28163f}.btn:hover,.tab:hover{filter:brightness(.97)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:16px;box-shadow:0 5px 18px #38205208}.filters{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:10px}.field label{display:block;font-size:11px;font-weight:800;color:var(--muted);margin:0 0 6px}.field input,.field select{width:100%;border:1px solid #ded5e9;background:#fff;border-radius:9px;padding:10px 11px;color:var(--ink);outline:none;min-width:0}.field input:focus,.field select:focus{border-color:var(--purple3);box-shadow:0 0 0 3px #6d3aa41a}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.kpi{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;position:relative;overflow:hidden}.kpi:after{content:"";position:absolute;right:-17px;top:-22px;width:75px;height:75px;border-radius:50%;background:#d7ad5220}.kpi .label{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}.kpi .value{font-size:clamp(23px,3vw,32px);font-weight:900;color:var(--purple);margin-top:6px}.kpi .sub{font-size:11px;color:var(--muted);margin-top:3px}
+.content{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.section-title h2{font-size:15px;margin:0;color:var(--purple)}.section-title small{font-size:11px;color:var(--muted)}
+.chart-wrap{height:270px;position:relative}.table-panel{padding:0;overflow:hidden}.table-top{padding:16px 17px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.table-scroll{overflow:auto;max-height:540px;border-top:1px solid var(--line)}table{border-collapse:separate;border-spacing:0;width:100%;min-width:850px;font-size:12px}th,td{padding:11px 12px;text-align:left;border-bottom:1px solid #eee9f3;white-space:nowrap}th{position:sticky;top:0;background:#f1ebf7;color:#49305f;font-size:11px;z-index:2}tbody tr:hover{background:#fbf9fd}td.num{text-align:right;font-variant-numeric:tabular-nums}td.score{font-weight:850;color:var(--purple)}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#f4ebd5;color:#76551b;font-size:10px;font-weight:800}.empty{text-align:center;color:var(--muted);padding:30px}.notice{font-size:12px;color:var(--muted);line-height:1.6}.error{color:var(--red)}footer{text-align:center;color:#92879e;font-size:11px;padding:10px}
+@media(max-width:950px){.filters{grid-template-columns:repeat(3,1fr)}.content{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){header{padding:18px 15px}.head{align-items:flex-start}.status{font-size:10px;padding:6px 8px}.mark{width:40px;height:40px}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:13px}.kpis{gap:8px}.kpi{padding:12px}.kpi .value{font-size:23px}.tab{padding:10px 13px;font-size:12px}.chart-wrap{height:230px}.actions{width:100%}.actions .btn{flex:1}}
+</style>
 </head>
 <body>
-
-  <!-- Top Bar -->
-  <header class="glass-header text-white sticky top-0 z-30 border-b border-amber-200/40">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-amber-300/25 border border-amber-200/70 flex items-center justify-center shadow-inner">
-          <span class="text-amber-200 font-black text-lg">DG</span>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-xl font-extrabold tracking-tight">Summary Nilai Staff Digimap</h1>
-            <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded-full bg-amber-300 text-slate-900">
-              Gold &amp; Sky
-            </span>
-          </div>
-          <p class="text-xs text-sky-50/95 mt-0.5">
-            Sheet <span class="font-semibold text-amber-200">GS Digimap</span> &amp;
-            <span class="font-semibold text-amber-200">NS Digimap</span> •
-            <span id="updatedAt">Menunggu sinkronisasi...</span>
-          </p>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <button onclick="switchTab('gs')" id="tabBtnGs"
-          class="px-4 py-2 rounded-xl text-sm font-bold transition shadow-sm bg-white text-sky-700 ring-2 ring-amber-300">
-          General Staff
-        </button>
-        <button onclick="switchTab('ns')" id="tabBtnNs"
-          class="px-4 py-2 rounded-xl text-sm font-semibold transition bg-sky-950/30 text-white hover:bg-sky-950/45 border border-white/25">
-          New Staff
-        </button>
-        <button onclick="loadData()" title="Muat ulang dari Spreadsheet"
-          class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-amber-400 text-slate-950 hover:bg-amber-300 transition shadow-sm">
-          ↻ Refresh
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-
-    <!-- Loading -->
-    <div id="loadingBox" class="kpi-card gold-border rounded-2xl p-12 text-center">
-      <div class="animate-spin inline-block w-9 h-9 border-4 border-sky-500 border-t-amber-400 rounded-full mb-3"></div>
-      <p class="text-slate-700 font-semibold">Mengambil data GS Digimap &amp; NS Digimap...</p>
-      <p class="text-xs text-slate-500 mt-1">Pastikan sudah di-deploy sebagai Web App atau klik Refresh.</p>
-    </div>
-
-    <!-- Error -->
-    <div id="errorBox" class="hidden bg-amber-50 border-l-4 border-amber-500 text-amber-950 rounded-xl p-5 shadow-sm">
-      <p class="font-bold text-sm">Gagal memuat data dari Apps Script</p>
-      <p id="errorMsg" class="text-sm mt-1 text-amber-900"></p>
-    </div>
-
-    <!-- ==================== GENERAL STAFF ==================== -->
-    <section id="sectionGs" class="hidden space-y-6">
-      <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <div class="kpi-card kpi-sky rounded-2xl p-4">
-          <p class="text-xs font-semibold text-sky-700">Total Staff</p>
-          <p id="gsTotalStaff" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
-        </div>
-        <div class="kpi-card kpi-gold rounded-2xl p-4">
-          <p class="text-xs font-semibold text-amber-700">Rata-rata Nilai</p>
-          <p id="gsOverallAvg" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
-        </div>
-        <div class="kpi-card kpi-sky rounded-2xl p-4">
-          <p class="text-xs font-semibold text-sky-700">Nilai Tertinggi</p>
-          <p id="gsMaxScore" class="text-2xl font-extrabold text-sky-600 mt-1">0</p>
-        </div>
-        <div class="kpi-card kpi-gold rounded-2xl p-4">
-          <p class="text-xs font-semibold text-amber-700">Nilai Terendah</p>
-          <p id="gsMinScore" class="text-2xl font-extrabold text-slate-800 mt-1">0</p>
-        </div>
-        <div class="kpi-card kpi-sky rounded-2xl p-4 col-span-2 md:col-span-1">
-          <p class="text-xs font-semibold text-sky-700">Total Entri Nilai</p>
-          <p id="gsTotalEntries" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
-        </div>
-      </div>
-
-      <!-- Filter GS -->
-      <div class="kpi-card rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-        <input id="gsSearch" type="text" placeholder="Cari nama, NIK, store, posisi..."
-          oninput="renderGs()"
-          class="lg:col-span-2 px-3.5 py-2 text-sm border border-sky-200 rounded-xl bg-sky-50/40 focus:outline-none focus:ring-2 focus:ring-sky-400" />
-        <select id="gsRegion" onchange="renderGs()" class="px-3 py-2 text-sm border border-sky-200 rounded-xl bg-white"></select>
-        <select id="gsSubRegion" onchange="renderGs()" class="px-3 py-2 text-sm border border-sky-200 rounded-xl bg-white"></select>
-        <select id="gsTypeStore" onchange="renderGs()" class="px-3 py-2 text-sm border border-amber-200 rounded-xl bg-amber-50/30"></select>
-        <select id="gsTrainer" onchange="renderGs()" class="px-3 py-2 text-sm border border-amber-200 rounded-xl bg-amber-50/30"></select>
-      </div>
-
-      <!-- Chart GS -->
-      <div class="kpi-card rounded-2xl p-5">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-sm font-bold text-slate-800">Tren Rata-rata Nilai Bulanan (Jan – Dec)</h2>
-          <span class="text-xs font-semibold text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full">GS Digimap</span>
-        </div>
-        <div class="h-64">
-          <canvas id="gsMonthlyChart"></canvas>
-        </div>
-      </div>
-
-      <!-- Table GS -->
-      <div class="kpi-card rounded-2xl overflow-hidden">
-        <div class="px-5 py-3.5 border-b border-sky-100 bg-gradient-to-r from-sky-50 to-amber-50/70 flex items-center justify-between">
-          <h2 class="text-sm font-bold text-slate-800">Detail Nilai General Staff</h2>
-          <span id="gsRowCount" class="text-xs font-semibold text-sky-700">0 baris</span>
-        </div>
-        <div class="overflow-x-auto table-wrap max-h-[520px]">
-          <table class="min-w-full text-xs text-left border-collapse">
-            <thead class="bg-sky-600 text-white sticky top-0 z-10">
-              <tr>
-                <th class="px-3 py-2.5 font-semibold">Store</th>
-                <th class="px-3 py-2.5 font-semibold">Nama</th>
-                <th class="px-3 py-2.5 font-semibold">NIK</th>
-                <th class="px-3 py-2.5 font-semibold">Positions</th>
-                <th class="px-3 py-2.5 font-semibold">Region</th>
-                <th class="px-3 py-2.5 font-semibold text-center">Jan</th>
-                <th class="px-3 py-2.5 font-semibold text-center">Feb</th>
-                <th class="px-3 py-2.5 font-semibold text-center">Mar</th>
-                <th class="px-3 py-2.5 font-semibold text-center">Apr</th>
-                <th class="px-3 py-2.5 font-semibold text-center">May</th>
-                <th class="px-3 py-2.5 font-semibold text-center">Jun</th>
-                <th class="px-3 py-2.5 font-semibold text-center">Jul</th>
-                <th class="px-3 py-2.5 font-semibold text-center">Aug</th>
-                <th class="px-3 py-2.5 font-semibold text-center">Sep</th>
-                <th class="px-3 py-2.5 font-semibold text-center">Oct</th>
-                <th class="px-3 py-2.5 font-semibold text-center">Nov</th>
-                <th class="px-3 py-2.5 font-semibold text-center">Dec</th>
-                <th class="px-3 py-2.5 font-bold text-center bg-amber-400 text-slate-950">Avg</th>
-              </tr>
-            </thead>
-            <tbody id="gsTableBody" class="divide-y divide-sky-100/80"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== NEW STAFF ==================== -->
-    <section id="sectionNs" class="hidden space-y-6">
-      <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <div class="kpi-card kpi-sky rounded-2xl p-4">
-          <p class="text-xs font-semibold text-sky-700">Total Records</p>
-          <p id="nsTotalRecords" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
-        </div>
-        <div class="kpi-card kpi-gold rounded-2xl p-4">
-          <p class="text-xs font-semibold text-amber-700">Staff Unik</p>
-          <p id="nsUniqueStaff" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
-        </div>
-        <div class="kpi-card kpi-sky rounded-2xl p-4">
-          <p class="text-xs font-semibold text-sky-700">Rata-rata Nilai</p>
-          <p id="nsOverallAvg" class="text-2xl font-extrabold text-sky-600 mt-1">0</p>
-        </div>
-        <div class="kpi-card kpi-gold rounded-2xl p-4">
-          <p class="text-xs font-semibold text-amber-700">Nilai Tertinggi</p>
-          <p id="nsMaxScore" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
-        </div>
-        <div class="kpi-card kpi-sky rounded-2xl p-4 col-span-2 md:col-span-1">
-          <p class="text-xs font-semibold text-sky-700">Nilai Terendah</p>
-          <p id="nsMinScore" class="text-2xl font-extrabold text-slate-800 mt-1">0</p>
-        </div>
-      </div>
-
-      <!-- Filter NS -->
-      <div class="kpi-card rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-        <input id="nsSearch" type="text" placeholder="Cari nama, store, lokasi, topic..."
-          oninput="renderNs()"
-          class="lg:col-span-2 px-3.5 py-2 text-sm border border-sky-200 rounded-xl bg-sky-50/40 focus:outline-none focus:ring-2 focus:ring-sky-400" />
-        <select id="nsBatch" onchange="renderNs()" class="px-3 py-2 text-sm border border-sky-200 rounded-xl bg-white"></select>
-        <select id="nsDiv" onchange="renderNs()" class="px-3 py-2 text-sm border border-sky-200 rounded-xl bg-white"></select>
-        <select id="nsTopic" onchange="renderNs()" class="px-3 py-2 text-sm border border-amber-200 rounded-xl bg-amber-50/30"></select>
-        <select id="nsPeriode" onchange="renderNs()" class="px-3 py-2 text-sm border border-amber-200 rounded-xl bg-amber-50/30"></select>
-      </div>
-
-      <!-- Charts NS -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="kpi-card rounded-2xl p-5">
-          <h2 class="text-sm font-bold text-slate-800 mb-3">Rata-rata per Batch</h2>
-          <div class="h-56"><canvas id="nsBatchChart"></canvas></div>
-        </div>
-        <div class="kpi-card rounded-2xl p-5">
-          <h2 class="text-sm font-bold text-slate-800 mb-3">Rata-rata per Div</h2>
-          <div class="h-56"><canvas id="nsDivChart"></canvas></div>
-        </div>
-        <div class="kpi-card rounded-2xl p-5">
-          <h2 class="text-sm font-bold text-slate-800 mb-3">Rata-rata per Topic</h2>
-          <div class="h-56"><canvas id="nsTopicChart"></canvas></div>
-        </div>
-      </div>
-
-      <!-- Table NS -->
-      <div class="kpi-card rounded-2xl overflow-hidden">
-        <div class="px-5 py-3.5 border-b border-amber-100 bg-gradient-to-r from-amber-50/80 to-sky-50 flex items-center justify-between">
-          <h2 class="text-sm font-bold text-slate-800">Detail Nilai New Staff</h2>
-          <span id="nsRowCount" class="text-xs font-semibold text-amber-700">0 baris</span>
-        </div>
-        <div class="overflow-x-auto table-wrap max-h-[520px]">
-          <table class="min-w-full text-xs text-left border-collapse">
-            <thead class="bg-sky-600 text-white sticky top-0 z-10">
-              <tr>
-                <th class="px-3 py-2.5 font-semibold">No</th>
-                <th class="px-3 py-2.5 font-semibold">Nama</th>
-                <th class="px-3 py-2.5 font-semibold">Store</th>
-                <th class="px-3 py-2.5 font-semibold">Lokasi</th>
-                <th class="px-3 py-2.5 font-semibold">Div</th>
-                <th class="px-3 py-2.5 font-semibold">Batch</th>
-                <th class="px-3 py-2.5 font-semibold">Periode</th>
-                <th class="px-3 py-2.5 font-semibold">Topic</th>
-                <th class="px-3 py-2.5 font-bold text-center bg-amber-400 text-slate-950">Nilai</th>
-              </tr>
-            </thead>
-            <tbody id="nsTableBody" class="divide-y divide-sky-100/80"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <script>
-    const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    let APP_DATA = null;
-    let activeTab = 'gs';
-    const charts = {};
-
-    function loadData() {
-      document.getElementById('loadingBox').classList.remove('hidden');
-      document.getElementById('errorBox').classList.add('hidden');
-      document.getElementById('sectionGs').classList.add('hidden');
-      document.getElementById('sectionNs').classList.add('hidden');
-
-      if (!window.google || !google.script || !google.script.run) {
-        document.getElementById('loadingBox').classList.add('hidden');
-        showError('Halaman ini dibuka di luar Google Apps Script Web App. Deploy project GAS kamu lalu buka URL /exec.');
-        return;
-      }
-
-      google.script.run
-        .withSuccessHandler(res => {
-          document.getElementById('loadingBox').classList.add('hidden');
-          if (!res || !res.success) {
-            showError(res ? res.error : 'Respons tidak valid dari server.');
-            return;
-          }
-          APP_DATA = res;
-          document.getElementById('updatedAt').textContent = 'Update: ' + res.updatedAt;
-          populateFilters();
-          switchTab(activeTab);
-          renderGs();
-          renderNs();
-        })
-        .withFailureHandler(err => {
-          document.getElementById('loadingBox').classList.add('hidden');
-          showError(err && err.message ? err.message : String(err));
-        })
-        .getDashboardData();
-    }
-
-    function showError(msg) {
-      document.getElementById('errorMsg').textContent = msg;
-      document.getElementById('errorBox').classList.remove('hidden');
-    }
-
-    function switchTab(tab) {
-      activeTab = tab;
-      const gsBtn = document.getElementById('tabBtnGs');
-      const nsBtn = document.getElementById('tabBtnNs');
-      const gsSec = document.getElementById('sectionGs');
-      const nsSec = document.getElementById('sectionNs');
-
-      const activeCls = 'px-4 py-2 rounded-xl text-sm font-bold transition shadow-sm bg-white text-sky-700 ring-2 ring-amber-300';
-      const idleCls = 'px-4 py-2 rounded-xl text-sm font-semibold transition bg-sky-950/30 text-white hover:bg-sky-950/45 border border-white/25';
-
-      gsBtn.className = tab === 'gs' ? activeCls : idleCls;
-      nsBtn.className = tab === 'ns' ? activeCls : idleCls;
-
-      if (APP_DATA) {
-        gsSec.classList.toggle('hidden', tab !== 'gs');
-        nsSec.classList.toggle('hidden', tab !== 'ns');
-      }
-    }
-
-    function fillSelect(id, placeholder, items) {
-      const el = document.getElementById(id);
-      el.innerHTML = `<option value="">${placeholder}</option>` +
-        (items || []).map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
-    }
-
-    function populateFilters() {
-      const gf = APP_DATA.generalStaff.filters || {};
-      fillSelect('gsRegion', 'Semua Region', gf.regions);
-      fillSelect('gsSubRegion', 'Semua Sub Region', gf.subRegions);
-      fillSelect('gsTypeStore', 'Semua Type Store', gf.typeStores);
-      fillSelect('gsTrainer', 'Semua Trainer HO', gf.trainers);
-
-      const nf = APP_DATA.newStaff.filters || {};
-      fillSelect('nsBatch', 'Semua Batch', nf.batches);
-      fillSelect('nsDiv', 'Semua Div', nf.divs);
-      fillSelect('nsTopic', 'Semua Topic', nf.topics);
-      fillSelect('nsPeriode', 'Semua Periode', nf.periodes);
-    }
-
-    function avg(arr) {
-      if (!arr.length) return 0;
-      return Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(2));
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '').replace(/[&<>"']/g, m => ({
-        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-      }[m]));
-    }
-
-    function destroyChart(key) {
-      if (charts[key]) { charts[key].destroy(); delete charts[key]; }
-    }
-
-    function renderBarChart(key, canvasId, label, mapObj, color) {
-      destroyChart(key);
-      const labels = Object.keys(mapObj).sort();
-      charts[key] = new Chart(document.getElementById(canvasId), {
-        type: 'bar',
-        data: {
-          labels,
-          datasets: [{
-            label,
-            data: labels.map(k => avg(mapObj[k])),
-            backgroundColor: color,
-            borderRadius: 8
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { y: { beginAtZero: true } }
-        }
-      });
-    }
-
-    function renderGs() {
-      if (!APP_DATA) return;
-      const q = document.getElementById('gsSearch').value.toLowerCase().trim();
-      const region = document.getElementById('gsRegion').value;
-      const subRegion = document.getElementById('gsSubRegion').value;
-      const typeStore = document.getElementById('gsTypeStore').value;
-      const trainer = document.getElementById('gsTrainer').value;
-
-      const filtered = (APP_DATA.generalStaff.rows || []).filter(r => {
-        if (region && r.region !== region) return false;
-        if (subRegion && r.subRegion !== subRegion) return false;
-        if (typeStore && r.typeStore !== typeStore) return false;
-        if (trainer && r.trainerHO !== trainer) return false;
-        if (q && !`${r.nama} ${r.nik} ${r.store} ${r.positions}`.toLowerCase().includes(q)) return false;
-        return true;
-      });
-
-      const allScores = [];
-      const monthlyBuckets = {};
-      MONTHS.forEach(m => monthlyBuckets[m] = []);
-
-      filtered.forEach(r => {
-        MONTHS.forEach(m => {
-          const val = r.months[m];
-          if (val !== null && val !== undefined) {
-            allScores.push(val);
-            monthlyBuckets[m].push(val);
-          }
-        });
-      });
-
-      document.getElementById('gsTotalStaff').textContent = filtered.length;
-      document.getElementById('gsOverallAvg').textContent = avg(allScores);
-      document.getElementById('gsMaxScore').textContent = allScores.length ? Math.max(...allScores) : 0;
-      document.getElementById('gsMinScore').textContent = allScores.length ? Math.min(...allScores) : 0;
-      document.getElementById('gsTotalEntries').textContent = allScores.length;
-      document.getElementById('gsRowCount').textContent = `${filtered.length} baris`;
-
-      document.getElementById('gsTableBody').innerHTML = filtered.map(r => `
-        <tr class="hover:bg-sky-50/70 transition">
-          <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(r.store)}</td>
-          <td class="px-3 py-2 whitespace-nowrap font-semibold text-slate-900">${escapeHtml(r.nama)}</td>
-          <td class="px-3 py-2 whitespace-nowrap text-slate-500">${escapeHtml(r.nik)}</td>
-          <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(r.positions)}</td>
-          <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(r.region)}</td>
-          ${MONTHS.map(m => {
-            const v = r.months[m];
-            return `<td class="px-3 py-2 text-center">${v === null || v === undefined ? '<span class="text-slate-300">-</span>' : v}</td>`;
-          }).join('')}
-          <td class="px-3 py-2 text-center font-bold bg-amber-100/80 text-amber-950">${r.avgScore ?? '-'}</td>
-        </tr>
-      `).join('');
-
-      destroyChart('gsMonthly');
-      charts.gsMonthly = new Chart(document.getElementById('gsMonthlyChart'), {
-        type: 'line',
-        data: {
-          labels: MONTHS,
-          datasets: [{
-            label: 'Rata-rata Nilai',
-            data: MONTHS.map(m => avg(monthlyBuckets[m])),
-            borderColor: '#0284c7',
-            backgroundColor: 'rgba(251, 191, 36, 0.25)',
-            pointBackgroundColor: '#d97706',
-            pointBorderColor: '#ffffff',
-            pointBorderWidth: 2,
-            fill: true,
-            tension: 0.35,
-            pointRadius: 5
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { y: { beginAtZero: true } }
-        }
-      });
-    }
-
-    function renderNs() {
-      if (!APP_DATA) return;
-      const q = document.getElementById('nsSearch').value.toLowerCase().trim();
-      const batch = document.getElementById('nsBatch').value;
-      const div = document.getElementById('nsDiv').value;
-      const topic = document.getElementById('nsTopic').value;
-      const periode = document.getElementById('nsPeriode').value;
-
-      const filtered = (APP_DATA.newStaff.rows || []).filter(r => {
-        if (batch && r.batch !== batch) return false;
-        if (div && r.div !== div) return false;
-        if (topic && r.topic !== topic) return false;
-        if (periode && r.periode !== periode) return false;
-        if (q && !`${r.nama} ${r.store} ${r.topic} ${r.lokasi}`.toLowerCase().includes(q)) return false;
-        return true;
-      });
-
-      const allScores = [];
-      const uniq = new Set();
-      const batchMap = {}, divMap = {}, topicMap = {};
-
-      filtered.forEach(r => {
-        uniq.add(r.nama.toLowerCase());
-        if (r.nilai !== null && r.nilai !== undefined) {
-          allScores.push(r.nilai);
-          if (r.batch) (batchMap[r.batch] = batchMap[r.batch] || []).push(r.nilai);
-          if (r.div) (divMap[r.div] = divMap[r.div] || []).push(r.nilai);
-          if (r.topic) (topicMap[r.topic] = topicMap[r.topic] || []).push(r.nilai);
-        }
-      });
-
-      document.getElementById('nsTotalRecords').textContent = filtered.length;
-      document.getElementById('nsUniqueStaff').textContent = uniq.size;
-      document.getElementById('nsOverallAvg').textContent = avg(allScores);
-      document.getElementById('nsMaxScore').textContent = allScores.length ? Math.max(...allScores) : 0;
-      document.getElementById('nsMinScore').textContent = allScores.length ? Math.min(...allScores) : 0;
-      document.getElementById('nsRowCount').textContent = `${filtered.length} baris`;
-
-      document.getElementById('nsTableBody').innerHTML = filtered.map(r => `
-        <tr class="hover:bg-amber-50/60 transition">
-          <td class="px-3 py-2 whitespace-nowrap text-slate-500">${escapeHtml(r.no)}</td>
-          <td class="px-3 py-2 whitespace-nowrap font-semibold text-slate-900">${escapeHtml(r.nama)}</td>
-          <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(r.store)}</td>
-          <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(r.lokasi)}</td>
-          <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(r.div)}</td>
-          <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(r.batch)}</td>
-          <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(r.periode)}</td>
-          <td class="px-3 py-2 whitespace-nowrap">${escapeHtml(r.topic)}</td>
-          <td class="px-3 py-2 text-center font-bold bg-amber-100/80 text-amber-950">${r.nilai ?? '-'}</td>
-        </tr>
-      `).join('');
-
-      renderBarChart('nsBatch', 'nsBatchChart', 'Avg Batch', batchMap, '#0ea5e9');
-      renderBarChart('nsDiv', 'nsDivChart', 'Avg Div', divMap, '#f59e0b');
-      renderBarChart('nsTopic', 'nsTopicChart', 'Avg Topic', topicMap, '#0284c7');
-    }
-
-    window.addEventListener('DOMContentLoaded', loadData);
-  </script>
-</body>
-</html>
+<header><div class="head"><div class="brand"><div class="mark">D</div><div><div class="eyebrow">DIGIMAP • LEARNING PERFORMANCE</div><h1>Summary Nilai Staff</h1><p>General Staff & New Staff — monitoring hasil pembelajaran</p></div></div><div class="status" id="connection">● Menghubungkan data...</div></div></header>
+<main>
+<div class="toolbar"><div class="tabs"><button class="tab active" data-mode="gs">GS Digimap</button><button class="tab" data-mode="ns">NS Digimap</button></div><div class="actions"><button class="btn" id="refresh">↻ Refresh Data</button><button class="btn primary" id="export">↓ Export CSV</button></div></div>
+<section class="panel"><div class="filters" id="filters">
+<div class="field"><label>CARI NAMA / NIK / STORE</label><input id="search" placeholder="Ketik kata kunci..."></div>
+<div class="field"><label>REGION</label><select id="region"><option value="">Semua Region</option></select></div>
+<div class="field"><label>STORE</label><select id="store"><option value="">Semua Store</option></select></div>
+<div class="field" id="periodField"><label>PERIODE / BULAN</label><select id="period"><option value="">Semua Periode</option></select></div>
+<div class="field" id="topicField" style="display:none"><label>TOPIC</label><select id="topic"><option value="">Semua Topic</option></select></div>
+</div></section>
+<section class="kpis">
+<div class="kpi"><div class="label">Total Staff</div><div class="value" id="kStaff">—</div><div class="sub">Sesuai filter aktif</div></div>
+<div class="kpi"><div class="label" id="kAvgLabel">Rata-rata Nilai</div><div class="value" id="kAvg">—</div><div class="sub">Rata-rata nilai yang tersedia</div></div>
+<div class="kpi"><div class="label">Nilai Tertinggi</div><div class="value" id="kHigh">—</div><div class="sub" id="kHighName">Belum ada data</div></div>
+<div class="kpi"><div class="label" id="kExtraLabel">Nilai Terendah</div><div class="value" id="kLow">—</div><div class="sub" id="kLowName">Belum ada data</div></div>
+</section>
+<div class="content">
+<section class="panel"><div class="section-title"><h2 id="chartTitle">Distribusi Nilai Staff</h2><small id="chartHint">Berdasarkan data terfilter</small></div><div class="chart-wrap"><canvas id="scoreChart"></canvas></div></section>
+<section class="panel"><div class="section-title"><h2 id="secondTitle">Ringkasan Performa</h2><small>Rata-rata nilai</small></div><div class="chart-wrap"><canvas id="trendChart"></canvas></div></section>
+</div>
+<section class="panel table-panel" style="margin-top:16px"><div class="table-top"><div><div class="section-title" style="margin:0"><h2 id="tableTitle">Data General Staff</h2></div><div class="notice" id="tableDesc">Ringkasan nilai bulanan berdasarkan data GS Digimap.</div></div><span class="pill" id="rowCount">0 DATA</span></div><div class="table-scroll"><table><thead id="thead"></thead><tbody id="tbody"><tr><td class="empty">Mengambil data...</td></tr></tbody></table></div></section>
+<div class="notice" id="dataNote" style="margin:12px 3px">Data diambil dari Google Apps Script. Pastikan deployment dapat diakses oleh pengguna yang memiliki link.</div>
+</main><footer>Concept & Curation • Digimap Learning Performance Dashboard</footer>
+<script>
+const API_URL='https://script.google.com/macros/s/AKfycbwxfR6kd6E-GUbx88QzyqYt8aRaD9iKFX4jLhp-8KHX5LL2Jg42ftpLH39EbTfx43WFhA/exec';
+const GS_HEADERS=['No.','Store','Nama','NIK','Work Experience','SEED Registered Email','Positions','RH','AM','Type Store','Trainer HO','Sub Region','Region','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const NS_HEADERS=['No','Nama','Store','Lokasi','Div','Batch','Periode','Topic','Nilai'];
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+let mode='gs',rawGS=[],rawNS=[],scoreChart=null,trendChart=null,filtered=[];
+const $=id=>document.getElementById(id);
+function norm(s){return String(s??'').trim().toLowerCase()}
+function get(obj,keys){for(const k of keys){if(obj&&obj[k]!==undefined&&obj[k]!==null&&obj[k]!=='')return obj[k]}return ''}
+function rowsFrom(x){if(Array.isArray(x))return x;if(!x||typeof x!=='object')return[];for(const k of ['data','records','rows','result','items','values','master','transaksi','gs','ns','GS','NS','generalStaff','newStaff'])if(Array.isArray(x[k]))return x[k];for(const v of Object.values(x)){if(Array.isArray(v)&&v.length&&typeof v[0]==='object')return v}return[]}
+function normalizeRows(arr,headers){return arr.map(r=>{if(Array.isArray(r)){const o={};headers.forEach((h,i)=>o[h]=r[i]??'');return o}return r||{}})}
+async function fetchData(){
+ $('connection').textContent='● Mengambil data...';
+ $('dataNote').textContent='Menghubungkan ke Google Apps Script...';
+ // Web App ini memang mengirim HTML dari doGet(), bukan JSON.
+ // Karena itu data harus dipanggil melalui google.script.run.
+ if (typeof google === 'undefined' || !google.script || !google.script.run) {
+   $('connection').textContent='● Buka melalui URL Web App GAS';
+   $('connection').style.color='#ffd1d1';
+   $('dataNote').innerHTML='<span class="error">Halaman ini dibuka di luar Google Apps Script.</span> Buka URL deployment Web App (yang menjalankan doGet), bukan file HTML yang diunduh, agar google.script.run tersedia.';
+   rawGS=[]; rawNS=[]; render(); return;
+ }
+ google.script.run
+   .withSuccessHandler(function(payload){
+     if(!payload || payload.success !== true){
+       const msg=payload && payload.error ? payload.error : 'Respons GAS tidak valid.';
+       $('connection').textContent='● Gagal memuat data';
+       $('connection').style.color='#ffd1d1';
+       $('dataNote').innerHTML='<span class="error">'+escapeHtml(msg)+'</span>';
+       rawGS=[];rawNS=[];render();return;
+     }
+     const gsData=payload.generalStaff || {};
+     const nsData=payload.newStaff || {};
+     rawGS=Array.isArray(gsData.rows)?gsData.rows:[];
+     rawNS=Array.isArray(nsData.rows)?nsData.rows:[];
+     $('connection').textContent='● Data berhasil dimuat';
+     $('connection').style.color='#f2d58b';
+     $('dataNote').textContent='Data berhasil disinkronkan dari Google Sheets'+(payload.updatedAt?' • Update '+payload.updatedAt:'')+'.';
+     render();
+   })
+   .withFailureHandler(function(err){
+     $('connection').textContent='● Gagal memuat data';
+     $('connection').style.color='#ffd1d1';
+     $('dataNote').innerHTML='<span class="error">'+escapeHtml(err && err.message ? err.message : String(err))+'</span> Pastikan fungsi getDashboardData tersedia dan deployment Web App sudah diperbarui.';
+     rawGS=[];rawNS=[];render();
+   })
+   .getDashboardData();
+}
+function scoreValues(r){if(mode==='ns'){const n=num(val(r,['nilai','Nilai','Score','Skor']));return n===null?[]:[n]}const months=r.months||{};return MONTHS.map(m=>num(months[m])).filter(n=>n!==null)}
+function getFiltered(){const data=mode==='gs'?rawGS:rawNS,search=norm($('search').value),region=$('region').value,store=$('store').value,period=$('period').value,topic=$('topic').value;
+ return data.filter(r=>{const name=val(r,['nama','Nama','Nama Staff','Name']),nik=val(r,['nik','NIK','No']),st=val(r,['store','Store']),rg=val(r,['region','Region']),p=val(r,['periode','Periode']);const hay=norm([name,nik,st,val(r,['email','SEED Registered Email'])].join(' '));if(search&&!hay.includes(search))return false;if(region&&String(rg)!==region)return false;if(store&&String(st)!==store)return false;if(mode==='ns'&&period&&String(p)!==period)return false;if(mode==='ns'&&topic&&String(val(r,['topic','Topic']))!==topic)return false;return true})}
+function render(){setupFilters();filtered=getFiltered();const allScores=filtered.flatMap(scoreValues);const avg=allScores.length?allScores.reduce((a,b)=>a+b,0)/allScores.length:null;const high=allScores.length?Math.max(...allScores):null,low=allScores.length?Math.min(...allScores):null;
+ $('kStaff').textContent=filtered.length.toLocaleString('id-ID');$('kAvg').textContent=avg===null?'—':avg.toFixed(1);$('kHigh').textContent=high===null?'—':high.toLocaleString('id-ID');$('kLow').textContent=low===null?'—':low.toLocaleString('id-ID');
+ const scoreRows=filtered.flatMap(r=>scoreValues(r).map(n=>({n,name:val(r,['nama','Nama'])})));$('kHighName').textContent=scoreRows.find(x=>x.n===high)?.name||'Belum ada data';$('kLowName').textContent=scoreRows.find(x=>x.n===low)?.name||'Belum ada data';
+ $('kExtraLabel').textContent='Nilai Terendah';$('kAvgLabel').textContent='Rata-rata Nilai';
+ $('chartTitle').textContent=mode==='gs'?'Rata-rata Nilai per Bulan':'Distribusi Nilai New Staff';$('secondTitle').textContent=mode==='gs'?'Jumlah Nilai Terisi per Bulan':'Rata-rata Nilai per Topic';$('tableTitle').textContent=mode==='gs'?'Data General Staff':'Data New Staff';$('tableDesc').textContent=mode==='gs'?'Nilai bulanan Jan–Dec sesuai filter aktif.':'Nilai per topic, batch, dan periode sesuai filter aktif.';
+ renderCharts();renderTable();$('rowCount').textContent=filtered.length.toLocaleString('id-ID')+' DATA';
+}
+function renderCharts(){if(scoreChart)scoreChart.destroy();if(trendChart)trendChart.destroy();const gold='#d7ad52',purple='#6d3aa4';
+ if(mode==='gs'){const avg=MONTHS.map(m=>{const a=filtered.map(r=>num((r.months||{})[m])).filter(n=>n!==null);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null});const count=MONTHS.map(m=>filtered.filter(r=>num((r.months||{})[m])!==null).length);
+ scoreChart=new Chart($('scoreChart'),{type:'bar',data:{labels:MONTHS,datasets:[{label:'Rata-rata nilai',data:avg,backgroundColor:gold,borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
+ trendChart=new Chart($('trendChart'),{type:'line',data:{labels:MONTHS,datasets:[{label:'Jumlah nilai terisi',data:count,borderColor:purple,backgroundColor:'#6d3aa422',fill:true,tension:.3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+ }else{const bins=['<60','60–69','70–79','80–89','90–100','>100'];const scores=filtered.map(r=>num(val(r,['Nilai','Score','Skor']))).filter(n=>n!==null);const counts=[0,0,0,0,0,0];scores.forEach(n=>{const i=n<60?0:n<70?1:n<80?2:n<90?3:n<=100?4:5;counts[i]++});
+ scoreChart=new Chart($('scoreChart'),{type:'bar',data:{labels:bins,datasets:[{label:'Jumlah staff/topic',data:counts,backgroundColor:[purple,purple,purple,gold,gold,'#b99bd6'],borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+ const topics=unique(filtered.map(r=>val(r,['topic','Topic']))).slice(0,10);const avgs=topics.map(t=>{const a=filtered.filter(r=>val(r,['topic','Topic'])===t).map(r=>num(val(r,['nilai','Nilai']))).filter(n=>n!==null);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null});
+ trendChart=new Chart($('trendChart'),{type:'bar',data:{labels:topics,datasets:[{label:'Rata-rata',data:avgs,backgroundColor:gold,borderRadius:5}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true}}}});
+ }}
+function renderTable(){
+ const headers=mode==='gs'?GS_HEADERS:NS_HEADERS;
+ $('thead').innerHTML='<tr>'+headers.map(h=>'<th>'+escapeHtml(h)+'</th>').join('')+'</tr>';
+ if(!filtered.length){$('tbody').innerHTML=`<tr><td colspan="${headers.length}" class="empty">Tidak ada data yang sesuai filter.</td></tr>`;return}
+ $('tbody').innerHTML=filtered.map(r=>'<tr>'+headers.map(h=>{
+   let v='';
+   if(mode==='gs'){
+     const map={'No.':'no','Store':'store','Nama':'nama','NIK':'nik','Work Experience':'workExperience','SEED Registered Email':'email','Positions':'positions','RH':'rh','AM':'am','Type Store':'typeStore','Trainer HO':'trainerHO','Sub Region':'subRegion','Region':'region'};
+     v=MONTHS.includes(h)?((r.months||{})[h]??''):(r[map[h]]??'');
+   }else{
+     const map={'No':'no','Nama':'nama','Store':'store','Lokasi':'lokasi','Div':'div','Batch':'batch','Periode':'periode','Topic':'topic','Nilai':'nilai'};
+     v=r[map[h]]??'';
+   }
+   const isNum=(mode==='gs'&&MONTHS.includes(h))||h==='Nilai';
+   return `<td class="${isNum?'num score':''}">${escapeHtml(v)}</td>`;
+ }).join('')+'</tr>').join('');
+}
+function exportCSV(){const headers=mode==='gs'?GS_HEADERS:NS_HEADERS;const rows=[headers,...filtered.map(r=>headers.map(h=>val(r,[h])))];const csv='\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(mode==='gs'?'GS':'NS')+'_Digimap_Summary.csv';a.click();URL.revokeObjectURL(a.href)}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));$('search').value='';$('region').value='';$('store').value='';$('period').value='';$('topic').value='';render()}));
+['search','region','store','period','topic'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));$('refresh').addEventListener('click',fetchData);$('export').addEventListener('click',exportCSV);
+fetchData();
+</script></body></html>
