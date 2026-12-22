@@ -235,6 +235,33 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
   .content{grid-template-columns:1fr}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Mobile Bottom Dock (khusus layar <= 768px) */
+.mobile-dock{display:none}
+@media(max-width:768px){
+  body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+  header .tabs{display:none}
+  .mobile-dock{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;
+    position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));
+    z-index:900;padding:7px;border-radius:18px;
+    background:rgba(29,13,56,0.94);backdrop-filter:blur(14px);
+    border:1px solid rgba(242,213,139,0.34);
+    box-shadow:0 12px 32px rgba(17,7,33,0.36);
+  }
+  .dock-btn{
+    appearance:none;-webkit-tap-highlight-color:transparent;
+    border:0;background:transparent;color:#e9e0f5;
+    border-radius:12px;padding:7px 4px;min-height:52px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    font-size:10.5px;font-weight:800;line-height:1.1;cursor:pointer;
+    transition:background .15s ease,color .15s ease,transform .12s ease;
+  }
+  .dock-btn svg{width:17px;height:17px;flex:0 0 17px}
+  .dock-btn.active{background:var(--gold);color:#26143d;box-shadow:0 4px 12px rgba(0,0,0,0.22)}
+  .dock-btn:active{transform:scale(.96)}
+}
+
 @media(max-width:600px){
   header{padding:12px 12px;position:static}
   .mark{width:38px;height:38px;flex-basis:38px;font-size:17px}
@@ -614,6 +641,27 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
   <div class="notice" id="dataNote" style="margin:12px 3px">Sistem terhubung ke layanan data evaluasi pembelajaran.</div>
 </main>
 <footer>Concept &amp; Curation • Digimap Learning Performance Dashboard</footer>
+
+<!-- Mobile Bottom Dock -->
+<nav class="mobile-dock" id="mobileDock" aria-label="Navigasi Cepat Handphone">
+  <button type="button" class="dock-btn active" data-dock-mode="gs" aria-pressed="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    <span>GS</span>
+  </button>
+  <button type="button" class="dock-btn" data-dock-mode="remidi" aria-pressed="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    <span>Remidi</span>
+  </button>
+  <button type="button" class="dock-btn" data-dock-mode="ns" aria-pressed="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+    <span>NS</span>
+  </button>
+  <button type="button" class="dock-btn" id="dockExportBtn" aria-pressed="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    <span>XLSX</span>
+  </button>
+</nav>
+
 
 <!-- Modal Daftar Staff GS Dibawah 80 -->
 <div class="modal-backdrop" id="under80Modal" role="dialog" aria-modal="true" aria-labelledby="under80Title">
@@ -2264,11 +2312,7 @@ document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () =>
   if (b.dataset.mode === mode) return;
   saveCurrentFilters();
   mode = b.dataset.mode;
-  document.querySelectorAll('.tab').forEach(x => {
-    const isActive = x === b;
-    x.classList.toggle('active', isActive);
-    x.setAttribute('aria-selected', isActive ? 'true' : 'false');
-  });
+  syncModeControls();
   applySavedFiltersToUI();
   render();
 }));
@@ -2295,6 +2339,42 @@ document.addEventListener('click', e => {
 });
 window.addEventListener('offline', () => setStatus('err', '● OFFLINE'));
 window.addEventListener('online', () => fetchData(true, false));
+
+
+function syncModeControls() {
+  document.querySelectorAll('.tab').forEach(x => {
+    const isActive = x.dataset.mode === mode;
+    x.classList.toggle('active', isActive);
+    x.setAttribute('aria-selected', isActive ? 'true' : 'false');
+  });
+  document.querySelectorAll('.dock-btn[data-dock-mode]').forEach(btn => {
+    const isActive = btn.dataset.dockMode === mode;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+  });
+}
+
+document.querySelectorAll('.dock-btn[data-dock-mode]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.dockMode;
+    if (target !== mode) {
+      saveCurrentFilters();
+      mode = target;
+      syncModeControls();
+      applySavedFiltersToUI();
+      render();
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+
+const dockExportBtn = $('dockExportBtn');
+if (dockExportBtn) {
+  dockExportBtn.addEventListener('click', () => {
+    exportXLSX();
+  });
+}
+syncModeControls();
 
 startNaturalSplash();
 applySavedFiltersToUI();
