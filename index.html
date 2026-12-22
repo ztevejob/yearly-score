@@ -8,16 +8,27 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
 <style>
 :root{
-  --purple:#2a124d;--purple2:#482078;--purple3:#6d3aa4;
-  --indigo:#3f3b7b;--slate:#5f6b85;--teal:#2a7f7c;
-  --gold:#d7ad52;--gold2:#f2d58b;
-  --ink:#211735;--muted:#766b86;--bg:#f6f3fa;--card:#fff;--line:#e9e2f1;
+  --purple:#2e1065;--purple2:#581c87;--purple3:#9333ea;
+  --indigo:#3b0764;--slate:#64748b;--teal:#1f7a77;
+  --gold:#d4af37;--gold2:#fde047;--gold-deep:#9a6b11;
+  --ink:#1e1033;--muted:#6b5b82;--bg:#f4eefb;--card:rgba(255,255,255,0.92);--line:rgba(212,175,55,0.28);
   --green:#16a34a;--red:#dc2626;--yellow:#eab308;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(168,85,247,0.16), transparent 34%),
+    radial-gradient(circle at 88% 12%, rgba(212,175,55,0.16), transparent 30%),
+    linear-gradient(180deg,#f7f2fd 0%,#efe6fb 55%,#f6f0fb 100%);
+  background-attachment:fixed;
+  color:var(--ink);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-text-size-adjust:100%;
+}
 
 /* Splash Screen Loading Bar */
 #splash{
@@ -66,12 +77,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-se
 
 /* Header Terpadu */
 header{
-  background:linear-gradient(120deg,#1d0d38,#482078 65%,#6a3a91);
+  background:
+    linear-gradient(115deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.03) 34%, transparent 52%),
+    linear-gradient(130deg,#1b0736 0%,#3b106d 42%,#6b21a8 76%,#4c1d95 100%);
   color:white;padding:16px clamp(14px,3.5vw,42px);
-  border-bottom:4px solid var(--gold);
-  position:sticky;top:0;z-index:50;
-  box-shadow:0 6px 20px #1d0d3828;
-  overflow:hidden;
+  border-bottom:3px solid transparent;
+  border-image:linear-gradient(90deg,#9a6b11,#f5d061,#fff1a8,#d4af37,#9a6b11) 1;
+  position:sticky;top:0;z-index:500;
+  box-shadow:0 10px 30px rgba(36,9,72,0.38), inset 0 1px 0 rgba(255,255,255,0.22);
+  overflow:visible;
 }
 .header-ornament{
   position:absolute;right:18%;top:-12px;width:110px;height:110px;
@@ -93,12 +107,20 @@ header{
 }
 .tabs{display:inline-flex;gap:4px;background:#ffffff1c;padding:4px;border-radius:12px;border:1px solid #ffffff28}
 .tab{border:0;background:transparent;color:#efe9f7;font-weight:800;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:12.5px;transition:all .15s ease;white-space:nowrap}
-.tab.active{background:var(--gold);color:#28163f;box-shadow:0 3px 10px #00000028}
+.tab.active{
+  background:linear-gradient(135deg,#fff0a6 0%,#e5be54 45%,#c59624 100%);
+  color:#250a44;
+  box-shadow:0 4px 14px rgba(212,175,55,0.42), inset 0 1px 0 rgba(255,255,255,0.72);
+}
 .ctrl-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .btn{border:1px solid var(--line);background:white;color:var(--purple);padding:8px 13px;border-radius:9px;font-weight:750;cursor:pointer;font-size:12.5px;white-space:nowrap}
 .btn.ghost{background:#ffffff18;border-color:#ffffff35;color:#fff}
 .btn.ghost:hover{background:#ffffff2a}
-.btn.primary{background:var(--gold);border-color:var(--gold);color:#28163f}
+.btn.primary{
+  background:linear-gradient(135deg,#fff0a6 0%,#e5be54 48%,#c59624 100%);
+  border-color:#c99b2a;color:#240844;
+  box-shadow:0 4px 12px rgba(212,175,55,0.34), inset 0 1px 0 rgba(255,255,255,0.7);
+}
 .btn.danger-soft{background:#fef2f2;border-color:#fecaca;color:#b91c1c;padding:5px 10px;font-size:11.5px;border-radius:8px;font-weight:800;margin-top:8px;display:inline-flex;align-items:center;gap:4px}
 .btn.danger-soft:hover{background:#fee2e2}
 .btn:hover,.tab:hover{filter:brightness(.97)}
@@ -112,7 +134,13 @@ header{
 .status.err{border-color:#fca5a580;color:#fecaca;background:#c4475555}
 
 main{max-width:1500px;margin:18px auto;padding:0 clamp(12px,3vw,36px) 44px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 5px 18px #38205208}
+.panel{
+  background:linear-gradient(180deg,rgba(255,255,255,0.96),rgba(250,245,255,0.92));
+  border:1px solid rgba(212,175,55,0.28);
+  border-radius:16px;padding:16px;margin-bottom:14px;
+  box-shadow:0 10px 28px rgba(59,7,100,0.09), inset 0 1px 0 rgba(255,255,255,0.95);
+  backdrop-filter:blur(8px);
+}
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
 .field{min-width:0}
 .field label{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:var(--muted);margin:0 0 6px;letter-spacing:.3px}
@@ -124,7 +152,12 @@ main{max-width:1500px;margin:18px auto;padding:0 clamp(12px,3vw,36px) 44px}
 .summary-bar small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
 
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px}
-.kpi{background:white;border:1px solid var(--line);border-radius:14px;padding:15px;position:relative;overflow:hidden;min-width:0}
+.kpi{
+  background:linear-gradient(145deg,#ffffff 0%,#f7efff 100%);
+  border:1px solid rgba(212,175,55,0.34);
+  border-radius:14px;padding:15px;position:relative;overflow:hidden;min-width:0;
+  box-shadow:0 8px 22px rgba(76,29,149,0.08), inset 0 1px 0 rgba(255,255,255,0.95);
+}
 .kpi:after{content:"";position:absolute;right:-17px;top:-22px;width:78px;height:78px;border-radius:50%;background:#d7ad521a;pointer-events:none}
 .kpi.alert-card{border-color:#fecaca;background:linear-gradient(180deg,#fff,#fff7f7)}
 .kpi.alert-card:after{background:#dc262614}
@@ -166,7 +199,7 @@ main{max-width:1500px;margin:18px auto;padding:0 clamp(12px,3vw,36px) 44px}
 .table-scroll{overflow:auto;-webkit-overflow-scrolling:touch;max-height:540px;border-top:1px solid var(--line)}
 table{border-collapse:separate;border-spacing:0;width:100%;min-width:720px;font-size:12px}
 th,td{padding:10px 11px;text-align:left;border-bottom:1px solid #eee9f3;white-space:nowrap}
-th{position:sticky;top:0;background:#f1ebf7;color:#49305f;font-size:11px;z-index:2}
+th{position:sticky;top:0;background:linear-gradient(180deg,#f3e8ff 0%,#e9d5ff 100%);color:#3b0764;font-size:11px;z-index:2;border-bottom:1.5px solid rgba(212,175,55,0.45)}
 th.sortable{cursor:pointer;user-select:none;transition:background .15s ease,color .15s ease}
 th.sortable:hover{background:#e5d9f4;color:#2a124d}
 th.sortable .sort-ind{display:inline-block;margin-left:5px;font-size:10px;opacity:.55;font-variant-numeric:tabular-nums}
@@ -228,7 +261,8 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
 }
 
 @media(max-width:1080px){
-  .head{flex-direction:column;align-items:stretch}
+  .head{flex-direction:column;align-items:stretch;gap:10px}
+  .brand{flex:0 0 auto}
   .head-controls{justify-content:space-between}
 }
 @media(max-width:950px){
@@ -263,25 +297,254 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
 }
 
 @media(max-width:600px){
-  header{padding:12px 12px;position:static}
+  header{padding:12px 12px;position:relative}
+  .brand{gap:10px;padding-right:84px}
   .mark{width:38px;height:38px;flex-basis:38px;font-size:17px}
-  .head p{font-size:11.5px}
+  .head p{font-size:11px;margin-top:2px}
   .head-controls{flex-direction:column;align-items:stretch;gap:8px}
   .tabs{width:100%}
   .tab{flex:1;padding:9px 8px;font-size:12px;text-align:center}
   .ctrl-group{display:grid;grid-template-columns:1fr 1fr auto;gap:6px}
-  .ctrl-group .btn{padding:8px 6px;font-size:11.5px;text-align:center}
-  .status{font-size:10.5px;padding:7px 9px}
+  .ctrl-group .btn{padding:7px 8px;font-size:11.5px;text-align:center;min-height:36px}
+  .status{position:absolute;top:12px;right:12px;font-size:10px;padding:5px 8px}
   main{margin:14px auto;padding:0 12px 32px}
   .filters{grid-template-columns:1fr}
   .panel{padding:13px;border-radius:14px}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .kpi{padding:12px;border-radius:12px}
   .kpi .value{font-size:22px}
-  .chart-wrap{height:250px}
-  .table-scroll{max-height:380px}
-  th,td{padding:9px 10px}
+  .chart-wrap{height:220px}
+  .table-scroll{max-height:340px}
+  th,td{padding:8px 9px;font-size:11.5px}
+  .summary-bar{gap:8px}
+  .summary-bar .btn{width:100%;text-align:center}
+  .section-title h2{font-size:14px}
+  .table-top{padding:12px 13px 8px}
+  .modal-box{max-height:90vh;border-radius:14px}
+  .modal-head{padding:12px 14px}
+  .modal-head h3{font-size:13.5px}
+  .modal-foot{flex-direction:column;align-items:stretch;padding:10px 14px}
 }
+
+/* iPad & Tablet UI Optimizations */
+@media (hover: none) and (pointer: coarse) {
+  .btn, .tab, .field input, .field select, .modal-close {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+  .table-scroll, .modal-body {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1180px) {
+  header {
+    padding: calc(14px + env(safe-area-inset-top, 0px)) clamp(16px, 3vw, 28px) 14px;
+  }
+  .head {
+    gap: 12px;
+  }
+  .head-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  main {
+    max-width: 100%;
+    padding: 0 clamp(14px, 2.8vw, 26px) calc(36px + env(safe-area-inset-bottom, 0px));
+  }
+  .filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .content {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .chart-wrap {
+    height: 300px;
+  }
+  #gsTrainerPanel,
+  #remidiSummaryPanel .content {
+    grid-template-columns: 1fr 1fr !important;
+  }
+  .table-scroll {
+    max-height: 58vh;
+  }
+  .modal-box {
+    max-width: 94vw;
+    max-height: 88vh;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1180px) and (orientation: landscape) {
+  .head-controls {
+    width: auto;
+    justify-content: flex-end;
+  }
+  .filters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .content {
+    grid-template-columns: 1.15fr 1fr;
+  }
+}
+
+
+/* Fullscreen Slideshow Overlay */
+.slide-overlay{
+  position:fixed;inset:0;z-index:2000;
+  background:radial-gradient(circle at 18% 15%, #3b106d 0%, #1b0736 55%, #0f0420 100%);
+  color:#fff;display:none;flex-direction:column;
+  padding:env(safe-area-inset-top, 12px) env(safe-area-inset-right, 16px) env(safe-area-inset-bottom, 12px) env(safe-area-inset-left, 16px);
+}
+.slide-overlay.open{display:flex}
+.slide-topbar{
+  position:relative;z-index:25;pointer-events:auto;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 18px;border-bottom:1px solid rgba(242,213,139,0.22);flex-wrap:wrap;
+  background:rgba(15,4,32,0.45);backdrop-filter:blur(10px);
+}
+.slide-topbar .st-title{
+  font-size:13px;font-weight:800;color:var(--gold2);letter-spacing:.6px;
+  display:flex;align-items:center;gap:8px;white-space:nowrap;
+}
+.slide-counter-pill{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:800;
+  background:rgba(253,224,71,0.16);border:1px solid rgba(253,224,71,0.45);
+  color:#fff;font-variant-numeric:tabular-nums;
+}
+.slide-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.slide-ctrl-btn{
+  position:relative;z-index:26;pointer-events:auto;
+  appearance:none;-webkit-tap-highlight-color:transparent;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid rgba(255,255,255,0.26);
+  background:rgba(255,255,255,0.10);color:#fff;
+  padding:8px 13px;border-radius:10px;font-size:12px;font-weight:750;
+  cursor:pointer;white-space:nowrap;min-height:38px;
+  transition:background .15s ease,border-color .15s ease,transform .12s ease,box-shadow .15s ease;
+}
+.slide-ctrl-btn:hover{background:rgba(255,255,255,0.20);border-color:rgba(253,224,71,0.55)}
+.slide-ctrl-btn:active{transform:scale(0.96)}
+.slide-ctrl-btn.primary{
+  background:linear-gradient(135deg,#fff0a6 0%,#e5be54 48%,#c59624 100%);
+  border-color:#d4af37;color:#240844;
+  box-shadow:0 4px 14px rgba(212,175,55,0.34);
+}
+.slide-ctrl-btn.primary:hover{filter:brightness(1.04)}
+.slide-ctrl-btn.active{
+  background:rgba(34,197,94,0.24);border-color:#4ade80;color:#dcfce7;
+  box-shadow:0 0 0 2px rgba(74,222,128,0.22);
+}
+.slide-ctrl-btn.close-btn{
+  background:rgba(220,38,38,0.22);border-color:rgba(248,113,113,0.45);color:#fee2e2;
+}
+.slide-ctrl-btn.close-btn:hover{background:rgba(220,38,38,0.38);border-color:#f87171}
+.slide-ctrl-btn.nav-btn{
+  min-width:96px;font-weight:800;
+  background:rgba(255,255,255,0.14);border-color:rgba(253,224,71,0.35);
+}
+.slide-stage{
+  flex:1;display:flex;align-items:center;justify-content:center;
+  padding:16px;overflow:hidden;min-height:0;
+}
+.slide-card{
+  width:100%;max-width:1180px;aspect-ratio:16/9;max-height:100%;
+  background:linear-gradient(145deg,#ffffff 0%,#f5eeff 100%);
+  color:var(--ink);border-radius:18px;border:2px solid rgba(212,175,55,0.55);
+  box-shadow:0 24px 64px rgba(0,0,0,0.45);
+  padding:clamp(18px,3vw,42px);display:flex;flex-direction:column;justify-content:space-between;
+  overflow:auto;position:relative;
+}
+.slide-card.cover{
+  background:
+    linear-gradient(125deg, rgba(255,255,255,0.12) 0%, transparent 40%),
+    linear-gradient(135deg, #1b0736 0%, #3b106d 50%, #581c87 100%);
+  color:#fff;justify-content:center;text-align:center;
+}
+.slide-eyebrow{font-size:11px;font-weight:800;letter-spacing:1.8px;color:var(--purple2);text-transform:uppercase;margin-bottom:6px}
+.slide-card.cover .slide-eyebrow{color:var(--gold2)}
+.slide-h1{margin:0;font-size:clamp(22px,3.2vw,42px);font-weight:900;color:var(--purple);line-height:1.12}
+.slide-card.cover .slide-h1{color:#fff}
+.slide-sub{margin:8px 0 0;font-size:clamp(12px,1.3vw,16px);color:var(--muted)}
+.slide-card.cover .slide-sub{color:#e3d9ef}
+.slide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:18px 0}
+.slide-kpi{
+  background:#fff;border:1px solid rgba(212,175,55,0.35);border-radius:14px;
+  padding:16px;box-shadow:0 8px 20px rgba(46,16,101,0.08);
+}
+.slide-kpi .sl-lbl{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase}
+.slide-kpi .sl-val{font-size:clamp(22px,2.8vw,34px);font-weight:900;color:var(--purple);margin-top:6px}
+.slide-kpi .sl-sub{font-size:11px;color:var(--muted);margin-top:4px}
+.slide-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px;background:#fff;border-radius:10px;overflow:hidden}
+.slide-table th,.slide-table td{padding:8px 10px;border-bottom:1px solid #ece5f4;text-align:left;white-space:nowrap}
+.slide-table th{background:#f3e8ff;color:#3b0764;font-weight:800;font-size:11px}
+.slide-table td.num{text-align:right;font-variant-numeric:tabular-nums}
+.slide-foot{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);padding-top:10px;border-top:1px solid #e9dff4}
+.slide-card.cover .slide-foot{color:#d6cae7;border-top-color:rgba(255,255,255,0.18)}
+.slide-bottombar{
+  position:relative;z-index:25;pointer-events:auto;
+  padding:10px 18px 14px;display:flex;align-items:center;justify-content:space-between;gap:14px;
+  border-top:1px solid rgba(242,213,139,0.22);
+  background:rgba(15,4,32,0.45);backdrop-filter:blur(10px);
+}
+.slide-progress{flex:1;min-width:120px;height:7px;background:rgba(255,255,255,0.2);border-radius:999px;overflow:hidden}
+.slide-progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));width:0%;transition:width .25s ease}
+@media(max-width:768px){
+  .slide-overlay{padding:env(safe-area-inset-top,8px) 8px env(safe-area-inset-bottom,10px) 8px}
+  .slide-topbar{padding:8px 10px;gap:8px}
+  .slide-topbar .st-title{font-size:11.5px;width:100%;justify-content:space-between}
+  .slide-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+  .slide-ctrl-btn{padding:7px 6px;font-size:11px;min-height:40px;border-radius:9px}
+  .slide-ctrl-btn .lbl-full{display:none}
+  .slide-ctrl-btn .lbl-short{display:inline}
+  .slide-ctrl-btn.nav-btn{min-width:76px;padding:8px 10px}
+  .slide-stage{padding:8px 4px}
+  .slide-card{aspect-ratio:auto;height:100%;max-height:100%;border-radius:14px;padding:16px 14px;justify-content:space-between}
+  .slide-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+  .slide-kpi{padding:11px;border-radius:11px}
+  .slide-kpi .sl-val{font-size:20px}
+  .slide-table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:11px}
+  .slide-table th,.slide-table td{padding:6px 8px}
+  .slide-foot{flex-direction:column;align-items:flex-start;gap:3px;font-size:10px}
+  .slide-bottombar{padding:8px 8px 6px;gap:8px}
+  .slide-progress{min-width:60px}
+}
+@media(min-width:769px){
+  .slide-ctrl-btn .lbl-short{display:none}
+}
+
+
+/* Compact Slide & Export Dropdown */
+.menu-wrap{position:relative;display:inline-flex;z-index:600}
+.menu-pop{
+  position:fixed;min-width:200px;z-index:2500;
+  background:#fff;border:1px solid rgba(212,175,55,0.55);border-radius:12px;
+  box-shadow:0 18px 42px rgba(24,7,54,0.36);padding:6px;display:none;flex-direction:column;gap:4px;
+}
+.menu-pop.open{display:flex}
+.menu-item{
+  width:100%;border:0;background:transparent;color:var(--purple);
+  padding:9px 11px;border-radius:8px;font-size:12.5px;font-weight:750;
+  text-align:left;cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap;
+}
+.menu-item:hover{background:#f3e8ff}
+@media(max-width:600px){
+  .ctrl-group{display:grid;grid-template-columns:1fr 1fr auto;gap:6px}
+  .menu-wrap{width:100%}
+  .menu-wrap .btn{width:100%}
+  .menu-pop{left:0;right:auto;min-width:100%}
+}
+
 </style>
 </head>
 <body>
@@ -329,6 +592,13 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
         <button class="tab" data-mode="ns" role="tab" aria-selected="false">NS Digimap</button>
       </div>
       <div class="ctrl-group">
+        <div class="menu-wrap">
+          <button class="btn primary" id="presentMenuBtn" type="button" aria-expanded="false">▶ Presentasi &amp; Export ▾</button>
+          <div class="menu-pop" id="presentMenuPop" role="menu">
+            <button type="button" class="menu-item" id="playSlideBtn" role="menuitem">▶ Play Slideshow</button>
+            <button type="button" class="menu-item" id="exportPptxBtn" role="menuitem">↓ Export PPTX</button>
+          </div>
+        </div>
         <button class="btn ghost" id="resetFilter" type="button">Reset Filter</button>
         <div class="status" id="connection">● MEMERIKSA...</div>
       </div>
@@ -349,7 +619,7 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
     </div>
   </section>
 
-  <div class="summary-bar">
+  <div class="summary-bar" id="summaryBar">
     <div>
       <h2>
         <span class="sec-ico">
@@ -367,7 +637,7 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
   </div>
 
   <!-- KPI Cards -->
-  <section class="kpis" aria-label="Ringkasan Indikator Utama">
+  <section class="kpis" id="kpisSection" aria-label="Ringkasan Indikator Utama">
     <div class="kpi">
       <div class="kpi-top">
         <div class="label">Total Staff</div>
@@ -578,16 +848,66 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
         </span>
         Ringkasan Status &amp; Topic GS Remidi
       </h2>
-      <small id="remidiSummaryMeta">Rekapitulasi berdasarkan filter aktif</small>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <small id="remidiSummaryMeta">Rekapitulasi berdasarkan filter aktif</small>
+        <button class="btn primary" id="dlRemidiXlsx" type="button">↓ Unduh XLSX (Semua Sheet)</button>
+      </div>
     </div>
+    <div class="kpis" id="remidiKpis" style="margin-bottom:14px">
+      <div class="kpi">
+        <div class="kpi-top">
+          <div class="label">Total Orang Remidi</div>
+          <div class="kpi-ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+        </div>
+        <div class="value" id="rPeople">—</div>
+        <div class="sub" id="rPeopleSub">Jumlah staff unik terfilter</div>
+      </div>
+
+      <div class="kpi alert-card">
+        <div class="kpi-top">
+          <div class="label">Total Kasus Remidi</div>
+          <div class="kpi-ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          </div>
+        </div>
+        <div class="value" id="rCases">—</div>
+        <div class="sub" id="rCasesSub">Total baris/kejadian remidi</div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-top">
+          <div class="label">Store Terdampak</div>
+          <div class="kpi-ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </div>
+        </div>
+        <div class="value" id="rStores">—</div>
+        <div class="sub">Jumlah store unik terfilter</div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-top">
+          <div class="label">Topic Terdampak</div>
+          <div class="kpi-ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          </div>
+        </div>
+        <div class="value" id="rTopics">—</div>
+        <div class="sub">Jumlah topik unik terfilter</div>
+      </div>
+
+    </div>
+
     <div class="content" style="grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
       <div class="panel" style="margin-bottom:0">
         <div class="section-title"><h2>Distribusi Status</h2><small>Jumlah &amp; persentase</small></div>
         <div class="chart-wrap" style="height:240px"><canvas id="remidiStatusChart"></canvas></div>
       </div>
       <div class="panel" style="margin-bottom:0">
-        <div class="section-title"><h2>Jumlah Remidi per Topic</h2><small>Topik terbanyak</small></div>
-        <div class="chart-wrap" style="height:240px"><canvas id="remidiTopicChart"></canvas></div>
+        <div class="section-title"><h2>Jumlah Remidi per Topic</h2><small>11 topik terbanyak</small></div>
+        <div class="chart-wrap" style="height:290px"><canvas id="remidiTopicChart"></canvas></div>
       </div>
     </div>
     <div class="table-scroll" style="max-height:280px;border-radius:12px;border:1px solid var(--line)">
@@ -1538,12 +1858,34 @@ function renderRemidiSummary() {
   const uniqueTopics = unique(filtered.map(r => val(r, ['topic', 'Topic']))).length;
   $('remidiSummaryMeta').textContent = `${total.toLocaleString('id-ID')} baris • ${uniqueStaff.toLocaleString('id-ID')} staff unik • ${uniqueStores.toLocaleString('id-ID')} store • ${uniqueTopics.toLocaleString('id-ID')} topic`;
 
+  const repeatMap = new Map();
+  filtered.forEach(r => {
+    const nama = String(val(r, ['nama', 'Nama'])).trim().toLowerCase();
+    const nik = String(val(r, ['nik', 'NIK'])).trim().toLowerCase();
+    const key = nama ? `${nama}|${nik}` : '';
+    if (key) repeatMap.set(key, (repeatMap.get(key) || 0) + 1);
+  });
+  const repeatPeople = Array.from(repeatMap.values()).filter(c => c > 1).length;
+  const uniquePeopleExact = repeatMap.size;
+  const avgPerPerson = uniquePeopleExact ? (total / uniquePeopleExact) : 0;
+
+  if ($('rPeople')) $('rPeople').textContent = uniquePeopleExact.toLocaleString('id-ID');
+  if ($('rPeopleSub')) $('rPeopleSub').textContent = repeatPeople
+    ? `${repeatPeople.toLocaleString('id-ID')} orang remidi >1x`
+    : 'Semua tercatat 1x remidi';
+  if ($('rCases')) $('rCases').textContent = total.toLocaleString('id-ID');
+  if ($('rCasesSub')) $('rCasesSub').textContent = total ? `Dari ${uniquePeopleExact.toLocaleString('id-ID')} staff unik` : 'Tidak ada data';
+  if ($('rStores')) $('rStores').textContent = uniqueStores.toLocaleString('id-ID');
+  if ($('rTopics')) $('rTopics').textContent = uniqueTopics.toLocaleString('id-ID');
+  if ($('rAvgPerPerson')) $('rAvgPerPerson').textContent = uniquePeopleExact ? avgPerPerson.toFixed(2) : '—';
+
   const statusCounts = new Map();
   filtered.forEach(r => {
     const s = String(val(r, ['status', 'Status'])).trim() || '(Tanpa Status)';
     statusCounts.set(s, (statusCounts.get(s) || 0) + 1);
   });
   const sEntries = Array.from(statusCounts.entries()).sort((a, b) => b[1] - a[1]);
+
 
   if (remidiStatusChart) remidiStatusChart.destroy();
   const palette = ['#2a7f7c', '#d7ad52', '#482078', '#dc2626', '#5f6b85', '#16a34a'];
@@ -1587,7 +1929,7 @@ function renderRemidiSummary() {
   const tList = Array.from(topicMap.values()).sort((a, b) => b.total - a.total || a.topic.localeCompare(b.topic, 'id'));
 
   if (remidiTopicChart) remidiTopicChart.destroy();
-  const topT = tList.slice(0, 10);
+  const topT = tList.slice(0, 11);
   remidiTopicChart = new Chart($('remidiTopicChart'), {
     type: 'bar',
     data: {
@@ -1595,7 +1937,7 @@ function renderRemidiSummary() {
       datasets: [{
         label: 'Jumlah Remidi',
         data: topT.map(x => x.total),
-        backgroundColor: '#482078',
+        backgroundColor: '#9333ea',
         borderRadius: 6, maxBarThickness: 28
       }]
     },
@@ -1763,6 +2105,8 @@ function render() {
     $('tableDesc').textContent = 'Daftar remidi General Staff (Store, Nama, NIK, Status, Topic) berdasarkan filter aktif.';
     $('rowCount').textContent = filtered.length.toLocaleString('id-ID') + ' BARIS';
 
+    if ($('summaryBar')) $('summaryBar').style.display = 'none';
+    if ($('kpisSection')) $('kpisSection').style.display = 'none';
     document.querySelector('.content').style.display = 'none';
     $('nsPeriodPanel').style.display = 'none';
     $('gsTrainerPanel').style.display = 'none';
@@ -1774,6 +2118,8 @@ function render() {
     return;
   }
 
+  if ($('summaryBar')) $('summaryBar').style.display = '';
+  if ($('kpisSection')) $('kpisSection').style.display = '';
   document.querySelector('.content').style.display = '';
   $('top10Desc').closest('.panel').style.display = '';
   $('kAvg').closest('.kpi').style.display = '';
@@ -2040,7 +2386,6 @@ function renderCharts() {
 
   } else {
     const bins = ['100', '90–99', '80–89', '<80'];
-    const palette = ['#16a34a', '#84cc16', '#eab308', '#dc2626'];
     const scores = filtered.map(r => {
       const rawVal = val(r, ['nilai', 'Nilai', 'Score', 'Skor']);
       return (rawVal === '' || rawVal === null || rawVal === undefined) ? null : num(rawVal);
@@ -2053,7 +2398,22 @@ function renderCharts() {
       else counts[3]++;
     });
 
-    scoreChart = new Chart($('scoreChart'), {
+    const scoreCanvas = $('scoreChart');
+    const scoreCtx = scoreCanvas.getContext('2d');
+    const gradStops = [
+      ['#22c55e', '#15803d'], // 100: emerald gradient
+      ['#a3e635', '#4d7c0f'], // 90-99: lime gradient
+      ['#fde047', '#ca8a04'], // 80-89: amber/gold gradient
+      ['#fb7185', '#b91c1c']  // <80: coral/crimson gradient
+    ];
+    const palette = gradStops.map(([start, end], i) => {
+      const g = scoreCtx.createLinearGradient(0, 0, 260, 260);
+      g.addColorStop(0, start);
+      g.addColorStop(1, end);
+      return g;
+    });
+
+    scoreChart = new Chart(scoreCanvas, {
       type: 'doughnut',
       data: {
         labels: bins,
@@ -2061,8 +2421,8 @@ function renderCharts() {
           data: counts,
           backgroundColor: palette,
           borderColor: '#fff',
-          borderWidth: 2,
-          hoverOffset: 6
+          borderWidth: 2.5,
+          hoverOffset: 8
         }]
       },
       options: {
@@ -2093,41 +2453,37 @@ function renderCharts() {
     const ptColors = avgs.map(v => scoreToColor(v));
 
     trendChart = new Chart($('trendChart'), {
-      type: 'line',
+      type: 'bar',
       data: {
         labels: topics,
         datasets: [{
           label: 'Rata-rata Nilai',
           data: avgs,
-          borderColor: '#475569',
-          backgroundColor: 'rgba(100, 116, 139, 0.12)',
-          fill: true,
-          tension: 0.3,
-          borderWidth: 2.5,
-          pointRadius: 6.5,
-          pointBackgroundColor: ptColors,
-          pointBorderColor: '#fff',
-          pointBorderWidth: 2
+          backgroundColor: ptColors,
+          borderRadius: 8,
+          maxBarThickness: 56
         }]
       },
       options: {
         responsive: true, maintainAspectRatio: false,
-        layout: { padding: { top: 22, right: 14 } },
+        layout: { padding: { top: 24, right: 12 } },
         plugins: {
           legend: { display: false },
           datalabels: {
             display: ctx => ctx.dataset.data[ctx.dataIndex] !== null,
-            color: deepIndigo,
-            font: { weight: 'bold', size: 10 },
-            anchor: 'end',
-            align: 'top',
-            offset: 4,
+            color: ctx => {
+              const v = ctx.dataset.data[ctx.dataIndex];
+              return (v >= 80 && v < 90) ? '#3b2500' : '#fff';
+            },
+            font: { weight: 'bold', size: 11 },
+            anchor: 'center',
+            align: 'center',
             formatter: v => Number(v).toFixed(1)
           }
         },
         scales: {
-          y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } },
-          x: { grid: { display: false }, ticks: { maxRotation: 35, minRotation: 0, color: tickColor, font: { size: 10 } } }
+          y: { beginAtZero: true, max: 100, grid: { color: gridColor }, ticks: { color: tickColor } },
+          x: { grid: { display: false }, ticks: { maxRotation: 30, minRotation: 0, color: tickColor, font: { weight: '600', size: 10.5 } } }
         }
       }
     });
@@ -2475,6 +2831,7 @@ $('under80Modal').addEventListener('click', e => {
 $('exportUnder80Only').addEventListener('click', exportUnder80XLSX);
 $('resetFilter').addEventListener('click', resetCurrentFilters);
 $('export').addEventListener('click', exportXLSX);
+if ($('dlRemidiXlsx')) $('dlRemidiXlsx').addEventListener('click', exportXLSX);
 document.addEventListener('click', e => {
   const th = e.target.closest('th.sortable[data-sort-table][data-sort-key]');
   if (!th) return;
@@ -2522,8 +2879,428 @@ syncModeControls();
 startNaturalSplash();
 applySavedFiltersToUI();
 fetchData(false, true);
+
+window.addEventListener('orientationchange', () => {
+  setTimeout(() => {
+    [scoreChart, trendChart, nsPeriodChart, trainerChart, trainerPieChart, remidiStatusChart, remidiTopicChart]
+      .forEach(ch => { if (ch) ch.resize(); });
+  }, 260);
+});
+
 clearInterval(healthTimer);
 healthTimer = setInterval(() => fetchData(false, false), 25000);
+
+let slidesData = [], currentSlideIdx = 0, slideAutoTimer = null;
+
+function buildSlidesData() {
+  const gsData = getFilteredForMode('gs');
+  const nsData = getFilteredForMode('ns');
+  const remidiData = getFilteredForMode('remidi');
+  const gsScores = gsData.flatMap(r => MONTHS.map(m => getMonthScore(r, m)).filter(n => n !== null));
+  const gsAvg = gsScores.length ? (gsScores.reduce((a, b) => a + b, 0) / gsScores.length).toFixed(1) : '—';
+  const gsUnder80 = buildGSUnder80(gsData);
+  const gsTop10 = buildTop10Rows(gsData, 'gs');
+  const nsAvgList = buildNSAverageSummary(nsData);
+  const nsScores = nsData.map(r => num(val(r, ['nilai', 'Nilai', 'Score', 'Skor']))).filter(n => n !== null);
+  const nsAvg = nsScores.length ? (nsScores.reduce((a, b) => a + b, 0) / nsScores.length).toFixed(1) : '—';
+  const nsTop10 = buildTop10Rows(nsData, 'ns');
+  const remidiTop10 = buildRemidiTop10(remidiData);
+
+  const repeatMap = new Map();
+  remidiData.forEach(r => {
+    const nama = String(val(r, ['nama', 'Nama'])).trim().toLowerCase();
+    const nik = String(val(r, ['nik', 'NIK'])).trim().toLowerCase();
+    const key = nama ? `${nama}|${nik}` : '';
+    if (key) repeatMap.set(key, (repeatMap.get(key) || 0) + 1);
+  });
+  const rUnique = repeatMap.size;
+  const rRepeat = Array.from(repeatMap.values()).filter(c => c > 1).length;
+  const rStores = unique(remidiData.map(r => val(r, ['store', 'Store']))).length;
+  const rTopics = unique(remidiData.map(r => val(r, ['topic', 'Topic']))).length;
+
+  const todayStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+  const modeLabel = mode === 'gs' ? 'GS Digimap' : (mode === 'ns' ? 'NS Digimap' : 'GS Remidi');
+
+  return [
+    {
+      type: 'cover',
+      eyebrow: 'DIGIMAP • LEARNING PERFORMANCE',
+      title: 'Digimap Scoreboard Report',
+      sub: `Executive Summary • Mode Aktif: ${modeLabel} • ${todayStr}`,
+      footLeft: 'Concept & Curation by Novi Riyanto',
+      footRight: 'Digimap Training & Experience'
+    },
+    {
+      type: 'kpis',
+      eyebrow: 'EXECUTIVE SNAPSHOT',
+      title: 'Ringkasan General Staff (GS)',
+      sub: 'Kinerja rata-rata nilai bulanan & cakupan store sesuai filter aktif',
+      kpis: [
+        { lbl: 'Total Staff GS', val: gsData.length.toLocaleString('id-ID'), sub: 'Staff terfilter' },
+        { lbl: 'Total Store GS', val: unique(gsData.map(r => val(r, ['store', 'Store']))).length.toLocaleString('id-ID'), sub: 'Cabang unik' },
+        { lbl: 'Rata-rata Nilai', val: gsAvg, sub: 'Skala 0–100' },
+        { lbl: 'Staff < 80', val: gsUnder80.length.toLocaleString('id-ID'), sub: 'Perlu coaching prioritas' }
+      ],
+      footLeft: 'GS Digimap',
+      footRight: todayStr
+    },
+    {
+      type: 'table',
+      eyebrow: 'PRESTASI TERBAIK',
+      title: 'Top 10 Nilai Tertinggi — General Staff',
+      sub: '10 peserta dengan rata-rata skor bulanan tertinggi',
+      headers: ['Rank', 'Nama', 'Store', 'Trainer HO', 'Bulan', 'Rata-rata'],
+      rows: gsTop10.map((r, i) => [i + 1, r.nama, r.store, r.info, r.jml, r.avg.toFixed(2)]),
+      footLeft: 'GS Digimap • Top 10',
+      footRight: todayStr
+    },
+    {
+      type: 'kpis',
+      eyebrow: 'REMIDI OVERVIEW',
+      title: 'Ringkasan GS Remidi',
+      sub: 'Jumlah orang unik, total kasus, dan sebaran remidi sesuai filter aktif',
+      kpis: [
+        { lbl: 'Total Orang Remidi', val: rUnique.toLocaleString('id-ID'), sub: `${rRepeat} orang remidi >1x` },
+        { lbl: 'Total Kasus Remidi', val: remidiData.length.toLocaleString('id-ID'), sub: 'Total baris kejadian' },
+        { lbl: 'Store Terdampak', val: rStores.toLocaleString('id-ID'), sub: 'Cabang unik' },
+        { lbl: 'Topic Terdampak', val: rTopics.toLocaleString('id-ID'), sub: 'Topik unik' }
+      ],
+      footLeft: 'GS Remidi',
+      footRight: todayStr
+    },
+    {
+      type: 'table',
+      eyebrow: 'PRIORITAS COACHING',
+      title: 'Top 10 Nama Paling Sering Remidi',
+      sub: 'Staff dengan frekuensi kemunculan terbanyak pada data GS Remidi',
+      headers: ['Rank', 'Nama', 'NIK', 'Store', 'Muncul', 'Topic'],
+      rows: remidiTop10.map((r, i) => [i + 1, r.nama, r.nik, r.store, r.count, r.topicText]),
+      footLeft: 'GS Remidi • Top 10',
+      footRight: todayStr
+    },
+    {
+      type: 'kpis',
+      eyebrow: 'NEW STAFF ONBOARDING',
+      title: 'Ringkasan New Staff (NS)',
+      sub: 'Akumulasi performa pelatihan New Staff lintas topik & batch',
+      kpis: [
+        { lbl: 'Peserta Unik NS', val: nsAvgList.length.toLocaleString('id-ID'), sub: 'Peserta terfilter' },
+        { lbl: 'Total Batch', val: unique(nsData.map(r => val(r, ['batch', 'Batch']))).length.toLocaleString('id-ID'), sub: 'Batch unik' },
+        { lbl: 'Rata-rata Nilai NS', val: nsAvg, sub: 'Seluruh topik' },
+        { lbl: 'Total Baris Nilai', val: nsScores.length.toLocaleString('id-ID'), sub: 'Data nilai tersedia' }
+      ],
+      footLeft: 'NS Digimap',
+      footRight: todayStr
+    },
+    {
+      type: 'table',
+      eyebrow: 'PRESTASI ONBOARDING',
+      title: 'Top 10 Nilai Tertinggi — New Staff',
+      sub: '10 peserta New Staff dengan rata-rata akhir tertinggi',
+      headers: ['Rank', 'Nama', 'Store', 'Batch', 'Topik', 'Rata-rata'],
+      rows: nsTop10.map((r, i) => [i + 1, r.nama, r.store, r.info, r.jml, r.avg.toFixed(2)]),
+      footLeft: 'NS Digimap • Top 10',
+      footRight: todayStr
+    }
+  ];
+}
+
+function renderSlideAt(idx) {
+  if (!slidesData.length) return;
+  currentSlideIdx = (idx + slidesData.length) % slidesData.length;
+  const s = slidesData[currentSlideIdx];
+  const card = $('slideCard');
+  card.className = 'slide-card' + (s.type === 'cover' ? ' cover' : '');
+
+  if (s.type === 'cover') {
+    card.innerHTML = `
+      <div>
+        <div class="slide-eyebrow">${escapeHtml(s.eyebrow)}</div>
+        <h2 class="slide-h1">${escapeHtml(s.title)}</h2>
+        <p class="slide-sub">${escapeHtml(s.sub)}</p>
+      </div>
+      <div class="slide-foot"><span>${escapeHtml(s.footLeft)}</span><span>${escapeHtml(s.footRight)}</span></div>
+    `;
+  } else if (s.type === 'kpis') {
+    card.innerHTML = `
+      <div>
+        <div class="slide-eyebrow">${escapeHtml(s.eyebrow)}</div>
+        <h2 class="slide-h1">${escapeHtml(s.title)}</h2>
+        <p class="slide-sub">${escapeHtml(s.sub)}</p>
+        <div class="slide-grid">
+          ${s.kpis.map(k => `
+            <div class="slide-kpi">
+              <div class="sl-lbl">${escapeHtml(k.lbl)}</div>
+              <div class="sl-val">${escapeHtml(k.val)}</div>
+              <div class="sl-sub">${escapeHtml(k.sub)}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+      <div class="slide-foot"><span>${escapeHtml(s.footLeft)}</span><span>${escapeHtml(s.footRight)}</span></div>
+    `;
+  } else {
+    const bodyHtml = s.rows.length
+      ? s.rows.map(row => `<tr>${row.map((c, i) => `<td${i >= 4 && s.headers[i] !== 'Topic' ? ' class="num"' : ''}>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')
+      : `<tr><td colspan="${s.headers.length}" class="empty">Tidak ada data.</td></tr>`;
+    card.innerHTML = `
+      <div style="overflow:auto">
+        <div class="slide-eyebrow">${escapeHtml(s.eyebrow)}</div>
+        <h2 class="slide-h1" style="font-size:clamp(18px,2.2vw,28px)">${escapeHtml(s.title)}</h2>
+        <p class="slide-sub">${escapeHtml(s.sub)}</p>
+        <table class="slide-table">
+          <thead><tr>${s.headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>
+          <tbody>${bodyHtml}</tbody>
+        </table>
+      </div>
+      <div class="slide-foot"><span>${escapeHtml(s.footLeft)}</span><span>${escapeHtml(s.footRight)}</span></div>
+    `;
+  }
+
+  $('slideCounter').textContent = `${currentSlideIdx + 1} / ${slidesData.length}`;
+  $('slideProgressFill').style.width = `${((currentSlideIdx + 1) / slidesData.length) * 100}%`;
+}
+
+function setSlideAutoUI(playing) {
+  const btn = $('slideAutoBtn');
+  if (!btn) return;
+  btn.classList.toggle('active', playing);
+  btn.innerHTML = playing
+    ? '<span class="lbl-full">⏸ Pause</span><span class="lbl-short">⏸ Pause</span>'
+    : '<span class="lbl-full">▶ Auto-Play (8s)</span><span class="lbl-short">▶ Auto</span>';
+}
+
+function stopSlideAuto() {
+  if (slideAutoTimer) {
+    clearInterval(slideAutoTimer);
+    slideAutoTimer = null;
+  }
+  setSlideAutoUI(false);
+}
+
+function toggleSlideAuto() {
+  if (slideAutoTimer) {
+    stopSlideAuto();
+  } else {
+    setSlideAutoUI(true);
+    slideAutoTimer = setInterval(() => renderSlideAt(currentSlideIdx + 1), 8000);
+  }
+}
+
+function syncFullscreenBtnUI() {
+  const btn = $('slideFullBtn');
+  if (!btn) return;
+  const isFull = Boolean(document.fullscreenElement);
+  btn.classList.toggle('active', isFull);
+  btn.innerHTML = isFull
+    ? '<span class="lbl-full">✕ Keluar Full</span><span class="lbl-short">✕ Exit</span>'
+    : '<span class="lbl-full">⛶ Fullscreen</span><span class="lbl-short">⛶ Full</span>';
+}
+
+function openSlideshow() {
+  slidesData = buildSlidesData();
+  $('slideOverlay').classList.add('open');
+  renderSlideAt(0);
+}
+
+function closeSlideshow() {
+  stopSlideAuto();
+  $('slideOverlay').classList.remove('open');
+  if (document.fullscreenElement) {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
+function exportPPTX() {
+  if (typeof PptxGenJS === 'undefined') {
+    alert('Pustaka PptxGenJS belum selesai dimuat. Pastikan koneksi internet aktif.');
+    return;
+  }
+  const slides = buildSlidesData();
+  const pptx = new PptxGenJS();
+  pptx.layout = 'LAYOUT_WIDE';
+  pptx.author = 'Novi Riyanto';
+  pptx.title = 'Digimap Scoreboard Report';
+
+  slides.forEach(s => {
+    const sl = pptx.addSlide();
+    if (s.type === 'cover') {
+      sl.background = { color: '2E1065' };
+      sl.addText(s.eyebrow, { x: 0.8, y: 2.0, w: 11.7, h: 0.4, fontSize: 13, bold: true, color: 'FDE047', align: 'center' });
+      sl.addText(s.title, { x: 0.8, y: 2.6, w: 11.7, h: 1.0, fontSize: 36, bold: true, color: 'FFFFFF', align: 'center' });
+      sl.addText(s.sub, { x: 0.8, y: 3.7, w: 11.7, h: 0.5, fontSize: 15, color: 'E3D9EF', align: 'center' });
+      sl.addText(`${s.footLeft}  |  ${s.footRight}`, { x: 0.8, y: 6.7, w: 11.7, h: 0.35, fontSize: 10, color: 'D6CAE7', align: 'center' });
+    } else if (s.type === 'kpis') {
+      sl.background = { color: 'F7F2FD' };
+      sl.addText(s.eyebrow, { x: 0.6, y: 0.45, w: 12, h: 0.3, fontSize: 11, bold: true, color: '581C87' });
+      sl.addText(s.title, { x: 0.6, y: 0.78, w: 12, h: 0.55, fontSize: 26, bold: true, color: '2E1065' });
+      sl.addText(s.sub, { x: 0.6, y: 1.35, w: 12, h: 0.35, fontSize: 12, color: '6B5B82' });
+      const cardW = 2.85, gap = 0.25, startX = 0.6;
+      s.kpis.forEach((k, i) => {
+        const x = startX + i * (cardW + gap);
+        sl.addShape(pptx.ShapeType.roundRect, { x, y: 2.2, w: cardW, h: 2.2, fill: { color: 'FFFFFF' }, line: { color: 'D4AF37', width: 1.2 }, rectRadius: 0.12 });
+        sl.addText(k.lbl.toUpperCase(), { x: x + 0.2, y: 2.45, w: cardW - 0.4, h: 0.35, fontSize: 10, bold: true, color: '6B5B82' });
+        sl.addText(String(k.val), { x: x + 0.2, y: 2.95, w: cardW - 0.4, h: 0.7, fontSize: 30, bold: true, color: '2E1065' });
+        sl.addText(k.sub, { x: x + 0.2, y: 3.75, w: cardW - 0.4, h: 0.4, fontSize: 10.5, color: '6B5B82' });
+      });
+      sl.addText(`${s.footLeft}  •  ${s.footRight}`, { x: 0.6, y: 6.9, w: 12, h: 0.3, fontSize: 9.5, color: '6B5B82' });
+    } else {
+      sl.background = { color: 'F7F2FD' };
+      sl.addText(s.eyebrow, { x: 0.6, y: 0.4, w: 12, h: 0.3, fontSize: 11, bold: true, color: '581C87' });
+      sl.addText(s.title, { x: 0.6, y: 0.7, w: 12, h: 0.5, fontSize: 22, bold: true, color: '2E1065' });
+      sl.addText(s.sub, { x: 0.6, y: 1.18, w: 12, h: 0.3, fontSize: 11, color: '6B5B82' });
+      const tblRows = [
+        s.headers.map(h => ({ text: h, options: { bold: true, fill: '3B106D', color: 'FFFFFF', fontSize: 10 } })),
+        ...s.rows.map((r, ri) => r.map(c => ({ text: String(c), options: { fill: ri % 2 === 0 ? 'FFFFFF' : 'F3E8FF', color: '1E1033', fontSize: 9.5 } })))
+      ];
+      sl.addTable(tblRows, { x: 0.6, y: 1.65, w: 12.1, border: { type: 'solid', color: 'DED5E9', pt: 0.5 }, autoPage: false });
+      sl.addText(`${s.footLeft}  •  ${s.footRight}`, { x: 0.6, y: 6.9, w: 12, h: 0.3, fontSize: 9.5, color: '6B5B82' });
+    }
+  });
+
+  pptx.writeFile({ fileName: 'Digimap_Scoreboard_Presentation.pptx' });
+}
+
+const presentMenuBtn = $('presentMenuBtn');
+const presentMenuPop = $('presentMenuPop');
+function closePresentMenu() {
+  if (!presentMenuPop || !presentMenuBtn) return;
+  presentMenuPop.classList.remove('open');
+  presentMenuBtn.setAttribute('aria-expanded', 'false');
+}
+function positionPresentMenu() {
+  if (!presentMenuBtn || !presentMenuPop) return;
+  const r = presentMenuBtn.getBoundingClientRect();
+  const popW = Math.max(presentMenuPop.offsetWidth || 200, r.width);
+  let left = r.right - popW;
+  if (left < 10) left = 10;
+  if (left + popW > window.innerWidth - 10) left = Math.max(10, window.innerWidth - popW - 10);
+  presentMenuPop.style.top = `${Math.round(r.bottom + 8)}px`;
+  presentMenuPop.style.left = `${Math.round(left)}px`;
+  presentMenuPop.style.minWidth = `${Math.round(Math.max(195, r.width))}px`;
+}
+if (presentMenuBtn && presentMenuPop) {
+  presentMenuBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    const isOpen = presentMenuPop.classList.toggle('open');
+    presentMenuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    if (isOpen) positionPresentMenu();
+  });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.menu-wrap') && !e.target.closest('#presentMenuPop')) closePresentMenu();
+  });
+  window.addEventListener('scroll', () => { if (presentMenuPop.classList.contains('open')) positionPresentMenu(); }, { passive: true });
+  window.addEventListener('resize', () => { if (presentMenuPop.classList.contains('open')) positionPresentMenu(); }, { passive: true });
+}
+if ($('playSlideBtn')) $('playSlideBtn').addEventListener('click', () => { closePresentMenu(); openSlideshow(); });
+if ($('exportPptxBtn')) $('exportPptxBtn').addEventListener('click', () => { closePresentMenu(); exportPPTX(); });
+if ($('slidePptxBtn')) $('slidePptxBtn').addEventListener('click', exportPPTX);
+if ($('slideCloseBtn')) $('slideCloseBtn').addEventListener('click', closeSlideshow);
+if ($('slidePrevBtn')) $('slidePrevBtn').addEventListener('click', () => renderSlideAt(currentSlideIdx - 1));
+if ($('slideNextBtn')) $('slideNextBtn').addEventListener('click', () => renderSlideAt(currentSlideIdx + 1));
+if ($('slideAutoBtn')) $('slideAutoBtn').addEventListener('click', toggleSlideAuto);
+if ($('slideFullBtn')) $('slideFullBtn').addEventListener('click', () => {
+  const el = $('slideOverlay');
+  if (!document.fullscreenElement) {
+    el.requestFullscreen?.().catch(() => {});
+  } else {
+    document.exitFullscreen?.().catch(() => {});
+  }
+});
+document.addEventListener('fullscreenchange', syncFullscreenBtnUI);
+document.addEventListener('keydown', e => {
+  if (!$('slideOverlay').classList.contains('open')) return;
+  if (e.key === 'ArrowRight') renderSlideAt(currentSlideIdx + 1);
+  else if (e.key === 'ArrowLeft') renderSlideAt(currentSlideIdx - 1);
+  else if (e.key === ' ') { e.preventDefault(); toggleSlideAuto(); }
+  else if (e.key === 'Escape') closeSlideshow();
+});
+let touchStartX = 0;
+$('slideStage')?.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].clientX; }, { passive: true });
+$('slideStage')?.addEventListener('touchend', e => {
+  if (!slidesData.length) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(dx) > 48) renderSlideAt(currentSlideIdx + (dx < 0 ? 1 : -1));
+}, { passive: true });
+
+
+// Delegated click handler (capture phase) untuk tombol slideshow & export
+document.addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn || !btn.id) return;
+  const id = btn.id;
+  if (id === 'slidePrevBtn') {
+    e.preventDefault(); e.stopPropagation();
+    renderSlideAt(currentSlideIdx - 1);
+  } else if (id === 'slideNextBtn') {
+    e.preventDefault(); e.stopPropagation();
+    renderSlideAt(currentSlideIdx + 1);
+  } else if (id === 'slideAutoBtn') {
+    e.preventDefault(); e.stopPropagation();
+    toggleSlideAuto();
+  } else if (id === 'slideFullBtn') {
+    e.preventDefault(); e.stopPropagation();
+    const el = $('slideOverlay');
+    if (!el) return;
+    if (!document.fullscreenElement) el.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+  } else if (id === 'slidePptxBtn') {
+    e.preventDefault(); e.stopPropagation();
+    exportPPTX();
+  } else if (id === 'slideCloseBtn') {
+    e.preventDefault(); e.stopPropagation();
+    closeSlideshow();
+  } else if (id === 'exportPptxBtn') {
+    e.preventDefault(); e.stopPropagation();
+    closePresentMenu();
+    exportPPTX();
+  } else if (id === 'playSlideBtn') {
+    e.preventDefault(); e.stopPropagation();
+    closePresentMenu();
+    openSlideshow();
+  } else if (id === 'export' || id === 'dlRemidiXlsx' || id === 'dockExportBtn') {
+    e.preventDefault(); e.stopPropagation();
+    exportXLSX();
+  }
+}, true);
+
 </script>
+
+<!-- Fullscreen Slideshow Overlay -->
+<div class="slide-overlay" id="slideOverlay" role="dialog" aria-modal="true" aria-label="Presentasi Digimap Scoreboard">
+  <div class="slide-topbar">
+    <div class="st-title">
+      <span>DIGIMAP SCOREBOARD • SLIDESHOW</span>
+      <span class="slide-counter-pill" id="slideCounter">1 / 1</span>
+    </div>
+    <div class="slide-actions">
+      <button type="button" class="slide-ctrl-btn" id="slideAutoBtn" title="Auto-Play setiap 8 detik (Spasi)">
+        <span class="lbl-full">▶ Auto-Play (8s)</span>
+        <span class="lbl-short">▶ Auto</span>
+      </button>
+      <button type="button" class="slide-ctrl-btn" id="slideFullBtn" title="Masuk / Keluar Fullscreen">
+        <span class="lbl-full">⛶ Fullscreen</span>
+        <span class="lbl-short">⛶ Full</span>
+      </button>
+      <button type="button" class="slide-ctrl-btn primary" id="slidePptxBtn" title="Unduh file PowerPoint">
+        <span class="lbl-full">↓ Export PPTX</span>
+        <span class="lbl-short">↓ PPTX</span>
+      </button>
+      <button type="button" class="slide-ctrl-btn close-btn" id="slideCloseBtn" title="Tutup Slideshow (Esc)">
+        <span class="lbl-full">✕ Tutup</span>
+        <span class="lbl-short">✕ Tutup</span>
+      </button>
+    </div>
+  </div>
+  <div class="slide-stage" id="slideStage">
+    <div class="slide-card" id="slideCard"></div>
+  </div>
+  <div class="slide-bottombar">
+    <button type="button" class="slide-ctrl-btn nav-btn" id="slidePrevBtn" title="Slide sebelumnya (Panah Kiri)">← Prev</button>
+    <div class="slide-progress" aria-hidden="true"><div class="slide-progress-fill" id="slideProgressFill"></div></div>
+    <button type="button" class="slide-ctrl-btn nav-btn" id="slideNextBtn" title="Slide berikutnya (Panah Kanan)">Next →</button>
+  </div>
+</div>
+
 </body>
 </html>
