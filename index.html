@@ -454,6 +454,20 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
     </section>
   </div>
 
+  <!-- Chart Rata-rata Nilai per Periode (Khusus NS) -->
+  <section class="panel" id="nsPeriodPanel" style="margin-top:14px;display:none">
+    <div class="section-title">
+      <h2>
+        <span class="sec-ico">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+        </span>
+        Rata-rata Nilai per Periode (New Staff)
+      </h2>
+      <small id="nsPeriodHint">Bar Chart • Merah &lt;80 • Kuning 80–89,9 • Hijau ≥90</small>
+    </div>
+    <div class="chart-wrap" style="height:260px"><canvas id="nsPeriodChart"></canvas></div>
+  </section>
+
 
   <!-- Chart per Trainer HO (Khusus GS) -->
   <section class="content" id="gsTrainerPanel" style="margin-top:14px">
@@ -722,7 +736,7 @@ const filterState = {
   remidi: { search: '', store: '', status: '', topic: '' }
 };
 
-let mode = 'gs', rawGS = [], rawNS = [], rawRemidi = [], scoreChart = null, trendChart = null, trainerChart = null, trainerPieChart = null, remidiStatusChart = null, remidiTopicChart = null, filtered = [];
+let mode = 'gs', rawGS = [], rawNS = [], rawRemidi = [], scoreChart = null, trendChart = null, nsPeriodChart = null, trainerChart = null, trainerPieChart = null, remidiStatusChart = null, remidiTopicChart = null, filtered = [];
 const sortState = {
   gs: { key: 'nama', dir: 'asc' },
   ns: { key: 'nama', dir: 'asc' },
@@ -868,6 +882,65 @@ function formatPeriodeText(v) {
   }
   return s;
 }
+
+function parsePeriodeSortKey(label) {
+  const s = String(label ?? '').trim();
+  if (!s || s === '(Tanpa Periode)') return Number.MAX_SAFE_INTEGER;
+
+  const monthMap = {
+    jan: 1, januari: 1, january: 1,
+    feb: 2, februari: 2, february: 2,
+    mar: 3, maret: 3, march: 3,
+    apr: 4, april: 4,
+    mei: 5, may: 5,
+    jun: 6, juni: 6, june: 6,
+    jul: 7, juli: 7, july: 7,
+    agu: 8, ags: 8, agustus: 8, aug: 8, august: 8,
+    sep: 9, sept: 9, september: 9,
+    okt: 10, oktober: 10, oct: 10, october: 10,
+    nov: 11, november: 11,
+    des: 12, desember: 12, dec: 12, december: 12
+  };
+
+  // Format "06 Januari 2026" / "6 Jan 2026"
+  const mDayTextYear = s.match(/^(\d{1,2})\s+([a-zA-Z]+)\s+(\d{4})$/);
+  if (mDayTextYear) {
+    const mNum = monthMap[mDayTextYear[2].toLowerCase()];
+    if (mNum) return parseInt(mDayTextYear[3], 10) * 10000 + mNum * 100 + parseInt(mDayTextYear[1], 10);
+  }
+
+  // Format "Jan 2026" / "Januari 2026" / "2026 Jan"
+  const mTextYear = s.match(/^([a-zA-Z]+)\s+(\d{4})$/);
+  if (mTextYear) {
+    const mNum = monthMap[mTextYear[1].toLowerCase()];
+    if (mNum) return parseInt(mTextYear[2], 10) * 10000 + mNum * 100;
+  }
+
+  // Format "2026-01" / "2026/01" / "2026-01-06"
+  const mIso = s.match(/^(\d{4})[-/](\d{1,2})(?:[-/]\d{1,2})?/);
+  if (mIso) {
+    return parseInt(mIso[1], 10) * 100 + parseInt(mIso[2], 10);
+  }
+
+  // Format "06/01/2026" atau "06-01-2026"
+  const mDmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+  if (mDmy) {
+    return parseInt(mDmy[3], 10) * 10000 + parseInt(mDmy[2], 10) * 100 + parseInt(mDmy[1], 10);
+  }
+
+  // Format angka saja misal "202601" atau "2026"
+  const mNumOnly = s.match(/^(\d{4,6})$/);
+  if (mNumOnly) return parseInt(mNumOnly[1], 10);
+
+  return Number.MAX_SAFE_INTEGER - 1;
+}
+
+function comparePeriodeLabel(a, b) {
+  const ka = parsePeriodeSortKey(a);
+  const kb = parsePeriodeSortKey(b);
+  if (ka !== kb) return ka - kb;
+  return String(a).localeCompare(String(b), 'id', { numeric: true, sensitivity: 'base' });
+}
 function unique(arr) {
   return Array.from(new Set(arr.map(x => String(x ?? '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'id'));
 }
@@ -926,7 +999,7 @@ function applySavedFiltersToUI() {
     $('topicField').style.display = '';
     $('statusField').style.display = 'none';
     $('remidiTopicField').style.display = 'none';
-    const periods = unique(data.map(r => formatPeriodeText(val(r, ['periode', 'Periode']))));
+    const periods = unique(data.map(r => formatPeriodeText(val(r, ['periode', 'Periode'])))).sort(comparePeriodeLabel);
     const topics = unique(data.map(r => val(r, ['topic', 'Topic'])));
     fillSelect($('period'), periods, 'Semua Periode', st.period);
     fillSelect($('topic'), topics, 'Semua Topik', st.topic);
@@ -1691,6 +1764,7 @@ function render() {
     $('rowCount').textContent = filtered.length.toLocaleString('id-ID') + ' BARIS';
 
     document.querySelector('.content').style.display = 'none';
+    $('nsPeriodPanel').style.display = 'none';
     $('gsTrainerPanel').style.display = 'none';
     $('top10Desc').closest('.panel').style.display = 'none';
     $('nsBatchPanel').style.display = 'none';
@@ -1773,10 +1847,13 @@ function render() {
 function renderCharts() {
   if (scoreChart) scoreChart.destroy();
   if (trendChart) trendChart.destroy();
+  if (nsPeriodChart) nsPeriodChart.destroy();
   if (trainerChart) trainerChart.destroy();
   if (trainerPieChart) trainerPieChart.destroy();
   const trainerPanel = $('gsTrainerPanel');
   if (trainerPanel) trainerPanel.style.display = mode === 'gs' ? '' : 'none';
+  const nsPeriodPanel = $('nsPeriodPanel');
+  if (nsPeriodPanel) nsPeriodPanel.style.display = mode === 'ns' ? '' : 'none';
 
   const gridColor = '#ece7f2';
   const tickColor = '#665d75';
@@ -2051,6 +2128,66 @@ function renderCharts() {
         scales: {
           y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } },
           x: { grid: { display: false }, ticks: { maxRotation: 35, minRotation: 0, color: tickColor, font: { size: 10 } } }
+        }
+      }
+    });
+
+    const periodMap = new Map();
+    filtered.forEach(r => {
+      const pLabel = formatPeriodeText(val(r, ['periode', 'Periode'])) || '(Tanpa Periode)';
+      const rawScore = val(r, ['nilai', 'Nilai', 'Score', 'Skor']);
+      const n = (rawScore === '' || rawScore === null || rawScore === undefined) ? null : num(rawScore);
+      if (!periodMap.has(pLabel)) periodMap.set(pLabel, { scores: [], count: 0 });
+      const entry = periodMap.get(pLabel);
+      entry.count += 1;
+      if (n !== null) entry.scores.push(n);
+    });
+
+    const periodEntries = Array.from(periodMap.entries()).sort((a, b) => comparePeriodeLabel(a[0], b[0]));
+    const pLabels = periodEntries.map(x => x[0]);
+    const pAvgs = periodEntries.map(([, x]) => x.scores.length ? Number((x.scores.reduce((a, b) => a + b, 0) / x.scores.length).toFixed(2)) : null);
+    const pCounts = periodEntries.map(([, x]) => x.count);
+    const pColors = pAvgs.map(v => scoreToColor(v));
+    const pHint = $('nsPeriodHint');
+    if (pHint) pHint.textContent = `${pLabels.length} periode • Merah <80 • Kuning 80–89,9 • Hijau ≥90`;
+
+    nsPeriodChart = new Chart($('nsPeriodChart'), {
+      type: 'bar',
+      data: {
+        labels: pLabels,
+        datasets: [{
+          label: 'Rata-rata Nilai',
+          data: pAvgs,
+          backgroundColor: pColors,
+          borderRadius: 7,
+          maxBarThickness: 54
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        layout: { padding: { top: 20 } },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              afterLabel: ctx => `Jumlah data: ${pCounts[ctx.dataIndex] ?? 0}`
+            }
+          },
+          datalabels: {
+            display: ctx => ctx.dataset.data[ctx.dataIndex] !== null,
+            color: ctx => {
+              const v = ctx.dataset.data[ctx.dataIndex];
+              return (v >= 80 && v < 90) ? '#3b2500' : '#fff';
+            },
+            font: { weight: 'bold', size: 10.5 },
+            anchor: 'center',
+            align: 'center',
+            formatter: v => Number(v).toFixed(1)
+          }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: tickColor, font: { weight: '700', size: 11 } } },
+          y: { beginAtZero: true, max: 100, grid: { color: gridColor }, ticks: { color: tickColor } }
         }
       }
     });
