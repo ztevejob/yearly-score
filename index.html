@@ -74,6 +74,30 @@ body{
   display:flex;justify-content:space-between;align-items:center;
   margin-top:9px;font-size:12px;color:#e3d9ef;font-variant-numeric:tabular-nums;
 }
+.splash-enter-wrap{
+  margin-top:20px;display:flex;flex-direction:column;align-items:center;gap:8px;
+  opacity:0;transform:translateY(10px) scale(.97);visibility:hidden;pointer-events:none;
+  transition:opacity .32s ease,transform .32s ease,visibility .32s ease;
+}
+.splash-enter-wrap.ready{
+  opacity:1;transform:translateY(0) scale(1);visibility:visible;pointer-events:auto;
+}
+.splash-enter-btn{
+  appearance:none;border:1.5px solid #fff3b8;
+  background:linear-gradient(135deg,#fff0a6 0%,#e5be54 48%,#b8871c 100%);
+  color:#22083f;font-size:14px;font-weight:900;letter-spacing:.4px;
+  padding:12px 30px;border-radius:999px;cursor:pointer;
+  box-shadow:0 10px 26px rgba(212,175,55,0.42), inset 0 1px 0 rgba(255,255,255,0.85);
+  transition:transform .15s ease,box-shadow .15s ease,filter .15s ease;
+  display:inline-flex;align-items:center;gap:8px;
+}
+.splash-enter-btn:hover{
+  transform:translateY(-2px) scale(1.02);
+  box-shadow:0 14px 32px rgba(253,224,71,0.52), inset 0 1px 0 rgba(255,255,255,0.95);
+  filter:brightness(1.04);
+}
+.splash-enter-btn:active{transform:translateY(0) scale(.98)}
+.splash-enter-hint{font-size:11px;color:#d6cae7;opacity:.9}
 
 /* Header Terpadu */
 header{
@@ -528,6 +552,74 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
   .menu-wrap .btn{width:100%}
   .menu-pop{left:0;right:auto;min-width:100%}
 }
+
+/* === PRESENTER NOTES PANEL & TOGGLE (#slideOverlay) === */
+.slide-notes-panel {
+  position: fixed;
+  left: 50%;
+  bottom: 72px;
+  transform: translateX(-50%) translateY(16px);
+  width: min(94%, 920px);
+  max-height: 220px;
+  overflow-y: auto;
+  background: rgba(20, 8, 42, 0.96);
+  backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(212, 175, 55, 0.55);
+  border-radius: 14px;
+  padding: 14px 18px;
+  color: #f3e8ff;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+  z-index: 2100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+.slide-notes-panel.open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+.slide-notes-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(242, 213, 139, 0.25);
+}
+.slide-notes-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #fde047;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.slide-notes-goal {
+  font-size: 12px;
+  color: #e3d9ef;
+  margin-bottom: 8px;
+}
+.slide-notes-script {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #ffffff;
+  font-style: italic;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 10px 14px;
+  border-left: 3px solid #d4af37;
+  border-radius: 6px;
+}
+.slide-notes-close {
+  background: transparent;
+  border: 0;
+  color: #e3d9ef;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.slide-notes-close:hover { color: #fde047; }
+
 </style>
 </head>
 <body>
@@ -550,6 +642,13 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
     <div class="splash-meta">
       <span id="splashText">Menginisialisasi ruang kerja...</span>
       <span id="splashPct">0%</span>
+    </div>
+    <div class="splash-enter-wrap" id="splashEnterWrap">
+      <button type="button" class="splash-enter-btn" id="splashEnterBtn">
+        <span>Masuk Dashboard</span>
+        <span aria-hidden="true">→</span>
+      </button>
+      <span class="splash-enter-hint" id="splashEnterHint">Data siap ditampilkan • Tekan Enter untuk masuk</span>
     </div>
   </div>
 </div>
@@ -744,31 +843,22 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
     </div>
   </section>
 
-  <!-- Chart per Trainer HO (Khusus GS) -->
-  <section class="content" id="gsTrainerPanel" style="margin-top:14px">
+  <!-- Analisis General Staff: Trainer HO & Distribusi Skor (Side by Side) -->
+  <section class="content" id="gsTrainerPanel" style="margin-top:14px;grid-template-columns:1fr 1fr">
     <div class="panel" style="margin-bottom:0">
       <div class="section-title">
-        <h2>
-          <span class="sec-ico">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          </span>
-          Rata-rata Nilai per Trainer HO
-        </h2>
+        <h2><span class="sec-ico">👥</span>Rata-rata Nilai per Trainer HO</h2>
         <small>Horizontal Bar • Merah &lt;80 • Kuning 80–89,9 • Hijau ≥90</small>
       </div>
-      <div class="chart-wrap" style="height:260px"><canvas id="trainerChart"></canvas></div>
+      <div class="chart-wrap" style="height:320px"><canvas id="trainerChart"></canvas></div>
     </div>
     <div class="panel" style="margin-bottom:0">
       <div class="section-title">
-        <h2>
-          <span class="sec-ico">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
-          </span>
-          Proporsi Staff per Trainer HO
-        </h2>
-        <small>Distribusi jumlah staff dinilai</small>
+        <h2><span class="sec-ico">📊</span>Distribusi Rata-rata Nilai GS</h2>
+        <small>Jumlah peserta berdasarkan rata-rata nilai bulanan</small>
       </div>
-      <div class="chart-wrap" style="height:260px"><canvas id="trainerPieChart"></canvas></div>
+      <div class="chart-wrap" style="height:320px"><canvas id="gsScoreDistChart"></canvas></div>
+      <div class="notice" id="gsScoreDistNote" style="margin-top:8px">Berdasarkan rata-rata nilai bulanan peserta GS yang memiliki skor.</div>
     </div>
   </section>
 
@@ -1016,7 +1106,7 @@ const filterState = {
   remidi: { search: '', store: '', status: '', topic: '' }
 };
 
-let mode = 'gs', rawGS = [], rawNS = [], rawRemidi = [], scoreChart = null, trendChart = null, nsPeriodChart = null, nsBatchChart = null, trainerChart = null, trainerPieChart = null, remidiStatusChart = null, remidiTopicChart = null, filtered = [];
+let mode = 'gs', rawGS = [], rawNS = [], rawRemidi = [], scoreChart = null, trendChart = null, nsPeriodChart = null, nsBatchChart = null, trainerChart = null, gsScoreDistChart = null, remidiStatusChart = null, remidiTopicChart = null, filtered = [];
 const sortState = {
   gs: { key: 'nama', dir: 'asc' },
   ns: { key: 'nama', dir: 'asc' },
@@ -1113,20 +1203,41 @@ function updateSplashDOM(pct, text) {
   if (p) p.textContent = `${Math.round(pct)}%`;
 }
 
-function finishSplashNatural() {
+function enterSplashWorkspace() {
+  if (splashHidden) return;
+  splashHidden = true;
+  const el = $('splash');
+  if (el) el.classList.add('hide');
+}
+
+function showSplashEnterButton(isOfflineFallback = false) {
+  const wrap = $('splashEnterWrap');
+  const hint = $('splashEnterHint');
+  const btn = $('splashEnterBtn');
+  if (hint) {
+    hint.textContent = isOfflineFallback
+      ? 'Koneksi terbatas • Masuk dengan status saat ini'
+      : 'Silahkan masuk';
+  }
+  if (wrap) wrap.classList.add('ready');
+  if (btn) setTimeout(() => btn.focus({ preventScroll: true }), 120);
+}
+
+function finishSplashNatural(isOfflineFallback = false) {
   if (splashHidden) return;
   clearInterval(splashTimer);
   const step = () => {
     if (splashCurrent < 100) {
-      splashCurrent = Math.min(100, splashCurrent + 4);
-      updateSplashDOM(splashCurrent, splashCurrent >= 100 ? 'Dashboard siap digunakan' : 'Menampilkan grafik & laporan...');
-      setTimeout(step, 35);
+      splashCurrent = Math.min(100, splashCurrent + 5);
+      updateSplashDOM(
+        splashCurrent,
+        splashCurrent >= 100
+          ? (isOfflineFallback ? 'Koneksi terbatas • Data belum tersinkron' : 'Fetch data selesai • Silahkan masuk')
+          : 'Menyelesaikan sinkronisasi data...'
+      );
+      setTimeout(step, 30);
     } else {
-      splashHidden = true;
-      setTimeout(() => {
-        const el = $('splash');
-        if (el) el.classList.add('hide');
-      }, 280);
+      showSplashEnterButton(isOfflineFallback);
     }
   };
   step();
@@ -1364,7 +1475,7 @@ async function fetchData(force = false, isInitial = false) {
   if (!navigator.onLine) {
     setStatus('err', '● OFFLINE');
     $('dataNote').innerHTML = '<span class="error">Koneksi perangkat terputus (offline).</span>' + (lastGoodAt ? ` • Pembaruan terakhir: ${escapeHtml(lastGoodAt)}` : '');
-    if (isInitial) finishSplashNatural();
+    if (isInitial) finishSplashNatural(true);
     return;
   }
 
@@ -1395,7 +1506,7 @@ async function fetchData(force = false, isInitial = false) {
     $('dataNote').textContent = `Data tersinkronisasi • GS: ${rawGS.length} baris, NS: ${rawNS.length} baris, Remidi: ${rawRemidi.length} baris • Pembaruan terakhir: ${lastGoodAt}.`;
     applySavedFiltersToUI();
     render();
-    if (isInitial) finishSplashNatural();
+    if (isInitial) finishSplashNatural(false);
   } catch (err) {
     let pingOk = false;
     try {
@@ -1405,7 +1516,7 @@ async function fetchData(force = false, isInitial = false) {
 
     setStatus('err', (!navigator.onLine || !pingOk) ? '● OFFLINE' : '● KENDALA DATA');
     $('dataNote').innerHTML = `<span class="error">Gagal memuat data: ${escapeHtml(err.message || err)}</span>` + (lastGoodAt ? ` • Data terakhir tersimpan: ${escapeHtml(lastGoodAt)}` : '');
-    if (isInitial) finishSplashNatural();
+    if (isInitial) finishSplashNatural(true);
   }
 }
 
@@ -2105,9 +2216,9 @@ function renderCharts() {
   if (trendChart) trendChart.destroy();
   if (nsPeriodChart) nsPeriodChart.destroy();
   if (trainerChart) trainerChart.destroy();
-  if (trainerPieChart) trainerPieChart.destroy();
+  if (gsScoreDistChart) { gsScoreDistChart.destroy(); gsScoreDistChart = null; }
   const trainerPanel = $('gsTrainerPanel');
-  if (trainerPanel) trainerPanel.style.display = mode === 'gs' ? '' : 'none';
+  if (trainerPanel) trainerPanel.style.display = mode === 'gs' ? 'grid' : 'none';
   const nsChartsRow = $('nsChartsRow');
   if (nsChartsRow) nsChartsRow.style.display = mode === 'ns' ? 'grid' : 'none';
   const nsPeriodPanel = $('nsPeriodPanel');
@@ -2163,16 +2274,35 @@ function renderCharts() {
       }
     });
 
-    const trainerPieList = [...trainerList].sort((a, b) => b.staffCount - a.staffCount || a.name.localeCompare(b.name, 'id'));
-    const piePalette = makePaletteGradients($('trainerPieChart').getContext('2d'), trainerPieList.length, [['#a855f7','#3b0764'],['#2dd4bf','#115e59'],['#fde047','#b45309'],['#c084fc','#581c87'],['#60a5fa','#1e3a8a'],['#4ade80','#15803d'],['#fb7185','#9f1239'],['#fb923c','#9a3412']]);
-    trainerPieChart = new Chart($('trainerPieChart'), {
+    const gsPersonAvgs = filtered.map(r => {
+      const vals = MONTHS.map(m => getMonthScore(r, m)).filter(n => n !== null);
+      return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+    }).filter(n => n !== null);
+    const distCounts = [
+      gsPersonAvgs.filter(n => Math.round(n) >= 100).length,
+      gsPersonAvgs.filter(n => n >= 90 && Math.round(n) < 100).length,
+      gsPersonAvgs.filter(n => n >= 80 && n < 90).length,
+      gsPersonAvgs.filter(n => n < 80).length
+    ];
+    const distTotal = distCounts.reduce((a, b) => a + b, 0);
+    gsScoreDistChart = new Chart($('gsScoreDistChart'), {
       type: 'doughnut',
-      data: { labels: trainerPieList.map(x => x.name), datasets: [{ data: trainerPieList.map(x => x.staffCount), backgroundColor: trainerPieList.map((_, i) => piePalette[i % piePalette.length]), borderColor: '#fff', borderWidth: 2, hoverOffset: 6 }] },
+      data: { labels: ['100', '90–99', '80–89', '<80'], datasets: [{
+        label: 'Jumlah peserta', data: distCounts,
+        backgroundColor: ['#15803d', '#4ade80', '#eab308', '#dc2626'],
+        borderColor: '#ffffff', borderWidth: 3, hoverOffset: 8
+      }] },
       options: {
-        responsive: true, maintainAspectRatio: false, cutout: '54%',
-        plugins: { legend: { position: 'right', labels: { boxWidth: 12, color: tickColor, font: { size: 11, weight: '600' } } }, datalabels: { display: ctx => ctx.dataset.data[ctx.dataIndex] > 0, color: '#fff', font: { weight: 'bold', size: 10.5 }, formatter: (v, ctx) => { const total = ctx.chart.data.datasets[0].data.reduce((a, b) => a + b, 0); return `${v}\n(${total ? Math.round((v / total) * 100) : 0}%)`; } } }
+        responsive: true, maintainAspectRatio: false, cutout: '62%',
+        plugins: {
+          legend: { position: 'right', labels: { color: tickColor, boxWidth: 13, padding: 14, font: { size: 12, weight: '600' } } },
+          datalabels: { display: ctx => ctx.dataset.data[ctx.dataIndex] > 0, color: '#fff', font: { weight: 'bold', size: 12 }, formatter: v => `${v.toLocaleString('id-ID')}\n(${distTotal ? (v / distTotal * 100).toFixed(1).replace('.', ',') : '0,0'}%)` }
+        }
       }
     });
+    const distNote = $('gsScoreDistNote');
+    if (distNote) distNote.textContent = `Total Staff: ${filtered.length.toLocaleString('id-ID')} • Memiliki skor: ${distTotal.toLocaleString('id-ID')} orang. Berdasarkan rata-rata nilai bulanan.`;
+
   } else {
     const bins = ['100', '90–99', '80–89', '<80'];
     const scores = filtered.map(r => { const rawVal = val(r, ['nilai', 'Nilai', 'Score', 'Skor']); return (rawVal === '' || rawVal === null || rawVal === undefined) ? null : num(rawVal); }).filter(n => n !== null);
@@ -2461,12 +2591,20 @@ const dockExportBtn = $('dockExportBtn');
 if (dockExportBtn) dockExportBtn.addEventListener('click', exportXLSX);
 syncModeControls();
 
+const splashEnterBtn = $('splashEnterBtn');
+if (splashEnterBtn) splashEnterBtn.addEventListener('click', enterSplashWorkspace);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !splashHidden && $('splashEnterWrap')?.classList.contains('ready')) {
+    e.preventDefault();
+    enterSplashWorkspace();
+  }
+});
 startNaturalSplash();
 applySavedFiltersToUI();
 fetchData(false, true);
 
 window.addEventListener('orientationchange', () => {
-  setTimeout(() => { [scoreChart, trendChart, nsPeriodChart, nsBatchChart, trainerChart, trainerPieChart, remidiStatusChart, remidiTopicChart].forEach(ch => { if (ch) ch.resize(); }); }, 260);
+  setTimeout(() => { [scoreChart, trendChart, nsPeriodChart, nsBatchChart, trainerChart, gsScoreDistChart, remidiStatusChart, remidiTopicChart].forEach(ch => { if (ch) ch.resize(); }); }, 260);
 });
 
 clearInterval(healthTimer);
@@ -2488,7 +2626,19 @@ function buildSlidesData() {
   const gsMonthly = MONTHS.map(m => {
     const arr = gsData.map(r => getMonthScore(r, m)).filter(n => n !== null);
     return { month: m, avg: arr.length ? Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1)) : null, count: arr.length };
-  }).filter(x => x.avg !== null);
+  });
+  const gsPersonAvgs = gsData.map(r => {
+    const vals = MONTHS.map(m => getMonthScore(r, m)).filter(n => n !== null);
+    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+  }).filter(n => n !== null);
+  const gsDistCounts = [
+    gsPersonAvgs.filter(n => Math.round(n) >= 100).length,
+    gsPersonAvgs.filter(n => n >= 90 && Math.round(n) < 100).length,
+    gsPersonAvgs.filter(n => n >= 80 && n < 90).length,
+    gsPersonAvgs.filter(n => n < 80).length
+  ];
+  const gsDistTotal = gsDistCounts.reduce((a, b) => a + b, 0);
+  const gsDistPct = n => gsDistTotal ? (n / gsDistTotal * 100).toFixed(1).replace('.', ',') : '0,0';
 
   // GS Trainer HO summary
   const trainerMap = new Map();
@@ -2545,16 +2695,6 @@ function buildSlidesData() {
   const nsAvgStr = nsAvg !== null ? nsAvg.toFixed(1) : '—';
   const nsUnder80 = buildNSUnder80(nsData);
 
-  // NS Distribution bins
-  const nsBins = ['100', '90–99', '80–89', '<80'];
-  const nsBinCounts = [0, 0, 0, 0];
-  nsScores.forEach(n => {
-    if (Math.round(n) >= 100) nsBinCounts[0]++;
-    else if (n >= 90) nsBinCounts[1]++;
-    else if (n >= 80) nsBinCounts[2]++;
-    else nsBinCounts[3]++;
-  });
-
   // NS Topic averages
   const nsTopicMap = new Map();
   nsData.forEach(r => {
@@ -2600,6 +2740,7 @@ function buildSlidesData() {
   const todayStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
   const modeLabel = mode === 'gs' ? 'GS Digimap' : (mode === 'ns' ? 'NS Digimap' : 'GS Remidi');
 
+  // Alur presentasi rapi: Cover -> Executive Summary -> GS Digimap -> GS Remidi -> NS Digimap -> Management Insights
   return [
     {
       type: 'cover',
@@ -2611,44 +2752,83 @@ function buildSlidesData() {
     },
     {
       type: 'kpis',
-      eyebrow: '01 • EXECUTIVE SNAPSHOT',
+      eyebrow: '01 • EXECUTIVE SUMMARY',
       title: 'Ringkasan Eksekutif — General Staff (GS)',
       sub: 'Indikator utama performa nilai bulanan dan cakupan store sesuai filter aktif',
+      breakdown: {
+        unit: 'orang',
+        cnt100: gsDistCounts[0],
+        cnt90:  gsDistCounts[1],
+        cnt80:  gsDistCounts[2],
+        cntLow: gsDistCounts[3],
+        total:  gsDistTotal,
+        note: `Berdasarkan rata-rata nilai bulanan dari ${gsDistTotal.toLocaleString('id-ID')} orang GS yang memiliki skor.`
+      },
       kpis: [
-        { lbl: 'Total Staff GS', val: gsData.length.toLocaleString('id-ID'), sub: 'Peserta terfilter' },
-        { lbl: 'Total Store', val: gsStores.toLocaleString('id-ID'), sub: 'Cabang unik' },
-        { lbl: 'Rata-rata Nilai', val: gsAvgStr, sub: gsAvg !== null && gsAvg >= 90 ? 'Kategori: Hijau (≥90)' : gsAvg !== null && gsAvg >= 80 ? 'Kategori: Kuning (80–89,9)' : 'Kategori: Merah (<80)' },
-        { lbl: 'Perlu Coaching (<80)', val: gsUnder80.length.toLocaleString('id-ID'), sub: `${gsPctUnder80}% dari total GS` }
+        { lbl: 'Total Staff', val: gsData.length.toLocaleString('id-ID'), sub: 'Jumlah peserta terfilter' },
+        { lbl: 'Total Toko', val: gsStores.toLocaleString('id-ID'), sub: 'Jumlah cabang unik terfilter' },
+        { lbl: 'Rata-rata Nilai', val: gsAvgStr, sub: 'Rata-rata skor tersedia' },
+        { lbl: 'Staff Dibawah 80', val: gsUnder80.length.toLocaleString('id-ID'), sub: `Dari ${gsData.length.toLocaleString('id-ID')} staff GS terfilter (< 80)` }
       ],
-      footLeft: 'GS Digimap • Executive Summary',
+      footLeft: 'Executive Summary • Digimap Scoreboard',
       footRight: todayStr
     },
     {
       type: 'chart',
-      eyebrow: '02 • GRAFIK TREN BULANAN',
+      eyebrow: '02 • GS DIGIMAP • TREN BULANAN',
       title: 'Tren Rata-rata Nilai per Bulan (General Staff)',
-      sub: 'Visualisasi rata-rata skor bulanan dan jumlah staff yang dinilai',
+      sub: 'Visualisasi rata-rata skor bulanan (Merah <80 • Kuning 80–89,9 • Hijau ≥90)',
       chartId: 'scoreChart',
       chartType: 'bar',
       labels: gsMonthly.map(x => x.month),
       values: gsMonthly.map(x => x.avg),
-      footLeft: 'GS Digimap • Chart Bulanan',
+      valueMax: 100,
+      footLeft: 'GS Digimap • Tren Bulanan',
+      footRight: todayStr
+    },
+    {
+      type: 'chart',
+      eyebrow: '03 • GS DIGIMAP • PARTISIPASI',
+      title: 'Partisipasi Penilaian per Bulan (General Staff)',
+      sub: 'Jumlah staff unik yang memiliki nilai pada setiap bulan',
+      labels: gsMonthly.map(x => x.month),
+      values: gsMonthly.map(x => x.count),
+      valueMax: Math.max(1, ...gsMonthly.map(x => x.count)),
+      scoreScale: false,
+      footLeft: 'GS Digimap • Partisipasi Bulanan',
+      footRight: todayStr
+    },
+    {
+      type: 'chart',
+      eyebrow: '04 • GS DIGIMAP • DISTRIBUSI NILAI',
+      title: 'Distribusi Rata-rata Nilai GS',
+      sub: `Proporsi peserta berdasarkan kategori rata-rata nilai bulanan (${gsDistTotal.toLocaleString('id-ID')} peserta memiliki skor)`,
+      labels: ['100', '90–99', '80–89', '<80'],
+      values: gsDistCounts,
+      donut: true,
+      valueMax: Math.max(1, ...gsDistCounts),
+      valueLabels: gsDistCounts.map(v => `${v.toLocaleString('id-ID')} orang (${gsDistPct(v)}%)`),
+      pptxLabels: ['100', '90–99', '80–89', '<80'],
+      scoreScale: false,
+      valueColors: ['#15803d', '#4ade80', '#eab308', '#dc2626'],
+      footLeft: 'GS Digimap • Distribusi Skor',
+      footRight: todayStr
+    },
+    {
+      type: 'chart',
+      eyebrow: '05 • GS DIGIMAP • TRAINER HO',
+      title: 'Rata-rata Nilai per Trainer HO',
+      sub: 'Perbandingan rata-rata nilai bulanan seluruh staff binaan (Horizontal Bar)',
+      labels: trainerRows.map(t => `${t.name} (${t.staff})`),
+      values: trainerRows.map(t => t.avg === '—' ? null : Number(t.avg)),
+      horizontal: true,
+      valueMax: 100,
+      footLeft: 'GS Digimap • Kinerja Trainer HO',
       footRight: todayStr
     },
     {
       type: 'table',
-      eyebrow: '03 • TREN & KINERJA TIM',
-      title: 'Performa per Trainer HO — General Staff',
-      sub: 'Perbandingan rata-rata nilai dan jumlah staff binaan',
-      headers: ['Rank', 'Trainer HO', 'Staff', 'Rata-rata'],
-      rows: trainerRows.slice(0, 10).map((t, i) => [i + 1, t.name, t.staff, t.avg]),
-      footLeft: 'GS Digimap • Trainer HO',
-      footRight: todayStr
-    },
-
-    {
-      type: 'table',
-      eyebrow: '04 • PRESTASI TERBAIK GS',
+      eyebrow: '06 • GS DIGIMAP • TOP 10',
       title: 'Top 10 Nilai Tertinggi — General Staff',
       sub: '10 peserta General Staff dengan capaian rata-rata skor bulanan tertinggi',
       headers: ['Rank', 'Nama', 'Store', 'Trainer HO', 'Bulan', 'Rata-rata'],
@@ -2658,7 +2838,7 @@ function buildSlidesData() {
     },
     {
       type: 'kpis',
-      eyebrow: '05 • REMIDI OVERVIEW',
+      eyebrow: '07 • GS REMIDI • OVERVIEW',
       title: 'Ringkasan Eksekutif — GS Remidi',
       sub: 'Total staff unik, kasus remidi berulang, dan sebaran toko terdampak',
       kpis: [
@@ -2672,7 +2852,7 @@ function buildSlidesData() {
     },
     {
       type: 'table',
-      eyebrow: '06 • ANALISIS TOPIK REMIDI',
+      eyebrow: '08 • GS REMIDI • ANALISIS TOPIK',
       title: 'Top 8 Topic Remidi Terbanyak',
       sub: 'Topik dengan jumlah remidi tertinggi sebagai dasar refreshment training',
       headers: ['No', 'Topic', 'Total Kasus', 'Store Terdampak'],
@@ -2682,7 +2862,7 @@ function buildSlidesData() {
     },
     {
       type: 'table',
-      eyebrow: '07 • PRIORITAS REMIDI',
+      eyebrow: '09 • GS REMIDI • PRIORITAS',
       title: 'Top 10 Staff Paling Sering Remidi',
       sub: 'Staff dengan frekuensi kemunculan terbanyak pada data GS Remidi',
       headers: ['Rank', 'Nama', 'NIK', 'Store', 'Muncul', 'Topic'],
@@ -2692,66 +2872,184 @@ function buildSlidesData() {
     },
     {
       type: 'kpis',
-      eyebrow: '08 • NEW STAFF ONBOARDING',
+      eyebrow: '10 • NS DIGIMAP • ONBOARDING',
       title: 'Ringkasan New Staff (NS) Digimap',
       sub: 'Akumulasi performa pelatihan New Staff lintas topik dan batch',
+      breakdown: {
+        unit: 'nilai',
+        cnt100: nsScores.filter(n => Math.round(n) >= 100).length,
+        cnt90:  nsScores.filter(n => n >= 90 && Math.round(n) < 100).length,
+        cnt80:  nsScores.filter(n => n >= 80 && n < 90).length,
+        cntLow: nsScores.filter(n => n < 80).length,
+        total:  nsScores.length,
+        note: `Distribusi dari ${nsScores.length.toLocaleString('id-ID')} record nilai (bukan jumlah orang).`
+      },
       kpis: [
-        { lbl: 'Peserta Unik NS', val: nsAvgList.length.toLocaleString('id-ID'), sub: 'Peserta terfilter' },
-        { lbl: 'Total Batch', val: nsBatchList.length.toLocaleString('id-ID'), sub: 'Batch unik' },
-        { lbl: 'Rata-rata Nilai NS', val: nsAvgStr, sub: `${nsScores.length} nilai terekam` },
-        { lbl: 'Peserta NS <80', val: nsUnder80.length.toLocaleString('id-ID'), sub: 'Perlu evaluasi lanjutan' }
+        { lbl: 'Total Staff (NS)', val: nsAvgList.length.toLocaleString('id-ID'), sub: 'Jumlah peserta unik terfilter' },
+        { lbl: 'Total Batch', val: nsBatchList.length.toLocaleString('id-ID'), sub: 'Jumlah batch unik terfilter' },
+        { lbl: 'Rata-rata Nilai', val: nsAvgStr, sub: 'Rata-rata skor tersedia' },
+        { lbl: 'Staff Dibawah 80', val: nsUnder80.length.toLocaleString('id-ID'), sub: `Dari ${nsAvgList.length.toLocaleString('id-ID')} peserta NS terfilter (< 80)` }
       ],
       footLeft: 'NS Digimap • Onboarding',
       footRight: todayStr
     },
     {
       type: 'chart',
-      eyebrow: '09 • GRAFIK PERFORMA BATCH',
+      eyebrow: '11 • NS DIGIMAP • PERFORMA BATCH',
       title: 'Chart Rata-rata Nilai per Batch (New Staff)',
-      sub: 'Perbandingan rata-rata nilai diurutkan dari Batch 1 ke Batch 12',
+      sub: 'Perbandingan rata-rata nilai antar batch onboarding',
       chartId: 'nsBatchChart',
       chartType: 'bar',
       labels: nsBatchList.map(b => b.batch),
       values: nsBatchList.map(b => b.avg),
+      valueMax: 100,
       footLeft: 'NS Digimap • Chart Batch',
       footRight: todayStr
     },
-
     {
       type: 'chart',
-      eyebrow: '09C • TREN TOPIK NS',
+      eyebrow: '12 • NS DIGIMAP • TREN TOPIK',
       title: 'Rata-rata Nilai per Topik (New Staff)',
       sub: 'Perbandingan capaian rata-rata seluruh topik evaluasi New Staff',
       chartId: 'nsTopicChart',
       chartType: 'bar',
       labels: nsTopicList.map(x => x.topic),
       values: nsTopicList.map(x => x.avg),
+      valueMax: 100,
       footLeft: 'NS Digimap • Chart Topik',
       footRight: todayStr
     },
     {
       type: 'chart',
-      eyebrow: '09D • TREN PERIODE NS',
+      eyebrow: '13 • NS DIGIMAP • TREN PERIODE',
       title: 'Rata-rata Nilai per Periode (New Staff)',
       sub: 'Perbandingan rata-rata nilai antar periode onboarding New Staff',
       chartId: 'nsPeriodChart',
       chartType: 'bar',
       labels: nsPeriodList.map(x => x.periode),
       values: nsPeriodList.map(x => x.avg),
+      valueMax: 100,
       footLeft: 'NS Digimap • Chart Periode',
       footRight: todayStr
     },
-
     {
-      type: 'bullets',
-      eyebrow: '11 • KEY TAKEAWAYS & ACTION PLAN',
-      title: 'Management Insights & Rekomendasi',
-      sub: 'Sorotan utama untuk pengambilan keputusan dan tindak lanjut tim training',
-      bullets: insights,
-      footLeft: 'Digimap Scoreboard • Management Action Plan',
+      type: 'cover',
+      eyebrow: '14 • PENUTUP',
+      title: 'Terima Kasih',
+      sub: 'Atas perhatian, kolaborasi, dan dukungan seluruh tim Digimap',
+      footLeft: 'Concept & Curation by Novi Riyanto',
       footRight: todayStr
     }
   ];
+}
+
+function getSlideBarColor(v, s, idx) {
+  if (s.valueColors && s.valueColors[idx]) return s.valueColors[idx];
+  if (v === null || v === undefined || Number.isNaN(v)) return '#cbd5e1';
+  if (s.scoreScale === false) return '#6b21a8';
+  if (v >= 90) return '#16a34a';
+  if (v >= 80) return '#eab308';
+  return '#dc2626';
+}
+
+
+const DIGIMAP_PRESENTER_NOTES = [
+  {
+    title: "Slide 1: Cover",
+    goal: "Membuka sesi dan menyamakan konteks laporan.",
+    script: "Selamat pagi/siang rekan-rekan dan tim manajemen. Hari ini kita akan meninjau laporan performa pembelajaran Digimap Scoreboard yang mencakup General Staff (GS), GS Remidi, dan onboarding New Staff (NS) sesuai filter aktif saat ini."
+  },
+  {
+    title: "Slide 2: Executive Summary — General Staff (GS)",
+    goal: "Menyampaikan KPI utama GS secara cepat dalam 15–30 detik.",
+    script: "Ini ringkasan eksekutif untuk General Staff. Perhatikan total staff, jumlah toko unik, rata-rata nilai keseluruhan, dan berapa orang yang masuk kategori perlu coaching (<80). Angka ini menjadi dasar evaluasi kita di slide berikutnya."
+  },
+  {
+    title: "Slide 3: Tren Rata-rata Nilai per Bulan (GS)",
+    goal: "Melihat stabilitas atau perubahan kualitas skor GS dari bulan ke bulan.",
+    script: "Grafik batang ini menampilkan tren rata-rata skor bulanan. Warna hijau berarti ≥90, kuning 80–89,9, dan merah <80. Jika ada bulan yang turun, kita bisa telusuri apakah ada pergantian produk, periode sibuk toko, atau materi baru."
+  },
+  {
+    title: "Slide 4: Partisipasi Penilaian per Bulan (GS)",
+    goal: "Memastikan kepatuhan dan konsistensi jumlah peserta yang dinilai tiap bulan.",
+    script: "Slide ini menunjukkan berapa banyak staff unik yang memiliki nilai di setiap bulan. Pastikan jumlah partisipasi konsisten—kalau ada bulan yang anjlok, artinya perlu pengecekan kepatuhan pengisian atau kendala jadwal di lapangan."
+  },
+  {
+    title: "Slide 5: Distribusi Rata-rata Nilai GS",
+    goal: "Membaca proporsi sebaran nilai (100, 90–99, 80–89, dan <80).",
+    script: "Grafik donat ini memetakan porsi peserta berdasarkan kategori rata-rata nilai bulanan. Fokus utama kita adalah memperbesar porsi hijau (90–100) sekaligus menekan angka merah (<80) seminimal mungkin."
+  },
+  {
+    title: "Slide 6: Rata-rata Nilai per Trainer HO",
+    goal: "Membandingkan capaian rata-rata staff binaan per Trainer HO.",
+    script: "Di sini kita melihat perbandingan rata-rata nilai berdasarkan Trainer HO. Ini bukan untuk menghakimi, melainkan untuk melihat praktik baik dari area tertinggi dan memberi dukungan tambahan bagi area yang masih perlu penguatan."
+  },
+  {
+    title: "Slide 7: Top 10 Nilai Tertinggi — General Staff",
+    goal: "Memberikan apresiasi kepada 10 GS dengan performa terbaik.",
+    script: "Apresiasi untuk 10 General Staff dengan rata-rata skor bulanan tertinggi. Mereka adalah role model di tokonya masing-masing dan bisa kita libatkan untuk sharing session ke rekan-rekan lainnya."
+  },
+  {
+    title: "Slide 8: Ringkasan Eksekutif — GS Remidi",
+    goal: "Menjelaskan skala kasus remidi dan berapa banyak yang berulang.",
+    script: "Masuk ke bagian GS Remidi. Perhatikan perbedaan antara total orang unik dan total kasus remidi—selisihnya menunjukkan adanya staff yang remidi lebih dari satu kali di beberapa topik."
+  },
+  {
+    title: "Slide 9: Top 8 Topic Remidi Terbanyak",
+    goal: "Menentukan materi mana yang paling butuh refreshment training.",
+    script: "Delapan topik ini menyumbang kasus remidi terbanyak. Ini sinyal jelas topik mana yang paling menantang di lapangan dan perlu diprioritaskan pada sesi refreshment berikutnya."
+  },
+  {
+    title: "Slide 10: Top 10 Staff Paling Sering Remidi",
+    goal: "Mengidentifikasi prioritas coaching personal 1-on-1.",
+    script: "Daftar ini menampilkan 10 staff dengan frekuensi remidi paling tinggi. Rekomendasinya adalah melakukan pendampingan atau coaching 1-on-1 langsung bersama Store Trainer/Trainer HO terkait."
+  },
+  {
+    title: "Slide 11: Ringkasan New Staff (NS) Digimap",
+    goal: "Memberikan gambaran besar performa onboarding New Staff.",
+    script: "Beralih ke New Staff (NS). Di sini kita rangkum jumlah peserta unik, total batch, rata-rata nilai keseluruhan, distribusi per record nilai (bukan jumlah orang), serta jumlah peserta NS yang masih di bawah 80."
+  },
+  {
+    title: "Slide 12: Chart Rata-rata Nilai per Batch (NS)",
+    goal: "Membandingkan efektivitas pelatihan antar batch onboarding.",
+    script: "Grafik ini membandingkan rata-rata nilai antar batch New Staff. Kita bisa evaluasi apakah kualitas pembelajaran makin meningkat dari batch ke batch dan melihat batch mana yang butuh follow-up."
+  },
+  {
+    title: "Slide 13: Rata-rata Nilai per Topik (NS)",
+    goal: "Melihat modul onboarding mana yang paling kuat dan paling menantang.",
+    script: "Di level topik New Staff, kita bisa lihat modul mana yang sudah dipahami dengan baik oleh peserta baru dan modul mana yang nilainya masih rendah sehingga perlu diperkuat cara penyampaiannya."
+  },
+  {
+    title: "Slide 14: Rata-rata Nilai per Periode (NS)",
+    goal: "Melihat tren kualitas onboarding lintas periode.",
+    script: "Slide ini merangkum rata-rata nilai New Staff per periode. Gunakan tren ini untuk menilai konsistensi hasil onboarding sepanjang tahun."
+  },
+  {
+    title: "Slide 15: Terima Kasih",
+    goal: "Menutup sesi presentasi dengan apresiasi dan membuka diskusi.",
+    script: "Terima kasih atas perhatian dan dukungan seluruh tim serta manajemen. Jika ada pertanyaan, masukan, atau hal yang ingin didiskusikan lebih lanjut, silakan."
+  }
+];
+
+function updateSlideNotesContent(idx) {
+  const note = DIGIMAP_PRESENTER_NOTES[idx] || {
+    title: `Slide ${idx + 1}`,
+    goal: "-",
+    script: "Tidak ada catatan untuk slide ini."
+  };
+  const t = $('slideNotesTitle'), g = $('slideNotesGoal'), s = $('slideNotesScript');
+  if (t) t.textContent = `Panduan Presenter — ${note.title}`;
+  if (g) g.innerHTML = `<strong>Tujuan:</strong> ${escapeHtml(note.goal)}`;
+  if (s) s.textContent = `"${note.script}"`;
+}
+
+function toggleSlideNotes(forceState) {
+  const panel = $('slideNotesPanel'), btn = $('slideNotesBtn');
+  if (!panel) return;
+  const isOpen = typeof forceState === 'boolean' ? forceState : !panel.classList.contains('open');
+  panel.classList.toggle('open', isOpen);
+  panel.setAttribute('aria-hidden', String(!isOpen));
+  if (btn) btn.classList.toggle('active', isOpen);
 }
 
 function renderSlideAt(idx) {
@@ -2761,37 +3059,85 @@ function renderSlideAt(idx) {
   card.className = 'slide-card' + (s.type === 'cover' ? ' cover' : '');
 
   if (s.type === 'cover') {
-    card.innerHTML = `<div><div class="slide-eyebrow">${escapeHtml(s.eyebrow)}</div><h2 class="slide-h1">${escapeHtml(s.title).replace(/\n/g, '<br>')}</h2><p class="slide-sub">${escapeHtml(s.sub)}</p></div><div class="slide-foot"><span>${escapeHtml(s.footLeft)}</span><span>${escapeHtml(s.footRight)}</span></div>`;
+    card.innerHTML = `<div style="padding:18px 0"><div style="width:72px;height:4px;background:linear-gradient(90deg,#d4af37,#fde047);border-radius:999px;margin:0 auto 22px"></div><div class="slide-eyebrow">${escapeHtml(s.eyebrow)}</div><h2 class="slide-h1">${escapeHtml(s.title).replace(/\n/g, '<br>')}</h2><p class="slide-sub">${escapeHtml(s.sub)}</p></div><div class="slide-foot"><span>${escapeHtml(s.footLeft)}</span><span>${escapeHtml(s.footRight)}</span></div>`;
   } else if (s.type === 'kpis') {
-    card.innerHTML = `<div><div class="slide-eyebrow">${escapeHtml(s.eyebrow)}</div><h2 class="slide-h1">${escapeHtml(s.title)}</h2><p class="slide-sub">${escapeHtml(s.sub)}</p><div class="slide-grid">${s.kpis.map(k => `<div class="slide-kpi"><div class="sl-lbl">${escapeHtml(k.lbl)}</div><div class="sl-val">${escapeHtml(k.val)}</div><div class="sl-sub">${escapeHtml(k.sub)}</div></div>`).join('')}</div></div><div class="slide-foot"><span>${escapeHtml(s.footLeft)}</span><span>${escapeHtml(s.footRight)}</span></div>`;
+    const nb = s.breakdown || s.nsBreakdown;
+    const unit = (nb && nb.unit) ? nb.unit : 'nilai';
+    const noteText = (nb && nb.note) ? nb.note : (nb ? `Distribusi dari ${nb.total.toLocaleString('id-ID')} record nilai (bukan jumlah orang).` : '');
+    const nsPct = c => (nb && nb.total) ? ((c / nb.total) * 100).toFixed(1).replace('.', ',') : '0,0';
+    const nsExtraHtml = nb ? `
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
+        <span class="kpi-chip c100">100: ${nb.cnt100.toLocaleString('id-ID')} ${unit} (${nsPct(nb.cnt100)}%)</span>
+        <span class="kpi-chip c90">90–99: ${nb.cnt90.toLocaleString('id-ID')} ${unit} (${nsPct(nb.cnt90)}%)</span>
+        <span class="kpi-chip c80">80–89: ${nb.cnt80.toLocaleString('id-ID')} ${unit} (${nsPct(nb.cnt80)}%)</span>
+        <span class="kpi-chip clow">&lt;80: ${nb.cntLow.toLocaleString('id-ID')} ${unit} (${nsPct(nb.cntLow)}%)</span>
+      </div>
+      <div class="kpi-meta-note" style="margin-top:8px">${escapeHtml(noteText)}</div>
+    ` : '';
+    card.innerHTML = `<div><div class="slide-eyebrow">${escapeHtml(s.eyebrow)}</div><h2 class="slide-h1">${escapeHtml(s.title)}</h2><p class="slide-sub">${escapeHtml(s.sub)}</p><div class="slide-grid" style="margin-top:24px">${s.kpis.map((k, ki) => `<div class="slide-kpi" style="border-top:4px solid ${ki === 3 ? '#dc2626' : '#581c87'}"><div class="sl-lbl">${escapeHtml(k.lbl)}</div><div class="sl-val" style="${ki === 3 ? 'color:#dc2626' : ''}">${escapeHtml(k.val)}</div><div class="sl-sub">${escapeHtml(k.sub)}</div>${ki === 0 ? nsExtraHtml : ''}</div>`).join('')}</div></div><div class="slide-foot"><span>${escapeHtml(s.footLeft)}</span><span>${escapeHtml(s.footRight)}</span></div>`;
   } else if (s.type === 'chart') {
     const labels = s.labels || [];
     const values = s.values || [];
-    const maxVal = Math.max(100, ...values.filter(v => v !== null && !Number.isNaN(v)));
-    const barsHtml = labels.length ? labels.map((lbl, i) => {
-      const v = values[i];
-      const pct = (v === null || v === undefined || Number.isNaN(v)) ? 0 : Math.max(0, Math.min(100, (v / maxVal) * 100));
-      const color = (v === null || v === undefined) ? '#cbd5e1' : (v >= 90 ? '#16a34a' : (v >= 80 ? '#eab308' : '#dc2626'));
-      const valText = (v === null || v === undefined) ? '—' : Number(v).toFixed(1);
-      return `<div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;flex:1;min-width:34px;gap:6px">
-        <div style="font-size:11px;font-weight:800;color:#2e1065">${escapeHtml(valText)}</div>
-        <div style="width:100%;max-width:56px;height:${Math.max(pct, 3)}%;background:${color};border-radius:8px 8px 3px 3px;transition:height .25s ease"></div>
-        <div style="font-size:10px;font-weight:700;color:#6b5b82;text-align:center;line-height:1.15;max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escapeHtml(lbl)}">${escapeHtml(lbl)}</div>
-      </div>`;
-    }).join('') : '<div class="empty" style="width:100%">Tidak ada data chart.</div>';
+    const maxVal = Math.max(Number(s.valueMax) || 100, ...values.filter(v => v !== null && !Number.isNaN(v)), 1);
+    const isDonut = s.donut === true;
+    const isHorizontal = s.horizontal === true;
+    let bodyHtml = '';
+
+    if (isDonut) {
+      const donutColors = s.valueColors || ['#15803d', '#4ade80', '#eab308', '#dc2626'];
+      const donutTotal = values.reduce((a, v) => a + (Number(v) || 0), 0);
+      let donutOffset = 0;
+      const donutStops = values.map((v, i) => {
+        const start = donutOffset;
+        donutOffset += donutTotal ? (Number(v) || 0) / donutTotal * 100 : 0;
+        return `${donutColors[i]} ${start}% ${donutOffset}%`;
+      }).join(', ');
+      const donutLegend = labels.map((lbl, i) => `<div style="display:flex;align-items:center;gap:10px;font-size:clamp(13px,1.25vw,16px);font-weight:700;color:#2e1065;margin:10px 0;padding:8px 12px;border-radius:10px;background:#faf5ff;border:1px solid #eadcf8"><span style="width:13px;height:13px;border-radius:3px;background:${donutColors[i]};flex:none"></span><span style="flex:1">${escapeHtml(lbl)}</span><span style="font-variant-numeric:tabular-nums">${Number(values[i] || 0).toLocaleString('id-ID')} orang (${donutTotal ? ((Number(values[i] || 0)/donutTotal)*100).toFixed(1).replace('.', ',') : '0,0'}%)</span></div>`).join('');
+      bodyHtml = `<div style="flex:1;min-height:220px;display:flex;align-items:center;justify-content:center;gap:clamp(20px,5vw,60px);padding:20px;margin:14px 0;background:#fff;border:1px solid rgba(212,175,55,0.38);border-radius:14px;flex-wrap:wrap"><div style="width:min(min(32vw,260px),40vh);aspect-ratio:1;border-radius:50%;background:conic-gradient(${donutStops});position:relative;flex:none;box-shadow:0 10px 26px rgba(46,16,101,0.12)"><div style="position:absolute;inset:22%;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#2e1065"><strong style="font-size:clamp(24px,2.8vw,36px);line-height:1">${donutTotal.toLocaleString('id-ID')}</strong><span style="font-size:11px;font-weight:800;letter-spacing:.6px;margin-top:4px;color:#6b5b82">PESERTA</span></div></div><div style="min-width:min(320px,100%);flex:1">${donutLegend}</div></div>`;
+    } else if (isHorizontal) {
+      const hRows = labels.length ? labels.map((lbl, i) => {
+        const v = values[i];
+        const pct = (v === null || v === undefined || Number.isNaN(v)) ? 0 : Math.max(0, Math.min(100, (v / maxVal) * 100));
+        const color = getSlideBarColor(v, s, i);
+        const valText = (v === null || v === undefined) ? '—' : (s.valueLabels && s.valueLabels[i] ? s.valueLabels[i] : Number(v).toFixed(1));
+        return `<div style="display:grid;grid-template-columns:minmax(160px,260px) 1fr 56px;align-items:center;gap:12px">
+          <div style="font-size:12px;font-weight:750;color:#2e1065;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escapeHtml(lbl)}">${escapeHtml(lbl)}</div>
+          <div style="width:100%;height:26px;background:#f3e8ff;border-radius:8px;overflow:hidden;position:relative">
+            <div style="width:${Math.max(pct, 2)}%;height:100%;background:${color};border-radius:8px;transition:width .25s ease"></div>
+          </div>
+          <div style="font-size:12px;font-weight:800;color:#2e1065;font-variant-numeric:tabular-nums">${escapeHtml(valText)}</div>
+        </div>`;
+      }).join('') : '<div class="empty" style="width:100%">Tidak ada data chart.</div>';
+      bodyHtml = `<div style="flex:1;min-height:200px;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:20px 24px;margin:14px 0;background:#fff;border:1px solid rgba(212,175,55,0.38);border-radius:14px;overflow-y:auto">${hRows}</div>`;
+    } else {
+      const barsHtml = labels.length ? labels.map((lbl, i) => {
+        const v = values[i];
+        const pct = (v === null || v === undefined || Number.isNaN(v)) ? 0 : Math.max(0, Math.min(100, (v / maxVal) * 100));
+        const color = getSlideBarColor(v, s, i);
+        const valText = (v === null || v === undefined) ? '—' : (s.valueLabels && s.valueLabels[i] ? s.valueLabels[i] : Number(v).toFixed(1));
+        return `<div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;flex:1;min-width:36px;gap:6px">
+          <div style="font-size:11px;font-weight:800;color:#2e1065">${escapeHtml(valText)}</div>
+          <div style="width:100%;max-width:54px;height:${Math.max(pct, 3)}%;background:${color};border-radius:8px 8px 3px 3px;transition:height .25s ease"></div>
+          <div style="font-size:10px;font-weight:700;color:#6b5b82;text-align:center;line-height:1.15;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escapeHtml(lbl)}">${escapeHtml(lbl)}</div>
+        </div>`;
+      }).join('') : '<div class="empty" style="width:100%">Tidak ada data chart.</div>';
+      bodyHtml = `<div style="flex:1;min-height:190px;display:flex;align-items:flex-end;gap:10px;padding:24px 16px 12px;margin:14px 0;background:#fff;border:1px solid rgba(212,175,55,0.38);border-radius:14px;overflow-x:auto">${barsHtml}</div>`;
+    }
+
     card.innerHTML = `<div style="display:flex;flex-direction:column;height:100%;justify-content:space-between">
       <div><div class="slide-eyebrow">${escapeHtml(s.eyebrow)}</div><h2 class="slide-h1" style="font-size:clamp(18px,2.2vw,28px)">${escapeHtml(s.title)}</h2><p class="slide-sub">${escapeHtml(s.sub)}</p></div>
-      <div style="flex:1;min-height:180px;display:flex;align-items:flex-end;gap:10px;padding:24px 16px 12px;margin:16px 0;background:#fff;border:1px solid rgba(212,175,55,0.3);border-radius:14px;overflow-x:auto">${barsHtml}</div>
+      ${bodyHtml}
       <div class="slide-foot"><span>${escapeHtml(s.footLeft)}</span><span>${escapeHtml(s.footRight)}</span></div>
     </div>`;
   } else if (s.type === 'bullets') {
-    card.innerHTML = `<div><div class="slide-eyebrow">${escapeHtml(s.eyebrow)}</div><h2 class="slide-h1" style="font-size:clamp(20px,2.4vw,30px)">${escapeHtml(s.title)}</h2><p class="slide-sub">${escapeHtml(s.sub)}</p><ul style="margin:18px 0 0;padding-left:20px;display:grid;gap:12px;font-size:clamp(13px,1.35vw,16px);line-height:1.5;color:#2b1548">${s.bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul></div><div class="slide-foot"><span>${escapeHtml(s.footLeft)}</span><span>${escapeHtml(s.footRight)}</span></div>`;
+    card.innerHTML = `<div><div class="slide-eyebrow">${escapeHtml(s.eyebrow)}</div><h2 class="slide-h1" style="font-size:clamp(20px,2.4vw,30px)">${escapeHtml(s.title)}</h2><p class="slide-sub">${escapeHtml(s.sub)}</p><div style="margin:18px 0 0;padding:18px 22px;background:#fff;border:1px solid rgba(212,175,55,0.42);border-left:5px solid #581c87;border-radius:14px"><ul style="margin:0;padding-left:20px;display:grid;gap:12px;font-size:clamp(13px,1.3vw,15.5px);line-height:1.5;color:#1e1033">${s.bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul></div></div><div class="slide-foot"><span>${escapeHtml(s.footLeft)}</span><span>${escapeHtml(s.footRight)}</span></div>`;
   } else {
-    const bodyHtml = s.rows.length ? s.rows.map(row => `<tr>${row.map((c, i) => { const isTopic = s.headers[i] === 'Topic'; return `<td class="${i >= 2 && !isTopic && !isNaN(Number(String(c).replace(',','.'))) ? 'num' : (isTopic ? 'col-wrap' : '')}">${escapeHtml(c)}</td>`; }).join('')}</tr>`).join('') : `<tr><td colspan="${s.headers.length}" class="empty">Tidak ada data.</td></tr>`;
-    card.innerHTML = `<div style="overflow:auto"><div class="slide-eyebrow">${escapeHtml(s.eyebrow)}</div><h2 class="slide-h1" style="font-size:clamp(18px,2.2vw,28px)">${escapeHtml(s.title)}</h2><p class="slide-sub">${escapeHtml(s.sub)}</p><table class="slide-table"><thead><tr>${s.headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${bodyHtml}</tbody></table></div><div class="slide-foot"><span>${escapeHtml(s.footLeft)}</span><span>${escapeHtml(s.footRight)}</span></div>`;
+    const bodyHtml = s.rows.length ? s.rows.map((row, ri) => `<tr style="background:${ri % 2 === 0 ? '#ffffff' : '#faf5ff'}">${row.map((c, i) => { const isTopic = s.headers[i] === 'Topic'; return `<td class="${i >= 2 && !isTopic && !isNaN(Number(String(c).replace(',','.'))) ? 'num' : (isTopic ? 'col-wrap' : '')}">${escapeHtml(c)}</td>`; }).join('')}</tr>`).join('') : `<tr><td colspan="${s.headers.length}" class="empty">Tidak ada data.</td></tr>`;
+    card.innerHTML = `<div style="overflow:auto"><div class="slide-eyebrow">${escapeHtml(s.eyebrow)}</div><h2 class="slide-h1" style="font-size:clamp(18px,2.2vw,28px)">${escapeHtml(s.title)}</h2><p class="slide-sub">${escapeHtml(s.sub)}</p><table class="slide-table" style="border:1px solid rgba(212,175,55,0.35)"><thead><tr>${s.headers.map(h => `<th style="background:#3b106d;color:#fff">${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${bodyHtml}</tbody></table></div><div class="slide-foot"><span>${escapeHtml(s.footLeft)}</span><span>${escapeHtml(s.footRight)}</span></div>`;
   }
   $('slideCounter').textContent = `${currentSlideIdx + 1} / ${slidesData.length}`;
   $('slideProgressFill').style.width = `${((currentSlideIdx + 1) / slidesData.length) * 100}%`;
+  updateSlideNotesContent(currentSlideIdx);
 }
 
 function setSlideAutoUI(playing) {
@@ -2809,7 +3155,7 @@ function syncFullscreenBtnUI() {
   btn.innerHTML = isFull ? '<span class="lbl-full">✕ Keluar Full</span><span class="lbl-short">✕ Exit</span>' : '<span class="lbl-full">⛶ Fullscreen</span><span class="lbl-short">⛶ Full</span>';
 }
 function openSlideshow() { slidesData = buildSlidesData(); $('slideOverlay').classList.add('open'); renderSlideAt(0); }
-function closeSlideshow() { stopSlideAuto(); $('slideOverlay').classList.remove('open'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+function closeSlideshow() { stopSlideAuto(); toggleSlideNotes(false); $('slideOverlay').classList.remove('open'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
 
 function exportPPTX() {
   if (typeof PptxGenJS === 'undefined') return alert('Pustaka PptxGenJS belum selesai dimuat. Pastikan koneksi internet aktif.');
@@ -2821,50 +3167,78 @@ function exportPPTX() {
     const sl = pptx.addSlide();
     if (s.type === 'cover') {
       sl.background = { color: '2E1065' };
-      sl.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.12, fill: { color: 'D4AF37' } });
+      sl.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.14, fill: { color: 'D4AF37' } });
+      sl.addShape(pptx.ShapeType.rect, { x: 6.16, y: 1.7, w: 1.0, h: 0.06, fill: { color: 'FDE047' } });
       sl.addText(s.eyebrow, { x: 0.8, y: 2.0, w: 11.73, h: 0.4, fontSize: 13, bold: true, color: 'FDE047', align: 'center' });
       sl.addText(s.title, { x: 0.8, y: 2.55, w: 11.73, h: 1.4, fontSize: 38, bold: true, color: 'FFFFFF', align: 'center', lineSpacingMultiple: 1.1 });
       sl.addText(s.sub, { x: 0.8, y: 4.15, w: 11.73, h: 0.5, fontSize: 14, color: 'E3D9EF', align: 'center' });
       sl.addText(`${s.footLeft}  |  ${s.footRight}`, { x: 0.8, y: 6.75, w: 11.73, h: 0.35, fontSize: 10, color: 'D6CAE7', align: 'center' });
     } else if (s.type === 'kpis') {
       sl.background = { color: 'F7F2FD' };
-      sl.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.08, fill: { color: '3B106D' } });
+      sl.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.1, fill: { color: '3B106D' } });
+      sl.addShape(pptx.ShapeType.rect, { x: 0, y: 0.1, w: 13.33, h: 0.04, fill: { color: 'D4AF37' } });
       sl.addText(s.eyebrow, { x: 0.6, y: 0.42, w: 12.1, h: 0.3, fontSize: 11, bold: true, color: '581C87' });
       sl.addText(s.title, { x: 0.6, y: 0.75, w: 12.1, h: 0.55, fontSize: 26, bold: true, color: '2E1065' });
       sl.addText(s.sub, { x: 0.6, y: 1.32, w: 12.1, h: 0.35, fontSize: 12, color: '6B5B82' });
       const cardW = 2.85, gap = 0.24, startX = 0.6;
       s.kpis.forEach((k, i) => {
         const x = startX + i * (cardW + gap);
-        sl.addShape(pptx.ShapeType.roundRect, { x, y: 2.15, w: cardW, h: 2.35, fill: { color: 'FFFFFF' }, line: { color: 'D4AF37', width: 1.2 }, rectRadius: 0.12 });
-        sl.addText(k.lbl.toUpperCase(), { x: x + 0.22, y: 2.45, w: cardW - 0.44, h: 0.35, fontSize: 10, bold: true, color: '6B5B82' });
+        sl.addShape(pptx.ShapeType.roundRect, { x, y: 2.15, w: cardW, h: 2.4, fill: { color: 'FFFFFF' }, line: { color: 'D4AF37', width: 1.2 }, rectRadius: 0.12 });
+        sl.addShape(pptx.ShapeType.rect, { x: x + 0.08, y: 2.15, w: cardW - 0.16, h: 0.08, fill: { color: '581C87' } });
+        sl.addText(k.lbl.toUpperCase(), { x: x + 0.22, y: 2.48, w: cardW - 0.44, h: 0.35, fontSize: 10, bold: true, color: '6B5B82' });
         sl.addText(String(k.val), { x: x + 0.22, y: 2.95, w: cardW - 0.44, h: 0.75, fontSize: 32, bold: true, color: '2E1065' });
-        sl.addText(k.sub, { x: x + 0.22, y: 3.8, w: cardW - 0.44, h: 0.45, fontSize: 10.5, color: '6B5B82' });
+        sl.addText(k.sub, { x: x + 0.22, y: 3.82, w: cardW - 0.44, h: 0.42, fontSize: 10.5, color: '6B5B82' });
+        const bd = s.breakdown || s.nsBreakdown;
+        if (i === 0 && bd && bd.total) {
+          const p = c => ((c / bd.total) * 100).toFixed(1).replace('.', ',');
+          const u = bd.unit || 'nilai';
+          const nt = bd.note || `Dari ${bd.total} record nilai (bukan orang).`;
+          sl.addText(
+            `100: ${bd.cnt100} ${u} (${p(bd.cnt100)}%) • 90–99: ${bd.cnt90} ${u} (${p(bd.cnt90)}%)\n80–89: ${bd.cnt80} ${u} (${p(bd.cnt80)}%) • <80: ${bd.cntLow} ${u} (${p(bd.cntLow)}%)`,
+            { x: x + 0.16, y: 4.58, w: cardW - 0.32, h: 0.85, fontSize: 8.8, bold: true, color: '3B0764', fill: { color: 'F3E8FF' } }
+          );
+          sl.addText(nt, { x: x + 0.16, y: 5.46, w: cardW - 0.32, h: 0.42, fontSize: 8.2, italic: true, color: '6B5B82' });
+        }
       });
       sl.addText(`${s.footLeft}  •  ${s.footRight}`, { x: 0.6, y: 6.9, w: 10.5, h: 0.3, fontSize: 9.5, color: '6B5B82' });
       sl.addText(`${idx + 1} / ${slides.length}`, { x: 11.4, y: 6.9, w: 1.3, h: 0.3, fontSize: 9.5, color: '6B5B82', align: 'right' });
     } else if (s.type === 'chart') {
       sl.background = { color: 'F7F2FD' };
-      sl.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.08, fill: { color: '3B106D' } });
+      sl.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.1, fill: { color: '3B106D' } });
+      sl.addShape(pptx.ShapeType.rect, { x: 0, y: 0.1, w: 13.33, h: 0.04, fill: { color: 'D4AF37' } });
       sl.addText(s.eyebrow, { x: 0.6, y: 0.42, w: 12.1, h: 0.3, fontSize: 11, bold: true, color: '581C87' });
       sl.addText(s.title, { x: 0.6, y: 0.75, w: 12.1, h: 0.55, fontSize: 24, bold: true, color: '2E1065' });
       sl.addText(s.sub, { x: 0.6, y: 1.3, w: 12.1, h: 0.35, fontSize: 12, color: '6B5B82' });
-      const cLabels = (s.labels || []).map(l => String(l));
+      const cLabels = (s.pptxLabels || s.labels || []).map(l => String(l));
       const cValues = (s.values || []).map(v => (v === null || v === undefined || Number.isNaN(v)) ? 0 : Number(Number(v).toFixed(2)));
       if (cLabels.length) {
-        sl.addChart(pptx.ChartType.bar, [{ name: 'Rata-rata', labels: cLabels, values: cValues }], {
-          x: 0.6, y: 1.85, w: 12.13, h: 4.75,
-          barDir: 'col',
-          showLegend: false,
-          showValue: true,
-          dataLabelPosition: 'outEnd',
-          dataLabelColor: '2E1065',
-          dataLabelFontSize: 10,
-          chartColors: ['6B21A8'],
-          valAxisMaxVal: 100,
-          valAxisMinVal: 0,
-          catAxisLabelColor: '3B0764',
-          catAxisLabelFontSize: 10
-        });
+        if (s.donut) {
+          sl.addChart(pptx.ChartType.doughnut, [{ name: 'Jumlah peserta', labels: cLabels, values: cValues }], {
+            x: 1.0, y: 1.85, w: 11.2, h: 4.75,
+            holeSize: 62, showLegend: true, legendPos: 'r',
+            showValue: true, showPercent: true, showCategoryName: false,
+            dataLabelPosition: 'bestFit', dataLabelColor: 'FFFFFF', dataLabelFontSize: 11,
+            chartColors: (s.valueColors || ['15803D','4ADE80','EAB308','DC2626']).map(c => c.replace('#',''))
+          });
+        } else if (s.horizontal) {
+          const barColors = cValues.map((v, i) => getSlideBarColor(v, s, i).replace('#', ''));
+          sl.addChart(pptx.ChartType.bar, [{ name: 'Rata-rata', labels: cLabels, values: cValues }], {
+            x: 0.6, y: 1.85, w: 12.13, h: 4.75,
+            barDir: 'bar', showLegend: false, showValue: true,
+            dataLabelPosition: 'outEnd', dataLabelColor: '2E1065', dataLabelFontSize: 10,
+            chartColors: barColors, valAxisMaxVal: s.valueMax || 100, valAxisMinVal: 0,
+            catAxisLabelColor: '2E1065', catAxisLabelFontSize: 10.5
+          });
+        } else {
+          const barColors = cValues.map((v, i) => getSlideBarColor(v, s, i).replace('#', ''));
+          sl.addChart(pptx.ChartType.bar, [{ name: s.scoreScale === false ? 'Jumlah' : 'Rata-rata', labels: cLabels, values: cValues }], {
+            x: 0.6, y: 1.85, w: 12.13, h: 4.75,
+            barDir: 'col', showLegend: false, showValue: true,
+            dataLabelPosition: 'outEnd', dataLabelColor: '2E1065', dataLabelFontSize: 10,
+            chartColors: barColors, valAxisMaxVal: s.valueMax || 100, valAxisMinVal: 0,
+            catAxisLabelColor: '3B0764', catAxisLabelFontSize: 10
+          });
+        }
       } else {
         sl.addText('Tidak ada data chart tersedia.', { x: 0.6, y: 3.5, w: 12.13, h: 0.6, fontSize: 14, color: '6B5B82', align: 'center' });
       }
@@ -2872,26 +3246,29 @@ function exportPPTX() {
       sl.addText(`${idx + 1} / ${slides.length}`, { x: 11.4, y: 6.9, w: 1.3, h: 0.3, fontSize: 9.5, color: '6B5B82', align: 'right' });
     } else if (s.type === 'bullets') {
       sl.background = { color: 'F7F2FD' };
-      sl.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.08, fill: { color: '3B106D' } });
+      sl.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.1, fill: { color: '3B106D' } });
+      sl.addShape(pptx.ShapeType.rect, { x: 0, y: 0.1, w: 13.33, h: 0.04, fill: { color: 'D4AF37' } });
       sl.addText(s.eyebrow, { x: 0.6, y: 0.42, w: 12.1, h: 0.3, fontSize: 11, bold: true, color: '581C87' });
       sl.addText(s.title, { x: 0.6, y: 0.75, w: 12.1, h: 0.55, fontSize: 26, bold: true, color: '2E1065' });
       sl.addText(s.sub, { x: 0.6, y: 1.32, w: 12.1, h: 0.35, fontSize: 12, color: '6B5B82' });
-      sl.addShape(pptx.ShapeType.roundRect, { x: 0.6, y: 1.9, w: 12.13, h: 4.5, fill: { color: 'FFFFFF' }, line: { color: 'D4AF37', width: 1.0 }, rectRadius: 0.1 });
+      sl.addShape(pptx.ShapeType.roundRect, { x: 0.6, y: 1.9, w: 12.13, h: 4.5, fill: { color: 'FFFFFF' }, line: { color: 'D4AF37', width: 1.1 }, rectRadius: 0.1 });
+      sl.addShape(pptx.ShapeType.rect, { x: 0.6, y: 1.9, w: 0.09, h: 4.5, fill: { color: '581C87' } });
       const bulletRuns = s.bullets.map(b => ({ text: b, options: { bullet: true, paraSpaceAfter: 14, color: '1E1033', fontSize: 14 } }));
-      sl.addText(bulletRuns, { x: 0.95, y: 2.25, w: 11.4, h: 3.9, valign: 'top', lineSpacingMultiple: 1.2 });
+      sl.addText(bulletRuns, { x: 0.98, y: 2.25, w: 11.4, h: 3.9, valign: 'top', lineSpacingMultiple: 1.2 });
       sl.addText(`${s.footLeft}  •  ${s.footRight}`, { x: 0.6, y: 6.9, w: 10.5, h: 0.3, fontSize: 9.5, color: '6B5B82' });
       sl.addText(`${idx + 1} / ${slides.length}`, { x: 11.4, y: 6.9, w: 1.3, h: 0.3, fontSize: 9.5, color: '6B5B82', align: 'right' });
     } else {
       sl.background = { color: 'F7F2FD' };
-      sl.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.08, fill: { color: '3B106D' } });
+      sl.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.1, fill: { color: '3B106D' } });
+      sl.addShape(pptx.ShapeType.rect, { x: 0, y: 0.1, w: 13.33, h: 0.04, fill: { color: 'D4AF37' } });
       sl.addText(s.eyebrow, { x: 0.6, y: 0.38, w: 12.1, h: 0.3, fontSize: 11, bold: true, color: '581C87' });
       sl.addText(s.title, { x: 0.6, y: 0.68, w: 12.1, h: 0.5, fontSize: 22, bold: true, color: '2E1065' });
       sl.addText(s.sub, { x: 0.6, y: 1.15, w: 12.1, h: 0.3, fontSize: 11, color: '6B5B82' });
       const tblRows = [
         s.headers.map(h => ({ text: h, options: { bold: true, fill: '3B106D', color: 'FFFFFF', fontSize: 10 } })),
-        ...s.rows.map((r, ri) => r.map(c => ({ text: String(c), options: { fill: ri % 2 === 0 ? 'FFFFFF' : 'F3E8FF', color: '1E1033', fontSize: 9.5 } })))
+        ...s.rows.map((r, ri) => r.map(c => ({ text: String(c), options: { fill: ri % 2 === 0 ? 'FFFFFF' : 'FAF5FF', color: '1E1033', fontSize: 9.5 } })))
       ];
-      sl.addTable(tblRows, { x: 0.6, y: 1.6, w: 12.13, border: { type: 'solid', color: 'DED5E9', pt: 0.5 }, autoPage: false });
+      sl.addTable(tblRows, { x: 0.6, y: 1.6, w: 12.13, border: { type: 'solid', color: 'D4AF37', pt: 0.5 }, autoPage: false });
       sl.addText(`${s.footLeft}  •  ${s.footRight}`, { x: 0.6, y: 6.9, w: 10.5, h: 0.3, fontSize: 9.5, color: '6B5B82' });
       sl.addText(`${idx + 1} / ${slides.length}`, { x: 11.4, y: 6.9, w: 1.3, h: 0.3, fontSize: 9.5, color: '6B5B82', align: 'right' });
     }
@@ -2923,7 +3300,7 @@ if ($('slideNextBtn')) $('slideNextBtn').addEventListener('click', () => renderS
 if ($('slideAutoBtn')) $('slideAutoBtn').addEventListener('click', toggleSlideAuto);
 if ($('slideFullBtn')) $('slideFullBtn').addEventListener('click', () => { const el = $('slideOverlay'); if (!document.fullscreenElement) el.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.().catch(() => {}); });
 document.addEventListener('fullscreenchange', syncFullscreenBtnUI);
-document.addEventListener('keydown', e => { if (!$('slideOverlay').classList.contains('open')) return; if (e.key === 'ArrowRight') renderSlideAt(currentSlideIdx + 1); else if (e.key === 'ArrowLeft') renderSlideAt(currentSlideIdx - 1); else if (e.key === ' ') { e.preventDefault(); toggleSlideAuto(); } else if (e.key === 'Escape') closeSlideshow(); });
+document.addEventListener('keydown', e => { if (!$('slideOverlay').classList.contains('open')) return; if (e.key === 'ArrowRight') renderSlideAt(currentSlideIdx + 1); else if (e.key === 'ArrowLeft') renderSlideAt(currentSlideIdx - 1); else if (e.key === ' ') { e.preventDefault(); toggleSlideAuto(); } else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); toggleSlideNotes(); } else if (e.key === 'Escape') closeSlideshow(); });
 let touchStartX = 0;
 $('slideStage')?.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].clientX; }, { passive: true });
 $('slideStage')?.addEventListener('touchend', e => { if (!slidesData.length) return; const dx = e.changedTouches[0].clientX - touchStartX; if (Math.abs(dx) > 48) renderSlideAt(currentSlideIdx + (dx < 0 ? 1 : -1)); }, { passive: true });
@@ -2937,6 +3314,8 @@ document.addEventListener('click', e => {
   else if (id === 'slideFullBtn') { e.preventDefault(); e.stopPropagation(); const el = $('slideOverlay'); if (!el) return; if (!document.fullscreenElement) el.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.().catch(() => {}); }
   else if (id === 'slidePptxBtn') { e.preventDefault(); e.stopPropagation(); exportPPTX(); }
   else if (id === 'slideCloseBtn') { e.preventDefault(); e.stopPropagation(); closeSlideshow(); }
+  else if (id === 'slideNotesBtn') { e.preventDefault(); e.stopPropagation(); toggleSlideNotes(); }
+  else if (id === 'slideNotesCloseBtn') { e.preventDefault(); e.stopPropagation(); toggleSlideNotes(false); }
   else if (id === 'exportPptxBtn') { e.preventDefault(); e.stopPropagation(); closePresentMenu(); exportPPTX(); }
   else if (id === 'playSlideBtn') { e.preventDefault(); e.stopPropagation(); closePresentMenu(); openSlideshow(); }
   else if (id === 'export' || id === 'dlRemidiXlsx' || id === 'dockExportBtn') { e.preventDefault(); e.stopPropagation(); exportXLSX(); }
@@ -2971,6 +3350,10 @@ if ($('copyShareLinkBtn')) $('copyShareLinkBtn').addEventListener('click', async
         <span class="lbl-full">↓ Export PPTX</span>
         <span class="lbl-short">↓ PPTX</span>
       </button>
+      <button type="button" class="slide-ctrl-btn" id="slideNotesBtn" title="Tampilkan/Sembunyikan Panduan Presenter (N)">
+        <span class="lbl-full">📝 Notes</span>
+        <span class="lbl-short">📝 Notes</span>
+      </button>
       <button type="button" class="slide-ctrl-btn close-btn" id="slideCloseBtn" title="Tutup Slideshow (Esc)">
         <span class="lbl-full">✕ Tutup</span>
         <span class="lbl-short">✕ Tutup</span>
@@ -2984,6 +3367,14 @@ if ($('copyShareLinkBtn')) $('copyShareLinkBtn').addEventListener('click', async
     <button type="button" class="slide-ctrl-btn nav-btn" id="slidePrevBtn" title="Slide sebelumnya (Panah Kiri)">← Prev</button>
     <div class="slide-progress" aria-hidden="true"><div class="slide-progress-fill" id="slideProgressFill"></div></div>
     <button type="button" class="slide-ctrl-btn nav-btn" id="slideNextBtn" title="Slide berikutnya (Panah Kanan)">Next →</button>
+  </div>
+  <div id="slideNotesPanel" class="slide-notes-panel" aria-hidden="true">
+    <div class="slide-notes-head">
+      <span id="slideNotesTitle" class="slide-notes-title">Panduan Presenter</span>
+      <button type="button" class="slide-notes-close" id="slideNotesCloseBtn" title="Tutup Notes">&times;</button>
+    </div>
+    <div id="slideNotesGoal" class="slide-notes-goal"></div>
+    <div id="slideNotesScript" class="slide-notes-script"></div>
   </div>
 </div>
 
