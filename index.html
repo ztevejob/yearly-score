@@ -174,6 +174,9 @@ main{max-width:1500px;margin:18px auto;padding:0 clamp(12px,3vw,36px) 44px}
 .kpi-breakdown{
   display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;
 }
+.kpi-meta-note{
+  font-size:10px;font-weight:700;color:var(--muted);margin-top:6px;line-height:1.35;
+}
 .kpi-chip{
   font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:999px;
   font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:4px;
@@ -182,7 +185,6 @@ main{max-width:1500px;margin:18px auto;padding:0 clamp(12px,3vw,36px) 44px}
 .kpi-chip.c90{background:#dcfce7;color:#166534}
 .kpi-chip.c100{background:#ede7f6;color:#482078}
 .kpi-chip.clow{background:#fee2e2;color:#b91c1c}
-
 
 .content{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
 .section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
@@ -197,16 +199,34 @@ main{max-width:1500px;margin:18px auto;padding:0 clamp(12px,3vw,36px) 44px}
 .table-panel{padding:0;overflow:hidden}
 .table-top{padding:15px 16px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .table-scroll{overflow:auto;-webkit-overflow-scrolling:touch;max-height:540px;border-top:1px solid var(--line)}
-table{border-collapse:separate;border-spacing:0;width:100%;min-width:720px;font-size:12px}
-th,td{padding:10px 11px;text-align:left;border-bottom:1px solid #eee9f3;white-space:nowrap}
+
+/* Optimasi ukuran kolom tabel di seluruh menu */
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:640px;font-size:12px;table-layout:auto}
+table.table-compact{min-width:520px}
+table.table-remidi-topic{min-width:560px}
+table.table-modal{min-width:620px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid #eee9f3;white-space:nowrap;vertical-align:middle}
 th{position:sticky;top:0;background:linear-gradient(180deg,#f3e8ff 0%,#e9d5ff 100%);color:#3b0764;font-size:11px;z-index:2;border-bottom:1.5px solid rgba(212,175,55,0.45)}
 th.sortable{cursor:pointer;user-select:none;transition:background .15s ease,color .15s ease}
 th.sortable:hover{background:#e5d9f4;color:#2a124d}
 th.sortable .sort-ind{display:inline-block;margin-left:5px;font-size:10px;opacity:.55;font-variant-numeric:tabular-nums}
 th.sortable.sort-asc .sort-ind,th.sortable.sort-desc .sort-ind{opacity:1;color:#2a124d}
 tbody tr:hover{background:#fbf9fd}
-td.num{text-align:right;font-variant-numeric:tabular-nums}
+td.num,th.num-col{text-align:right;font-variant-numeric:tabular-nums}
 td.score{font-weight:850;color:var(--purple)}
+
+/* Ukuran kolom semantik */
+th.col-idx,td.col-idx{width:54px;min-width:54px;max-width:64px;text-align:center}
+th.col-nik,td.col-nik{width:110px;min-width:96px;max-width:130px}
+th.col-month,td.col-month{width:68px;min-width:60px;max-width:80px;text-align:right}
+th.col-score,td.col-score{width:96px;min-width:86px;max-width:118px;text-align:right}
+th.col-count,td.col-count{width:92px;min-width:82px;max-width:112px;text-align:right}
+th.col-store,td.col-store{min-width:130px;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+th.col-name,td.col-name{min-width:155px;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+th.col-wrap,td.col-wrap{white-space:normal;word-break:break-word;line-height:1.38;min-width:180px;max-width:380px}
+th.col-status-detail,td.col-status-detail{white-space:normal;word-break:break-word;line-height:1.38;min-width:180px;max-width:320px}
+th.col-period,td.col-period{min-width:115px;max-width:190px;white-space:normal;line-height:1.32}
+
 .score-badge{
   display:inline-block;padding:3px 9px;border-radius:999px;
   font-weight:800;font-size:11.5px;font-variant-numeric:tabular-nums;
@@ -266,7 +286,7 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
   .head-controls{justify-content:space-between}
 }
 @media(max-width:950px){
-  .content{grid-template-columns:1fr}
+  .content,#nsChartsRow{grid-template-columns:1fr!important}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
@@ -315,7 +335,8 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
   .kpi .value{font-size:22px}
   .chart-wrap{height:220px}
   .table-scroll{max-height:340px}
-  th,td{padding:8px 9px;font-size:11.5px}
+  th,td{padding:8px 8px;font-size:11.5px}
+  th.col-month,td.col-month{width:58px;min-width:54px}
   .summary-bar{gap:8px}
   .summary-bar .btn{width:100%;text-align:center}
   .section-title h2{font-size:14px}
@@ -342,61 +363,24 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
   header {
     padding: calc(14px + env(safe-area-inset-top, 0px)) clamp(16px, 3vw, 28px) 14px;
   }
-  .head {
-    gap: 12px;
-  }
-  .head-controls {
-    width: 100%;
-    justify-content: space-between;
-  }
-  main {
-    max-width: 100%;
-    padding: 0 clamp(14px, 2.8vw, 26px) calc(36px + env(safe-area-inset-bottom, 0px));
-  }
-  .filters {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-  }
-  .kpis {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-  }
-  .content {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-  .chart-wrap {
-    height: 300px;
-  }
-  #gsTrainerPanel,
-  #remidiSummaryPanel .content {
-    grid-template-columns: 1fr 1fr !important;
-  }
-  .table-scroll {
-    max-height: 58vh;
-  }
-  .modal-box {
-    max-width: 94vw;
-    max-height: 88vh;
-  }
+  .head { gap: 12px; }
+  .head-controls { width: 100%; justify-content: space-between; }
+  main { max-width: 100%; padding: 0 clamp(14px, 2.8vw, 26px) calc(36px + env(safe-area-inset-bottom, 0px)); }
+  .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .content { grid-template-columns: 1fr; gap: 14px; }
+  .chart-wrap { height: 300px; }
+  #gsTrainerPanel, #remidiSummaryPanel .content { grid-template-columns: 1fr 1fr !important; }
+  .table-scroll { max-height: 58vh; }
+  .modal-box { max-width: 94vw; max-height: 88vh; }
 }
 
 @media (min-width: 769px) and (max-width: 1180px) and (orientation: landscape) {
-  .head-controls {
-    width: auto;
-    justify-content: flex-end;
-  }
-  .filters {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .kpis {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .content {
-    grid-template-columns: 1.15fr 1fr;
-  }
+  .head-controls { width: auto; justify-content: flex-end; }
+  .filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .content { grid-template-columns: 1.15fr 1fr; }
 }
-
 
 /* Fullscreen Slideshow Overlay */
 .slide-overlay{
@@ -485,9 +469,10 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
 .slide-kpi .sl-lbl{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase}
 .slide-kpi .sl-val{font-size:clamp(22px,2.8vw,34px);font-weight:900;color:var(--purple);margin-top:6px}
 .slide-kpi .sl-sub{font-size:11px;color:var(--muted);margin-top:4px}
-.slide-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px;background:#fff;border-radius:10px;overflow:hidden}
+.slide-table{width:100%;min-width:0;border-collapse:collapse;font-size:12px;margin-top:10px;background:#fff;border-radius:10px;overflow:hidden}
 .slide-table th,.slide-table td{padding:8px 10px;border-bottom:1px solid #ece5f4;text-align:left;white-space:nowrap}
-.slide-table th{background:#f3e8ff;color:#3b0764;font-weight:800;font-size:11px}
+.slide-table td.col-wrap{white-space:normal;max-width:340px}
+.slide-table th{background:#f3e8ff;color:#3b0764;font-weight:800;font-size:11px;position:static}
 .slide-table td.num{text-align:right;font-variant-numeric:tabular-nums}
 .slide-foot{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);padding-top:10px;border-top:1px solid #e9dff4}
 .slide-card.cover .slide-foot{color:#d6cae7;border-top-color:rgba(255,255,255,0.18)}
@@ -523,7 +508,6 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
   .slide-ctrl-btn .lbl-short{display:none}
 }
 
-
 /* Compact Slide & Export Dropdown */
 .menu-wrap{position:relative;display:inline-flex;z-index:600}
 .menu-pop{
@@ -544,7 +528,6 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
   .menu-wrap .btn{width:100%}
   .menu-pop{left:0;right:auto;min-width:100%}
 }
-
 </style>
 </head>
 <body>
@@ -648,6 +631,7 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
       <div class="value" id="kStaff">—</div>
       <div class="sub" id="kStaffSub">Jumlah peserta terfilter</div>
       <div class="kpi-breakdown" id="kStaffBreakdown" style="display:none"></div>
+      <div class="kpi-meta-note" id="kStaffMetaNote" style="display:none"></div>
     </div>
 
     <div class="kpi" id="kpiStoreCard">
@@ -683,7 +667,6 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
       <div class="sub">Rata-rata skor tersedia</div>
     </div>
 
-    <!-- KPI Baru: Staff Dibawah 80 + Tombol Lihat Staff (Khusus GS) -->
     <div class="kpi alert-card" id="kpiUnder80Card">
       <div class="kpi-top">
         <div class="label">Staff Dibawah 80</div>
@@ -724,20 +707,42 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
     </section>
   </div>
 
-  <!-- Chart Rata-rata Nilai per Periode (Khusus NS) -->
-  <section class="panel" id="nsPeriodPanel" style="margin-top:14px;display:none">
-    <div class="section-title">
-      <h2>
-        <span class="sec-ico">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-        </span>
-        Rata-rata Nilai per Periode (New Staff)
-      </h2>
-      <small id="nsPeriodHint">Bar Chart • Merah &lt;80 • Kuning 80–89,9 • Hijau ≥90</small>
+  <!-- Chart Rata-rata Nilai per Batch & per Periode (Side by Side, Khusus NS) -->
+  <section class="content" id="nsChartsRow" style="margin-top:14px;grid-template-columns:1fr 1fr;display:none">
+    <div class="panel" id="nsBatchPanel" style="margin-bottom:0;display:none">
+      <div class="section-title" style="margin-bottom:8px">
+        <div>
+          <h2 style="margin:0">
+            <span class="sec-ico">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7l10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+            </span>
+            Rata-rata Nilai per Batch (New Staff)
+          </h2>
+          <div class="notice" style="margin-top:4px">Bar Chart rata-rata skor, jumlah peserta, dan topik per batch sesuai filter aktif.</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <small id="nsBatchHint">Merah &lt;80 • Kuning 80–89,9 • Hijau ≥90</small>
+          <span class="pill" id="nsBatchCount">0 BATCH</span>
+        </div>
+      </div>
+      <div class="chart-wrap" style="height:280px"><canvas id="nsBatchChart"></canvas></div>
     </div>
-    <div class="chart-wrap" style="height:260px"><canvas id="nsPeriodChart"></canvas></div>
+    <div class="panel" id="nsPeriodPanel" style="margin-bottom:0;display:none">
+      <div class="section-title" style="margin-bottom:8px">
+        <div>
+          <h2 style="margin:0">
+            <span class="sec-ico">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+            </span>
+            Rata-rata Nilai per Periode (New Staff)
+          </h2>
+          <div class="notice" style="margin-top:4px">Bar Chart • Merah &lt;80 • Kuning 80–89,9 • Hijau ≥90</div>
+        </div>
+        <small id="nsPeriodHint">Merah &lt;80 • Kuning 80–89,9 • Hijau ≥90</small>
+      </div>
+      <div class="chart-wrap" style="height:280px"><canvas id="nsPeriodChart"></canvas></div>
+    </div>
   </section>
-
 
   <!-- Chart per Trainer HO (Khusus GS) -->
   <section class="content" id="gsTrainerPanel" style="margin-top:14px">
@@ -767,53 +772,7 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
     </div>
   </section>
 
-  <!-- Top 10 Nilai Tertinggi (Tampil di GS & NS) -->
-  <section class="panel table-panel" style="margin-top:14px">
-    <div class="table-top">
-      <div>
-        <div class="section-title" style="margin:0">
-          <h2>
-            <span class="sec-ico">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
-            </span>
-            Top 10 Nilai Tertinggi
-          </h2>
-        </div>
-        <div class="notice" id="top10Desc">10 peserta dengan capaian rata-rata skor tertinggi berdasarkan filter aktif.</div>
-      </div>
-      <span class="pill" id="top10Count">0 PESERTA</span>
-    </div>
-    <div class="table-scroll" style="max-height:360px">
-      <table>
-        <thead id="top10Thead"></thead>
-        <tbody id="top10Tbody"><tr><td class="empty">Belum ada data.</td></tr></tbody>
-      </table>
-    </div>
-  </section>
 
-  <!-- Tabel Rata-rata Nilai per Batch (Khusus NS) -->
-  <section class="panel table-panel" id="nsBatchPanel" style="margin-top:14px;display:none">
-    <div class="table-top">
-      <div>
-        <div class="section-title" style="margin:0">
-          <h2>
-            <span class="sec-ico">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7l10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
-            </span>
-            Rata-rata Nilai per Batch (New Staff)
-          </h2>
-        </div>
-        <div class="notice">Ringkasan jumlah peserta, jumlah topik, rata-rata skor, dan nilai tertinggi/terendah per batch sesuai filter aktif.</div>
-      </div>
-      <span class="pill" id="nsBatchCount">0 BATCH</span>
-    </div>
-    <div class="table-scroll" style="max-height:340px">
-      <table>
-        <thead id="nsBatchThead"></thead>
-        <tbody id="nsBatchTbody"><tr><td class="empty">Belum ada data.</td></tr></tbody>
-      </table>
-    </div>
-  </section>
 
   <!-- Tabel Ringkasan Rata-rata New Staff per Peserta -->
   <section class="panel table-panel" id="nsAvgPanel" style="margin-top:14px;display:none">
@@ -832,7 +791,7 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
       <span class="pill" id="nsAvgCount">0 PESERTA</span>
     </div>
     <div class="table-scroll" style="max-height:360px">
-      <table>
+      <table class="table-compact">
         <thead id="nsAvgThead"></thead>
         <tbody id="nsAvgTbody"><tr><td class="empty">Belum ada data.</td></tr></tbody>
       </table>
@@ -897,7 +856,6 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
         <div class="value" id="rTopics">—</div>
         <div class="sub">Jumlah topik unik terfilter</div>
       </div>
-
     </div>
 
     <div class="content" style="grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
@@ -911,14 +869,14 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
       </div>
     </div>
     <div class="table-scroll" style="max-height:280px;border-radius:12px;border:1px solid var(--line)">
-      <table>
+      <table class="table-remidi-topic">
         <thead>
           <tr>
-            <th>No</th>
-            <th>Topic</th>
-            <th style="text-align:right">Total Data</th>
-            <th style="text-align:right">Jumlah Store</th>
-            <th style="text-align:right">Rincian Status</th>
+            <th class="col-idx">No</th>
+            <th class="col-wrap">Topic</th>
+            <th class="col-count">Total Data</th>
+            <th class="col-count">Jumlah Store</th>
+            <th class="col-status-detail">Rincian Status</th>
           </tr>
         </thead>
         <tbody id="remidiTopicSummaryTbody"><tr><td colspan="5" class="empty">Belum ada data remidi.</td></tr></tbody>
@@ -935,16 +893,16 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
       <small id="remidiTop10Meta">10 staff dengan frekuensi remidi terbanyak</small>
     </div>
     <div class="table-scroll" style="max-height:340px;border-radius:12px;border:1px solid var(--line)">
-      <table>
+      <table class="table-compact">
         <thead>
           <tr>
-            <th>Rank</th>
-            <th>Nama</th>
-            <th>NIK</th>
-            <th>Store</th>
-            <th style="text-align:right">Jumlah Muncul</th>
-            <th>Rincian Status</th>
-            <th>Topic</th>
+            <th class="col-idx">Rank</th>
+            <th class="col-name">Nama</th>
+            <th class="col-nik">NIK</th>
+            <th class="col-store">Store</th>
+            <th class="col-count">Jumlah Muncul</th>
+            <th class="col-status-detail">Rincian Status</th>
+            <th class="col-wrap">Topic</th>
           </tr>
         </thead>
         <tbody id="remidiTop10Tbody"><tr><td colspan="7" class="empty">Belum ada data remidi.</td></tr></tbody>
@@ -997,6 +955,8 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
 </nav>
 
 
+</div>
+
 <!-- Modal Daftar Staff GS Dibawah 80 -->
 <div class="modal-backdrop" id="under80Modal" role="dialog" aria-modal="true" aria-labelledby="under80Title">
   <div class="modal-box">
@@ -1005,18 +965,18 @@ footer{text-align:center;color:#92879e;font-size:11px;padding:12px}
       <button type="button" class="modal-close" id="closeUnder80" aria-label="Tutup">&times;</button>
     </div>
     <div class="modal-body">
-      <table style="min-width:680px">
+      <table class="table-modal">
         <thead>
           <tr>
-            <th>No</th>
-            <th>Nama</th>
-            <th>NIK</th>
-            <th>Store</th>
-            <th>Trainer HO</th>
-            <th style="text-align:right">Bulan Dinilai</th>
-            <th style="text-align:right">Rata-rata</th>
-            <th style="text-align:right">Terendah</th>
-            <th style="text-align:right">Tertinggi</th>
+            <th class="col-idx">No</th>
+            <th class="col-name">Nama</th>
+            <th class="col-nik">NIK</th>
+            <th class="col-store">Store</th>
+            <th class="col-store">Trainer HO</th>
+            <th class="col-count">Bulan Dinilai</th>
+            <th class="col-score">Rata-rata</th>
+            <th class="col-score">Terendah</th>
+            <th class="col-score">Tertinggi</th>
           </tr>
         </thead>
         <tbody id="under80Tbody"></tbody>
@@ -1056,13 +1016,13 @@ const filterState = {
   remidi: { search: '', store: '', status: '', topic: '' }
 };
 
-let mode = 'gs', rawGS = [], rawNS = [], rawRemidi = [], scoreChart = null, trendChart = null, nsPeriodChart = null, trainerChart = null, trainerPieChart = null, remidiStatusChart = null, remidiTopicChart = null, filtered = [];
+let mode = 'gs', rawGS = [], rawNS = [], rawRemidi = [], scoreChart = null, trendChart = null, nsPeriodChart = null, nsBatchChart = null, trainerChart = null, trainerPieChart = null, remidiStatusChart = null, remidiTopicChart = null, filtered = [];
 const sortState = {
   gs: { key: 'nama', dir: 'asc' },
   ns: { key: 'nama', dir: 'asc' },
   remidi: { key: 'nama', dir: 'asc' },
   top10: { key: 'avg', dir: 'desc' },
-  nsBatch: { key: 'avg', dir: 'desc' },
+  nsBatch: { key: 'batch', dir: 'asc' },
   nsAvg: { key: 'avg', dir: 'desc' },
   remidiTopic: { key: 'total', dir: 'desc' },
   remidiTop10: { key: 'count', dir: 'desc' }
@@ -1100,14 +1060,16 @@ function toggleSort(tableKey, colKey, defaultDir = 'asc') {
   render();
 }
 
-function renderSortableTh(label, tableKey, colKey, alignRight = false, defaultDir = 'asc') {
+function renderSortableTh(label, tableKey, colKey, opts = {}) {
+  const { alignRight = false, defaultDir = 'asc', clsExtra = '' } = opts;
   const st = sortState[tableKey];
   const isActive = st && st.key === colKey;
-  const cls = 'sortable' + (isActive ? ` sort-${st.dir}` : '');
+  const cls = ['sortable', clsExtra, isActive ? `sort-${st.dir}` : ''].filter(Boolean).join(' ');
   const icon = isActive ? (st.dir === 'asc' ? '▲' : '▼') : '⇅';
   const style = alignRight ? ' style="text-align:right"' : '';
   return `<th class="${cls}" data-sort-table="${escapeHtml(tableKey)}" data-sort-key="${escapeHtml(colKey)}" data-sort-default="${defaultDir}"${style}>${escapeHtml(label)}<span class="sort-ind">${icon}</span></th>`;
 }
+
 let healthTimer = null, lastGoodAt = '', splashHidden = false;
 let splashCurrent = 0, splashTimer = null;
 const $ = id => document.getElementById(id);
@@ -1206,52 +1168,35 @@ function formatPeriodeText(v) {
 function parsePeriodeSortKey(label) {
   const s = String(label ?? '').trim();
   if (!s || s === '(Tanpa Periode)') return Number.MAX_SAFE_INTEGER;
-
   const monthMap = {
-    jan: 1, januari: 1, january: 1,
-    feb: 2, februari: 2, february: 2,
-    mar: 3, maret: 3, march: 3,
-    apr: 4, april: 4,
-    mei: 5, may: 5,
-    jun: 6, juni: 6, june: 6,
-    jul: 7, juli: 7, july: 7,
+    jan: 1, januari: 1, january: 1, feb: 2, februari: 2, february: 2,
+    mar: 3, maret: 3, march: 3, apr: 4, april: 4, mei: 5, may: 5,
+    jun: 6, juni: 6, june: 6, jul: 7, juli: 7, july: 7,
     agu: 8, ags: 8, agustus: 8, aug: 8, august: 8,
-    sep: 9, sept: 9, september: 9,
-    okt: 10, oktober: 10, oct: 10, october: 10,
-    nov: 11, november: 11,
-    des: 12, desember: 12, dec: 12, december: 12
+    sep: 9, sept: 9, september: 9, okt: 10, oktober: 10, oct: 10, october: 10,
+    nov: 11, november: 11, des: 12, desember: 12, dec: 12, december: 12
   };
-
-  // Format "06 Januari 2026" / "6 Jan 2026"
   const mDayTextYear = s.match(/^(\d{1,2})\s+([a-zA-Z]+)\s+(\d{4})$/);
   if (mDayTextYear) {
     const mNum = monthMap[mDayTextYear[2].toLowerCase()];
     if (mNum) return parseInt(mDayTextYear[3], 10) * 10000 + mNum * 100 + parseInt(mDayTextYear[1], 10);
   }
-
-  // Format "Jan 2026" / "Januari 2026" / "2026 Jan"
   const mTextYear = s.match(/^([a-zA-Z]+)\s+(\d{4})$/);
   if (mTextYear) {
     const mNum = monthMap[mTextYear[1].toLowerCase()];
     if (mNum) return parseInt(mTextYear[2], 10) * 10000 + mNum * 100;
   }
-
-  // Format "2026-01" / "2026/01" / "2026-01-06"
+  const mTextOnly = s.match(/^([a-zA-Z]+)$/);
+  if (mTextOnly) {
+    const mNum = monthMap[mTextOnly[1].toLowerCase()];
+    if (mNum) return mNum * 100;
+  }
   const mIso = s.match(/^(\d{4})[-/](\d{1,2})(?:[-/]\d{1,2})?/);
-  if (mIso) {
-    return parseInt(mIso[1], 10) * 100 + parseInt(mIso[2], 10);
-  }
-
-  // Format "06/01/2026" atau "06-01-2026"
+  if (mIso) return parseInt(mIso[1], 10) * 100 + parseInt(mIso[2], 10);
   const mDmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
-  if (mDmy) {
-    return parseInt(mDmy[3], 10) * 10000 + parseInt(mDmy[2], 10) * 100 + parseInt(mDmy[1], 10);
-  }
-
-  // Format angka saja misal "202601" atau "2026"
+  if (mDmy) return parseInt(mDmy[3], 10) * 10000 + parseInt(mDmy[2], 10) * 100 + parseInt(mDmy[1], 10);
   const mNumOnly = s.match(/^(\d{4,6})$/);
   if (mNumOnly) return parseInt(mNumOnly[1], 10);
-
   return Number.MAX_SAFE_INTEGER - 1;
 }
 
@@ -1348,17 +1293,12 @@ async function fetchJsonTimeout(url, ms = 12000) {
     const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
     const text = await res.text();
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    try {
-      return JSON.parse(text);
-    } catch (_) {
-      throw new Error('Format respons layanan tidak sesuai.');
-    }
+    try { return JSON.parse(text); } catch (_) { throw new Error('Format respons layanan tidak sesuai.'); }
   } finally {
     clearTimeout(t);
   }
 }
 
-// Normalisasi kuat untuk key bulan (mendukung Jan/January/Januari/jan/lowercase dll)
 const MONTH_ALIASES = {
   Jan: ['Jan', 'jan', 'January', 'Januari', 'JAN'],
   Feb: ['Feb', 'feb', 'February', 'Februari', 'FEB'],
@@ -1434,9 +1374,7 @@ async function fetchData(force = false, isInitial = false) {
 
   try {
     const payload = await fetchJsonTimeout(url, 12000);
-    if (!payload || payload.success !== true) {
-      throw new Error((payload && payload.error) || 'Format respons server tidak valid.');
-    }
+    if (!payload || payload.success !== true) throw new Error((payload && payload.error) || 'Format respons server tidak valid.');
     const gsRows = Array.isArray(payload.generalStaff?.rows) ? payload.generalStaff.rows : [];
     const nsRows = Array.isArray(payload.newStaff?.rows) ? payload.newStaff.rows : [];
     const remidiRows = Array.isArray(payload.gsRemidi?.rows) ? payload.gsRemidi.rows
@@ -1502,13 +1440,11 @@ function getFilteredForMode(targetMode) {
     ].join(' '));
     if (search && !hay.includes(search)) return false;
     if (targetMode !== 'ns' && store && String(val(r, ['store', 'Store'])).trim() !== store) return false;
-
-    if (targetMode === 'gs') {
-      if (trainer && String(val(r, ['trainerHO', 'Trainer HO'])).trim() !== trainer) return false;
-    } else if (targetMode === 'ns') {
+    if (targetMode === 'gs' && trainer && String(val(r, ['trainerHO', 'Trainer HO'])).trim() !== trainer) return false;
+    if (targetMode === 'ns') {
       if (period && formatPeriodeText(val(r, ['periode', 'Periode'])) !== period) return false;
       if (topic && String(val(r, ['topic', 'Topic'])).trim() !== topic) return false;
-    } else {
+    } else if (targetMode === 'remidi') {
       if (status && String(val(r, ['status', 'Status'])).trim() !== status) return false;
       if (topic && String(val(r, ['topic', 'Topic'])).trim() !== topic) return false;
     }
@@ -1516,7 +1452,6 @@ function getFilteredForMode(targetMode) {
   });
 }
 
-// Daftar Staff GS dengan rata-rata nilai < 80
 function buildGSUnder80(rows) {
   return rows.map(r => {
     const vals = MONTHS.map(m => getMonthScore(r, m)).filter(n => n !== null);
@@ -1536,8 +1471,6 @@ function buildGSUnder80(rows) {
   }).filter(Boolean).sort((a, b) => a.avg - b.avg || a.nama.localeCompare(b.nama, 'id'));
 }
 
-
-// Daftar Staff NS dengan rata-rata nilai < 80
 function buildNSUnder80(rows) {
   return buildNSAverageSummary(rows)
     .filter(x => x.avg !== null && x.avg < 80)
@@ -1567,15 +1500,7 @@ function buildNSBatchSummary(rows) {
   const map = new Map();
   rows.forEach(r => {
     const batch = String(val(r, ['batch', 'Batch'])).trim() || '(Tanpa Batch)';
-    if (!map.has(batch)) {
-      map.set(batch, {
-        batch,
-        staff: new Set(),
-        topics: new Set(),
-        periods: new Set(),
-        scores: []
-      });
-    }
+    if (!map.has(batch)) map.set(batch, { batch, staff: new Set(), topics: new Set(), periods: new Set(), scores: [] });
     const item = map.get(batch);
     const nama = String(val(r, ['nama', 'Nama'])).trim();
     const topik = String(val(r, ['topic', 'Topic'])).trim();
@@ -1587,22 +1512,16 @@ function buildNSBatchSummary(rows) {
     if (periode) item.periods.add(periode);
     if (n !== null && n > 0) item.scores.push(n);
   });
-
-  return Array.from(map.values()).map(x => {
-    const avg = x.scores.length ? x.scores.reduce((a, b) => a + b, 0) / x.scores.length : null;
-    const high = x.scores.length ? Math.max(...x.scores) : null;
-    const low = x.scores.length ? Math.min(...x.scores) : null;
-    return {
-      batch: x.batch,
-      jmlPeserta: x.staff.size,
-      jmlTopik: x.topics.size,
-      jmlNilai: x.scores.length,
-      periode: Array.from(x.periods).join(', ') || '-',
-      avg: avg !== null ? Number(avg.toFixed(2)) : null,
-      high,
-      low
-    };
-  }).sort((a, b) => (b.avg ?? -1) - (a.avg ?? -1) || a.batch.localeCompare(b.batch, 'id'));
+  return Array.from(map.values()).map(x => ({
+    batch: x.batch,
+    jmlPeserta: x.staff.size,
+    jmlTopik: x.topics.size,
+    jmlNilai: x.scores.length,
+    periode: Array.from(x.periods).join(', ') || '-',
+    avg: x.scores.length ? Number((x.scores.reduce((a, b) => a + b, 0) / x.scores.length).toFixed(2)) : null,
+    high: x.scores.length ? Math.max(...x.scores) : null,
+    low: x.scores.length ? Math.min(...x.scores) : null
+  })).sort((a, b) => a.batch.localeCompare(b.batch, 'id', { numeric: true, sensitivity: 'base' }));
 }
 
 function buildNSAverageSummary(rows) {
@@ -1618,9 +1537,7 @@ function buildNSAverageSummary(rows) {
         lokasi: String(val(r, ['lokasi', 'Lokasi'])).trim() || '-',
         div: String(val(r, ['div', 'Div'])).trim() || '-',
         batch: String(val(r, ['batch', 'Batch'])).trim() || '-',
-        periods: new Set(),
-        topics: new Set(),
-        scores: []
+        periods: new Set(), topics: new Set(), scores: []
       });
     }
     const item = map.get(key);
@@ -1632,58 +1549,36 @@ function buildNSAverageSummary(rows) {
     if (t) item.topics.add(t);
     if (n !== null) item.scores.push(n);
   });
-
-  return Array.from(map.values()).map(x => {
-    const avg = x.scores.length ? x.scores.reduce((a, b) => a + b, 0) / x.scores.length : null;
-    const high = x.scores.length ? Math.max(...x.scores) : null;
-    return {
-      nama: x.nama,
-      store: x.store,
-      div: x.div,
-      batch: x.batch,
-      periode: Array.from(x.periods).join(', ') || '-',
-      jmlTopik: x.topics.size,
-      jmlNilai: x.scores.length,
-      avg: avg !== null ? Number(avg.toFixed(2)) : null,
-      high
-    };
-  }).sort((a, b) => (b.avg ?? -1) - (a.avg ?? -1) || a.nama.localeCompare(b.nama, 'id'));
+  return Array.from(map.values()).map(x => ({
+    nama: x.nama, store: x.store, div: x.div, batch: x.batch,
+    periode: Array.from(x.periods).join(', ') || '-',
+    jmlTopik: x.topics.size, jmlNilai: x.scores.length,
+    avg: x.scores.length ? Number((x.scores.reduce((a, b) => a + b, 0) / x.scores.length).toFixed(2)) : null,
+    high: x.scores.length ? Math.max(...x.scores) : null
+  })).sort((a, b) => (b.avg ?? -1) - (a.avg ?? -1) || a.nama.localeCompare(b.nama, 'id'));
 }
 
 function buildTop10Rows(rows, targetMode = mode) {
   if (targetMode === 'ns') {
-    return buildNSAverageSummary(rows)
-      .filter(x => x.avg !== null)
-      .slice(0, 10)
-      .map(x => ({
-        nama: x.nama,
-        store: x.store,
-        info: x.batch || '-',
-        jml: x.jmlTopik,
-        avg: x.avg,
-        high: x.high
-      }));
+    return buildNSAverageSummary(rows).filter(x => x.avg !== null).slice(0, 10)
+      .map(x => ({ nama: x.nama, store: x.store, info: x.batch || '-', jml: x.jmlTopik, avg: x.avg, high: x.high }));
   }
-
   return rows.map(r => {
     const vals = MONTHS.map(m => getMonthScore(r, m)).filter(n => n !== null);
     if (!vals.length) return null;
-    const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
-    const high = Math.max(...vals);
     return {
       nama: String(val(r, ['nama', 'Nama'])).trim() || '-',
       store: String(val(r, ['store', 'Store'])).trim() || '-',
       info: String(val(r, ['trainerHO', 'Trainer HO'])).trim() || '-',
       jml: vals.length,
-      avg: Number(avg.toFixed(2)),
-      high
+      avg: Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2)),
+      high: Math.max(...vals)
     };
-  }).filter(Boolean)
-    .sort((a, b) => b.avg - a.avg || b.high - a.high || a.nama.localeCompare(b.nama, 'id'))
-    .slice(0, 10);
+  }).filter(Boolean).sort((a, b) => b.avg - a.avg || b.high - a.high || a.nama.localeCompare(b.nama, 'id')).slice(0, 10);
 }
 
 function renderTop10Table() {
+  if (!$('top10Count') || !$('top10Thead') || !$('top10Tbody')) return;
   const topRows = [...buildTop10Rows(filtered, mode)];
   const st = sortState.top10;
   topRows.sort((a, b) => compareValues(a[st.key], b[st.key], st.dir) || a.nama.localeCompare(b.nama, 'id'));
@@ -1694,13 +1589,13 @@ function renderTop10Table() {
     ? '10 peserta New Staff dengan capaian rata-rata akhir tertinggi berdasarkan filter aktif (klik header untuk urutkan).'
     : '10 peserta General Staff dengan capaian rata-rata skor bulanan tertinggi berdasarkan filter aktif (klik header untuk urutkan).';
   $('top10Thead').innerHTML = `<tr>
-    <th>Rank</th>
-    ${renderSortableTh('Nama', 'top10', 'nama', false, 'asc')}
-    ${renderSortableTh('Store', 'top10', 'store', false, 'asc')}
-    ${renderSortableTh(colInfo, 'top10', 'info', false, 'asc')}
-    ${renderSortableTh(colJml, 'top10', 'jml', true, 'desc')}
-    ${renderSortableTh('Rata-rata', 'top10', 'avg', true, 'desc')}
-    ${renderSortableTh('Tertinggi', 'top10', 'high', true, 'desc')}
+    <th class="col-idx">Rank</th>
+    ${renderSortableTh('Nama', 'top10', 'nama', { clsExtra: 'col-name' })}
+    ${renderSortableTh('Store', 'top10', 'store', { clsExtra: 'col-store' })}
+    ${renderSortableTh(colInfo, 'top10', 'info', { clsExtra: 'col-store' })}
+    ${renderSortableTh(colJml, 'top10', 'jml', { alignRight: true, defaultDir: 'desc', clsExtra: 'col-count' })}
+    ${renderSortableTh('Rata-rata', 'top10', 'avg', { alignRight: true, defaultDir: 'desc', clsExtra: 'col-score' })}
+    ${renderSortableTh('Tertinggi', 'top10', 'high', { alignRight: true, defaultDir: 'desc', clsExtra: 'col-score' })}
   </tr>`;
   if (!topRows.length) {
     $('top10Tbody').innerHTML = '<tr><td colspan="7" class="empty">Belum ada data nilai untuk peringkat.</td></tr>';
@@ -1709,13 +1604,13 @@ function renderTop10Table() {
   $('top10Tbody').innerHTML = topRows.map((r, i) => {
     const rankCls = i === 0 ? 'r1' : i === 1 ? 'r2' : i === 2 ? 'r3' : '';
     return `<tr>
-      <td><span class="rank-badge ${rankCls}">${i + 1}</span></td>
-      <td>${escapeHtml(r.nama)}</td>
-      <td>${escapeHtml(r.store)}</td>
-      <td>${escapeHtml(r.info)}</td>
-      <td class="num">${r.jml}</td>
-      <td class="num">${scoreBadgeHtml(r.avg, 2)}</td>
-      <td class="num">${r.high}</td>
+      <td class="col-idx"><span class="rank-badge ${rankCls}">${i + 1}</span></td>
+      <td class="col-name" title="${escapeHtml(r.nama)}">${escapeHtml(r.nama)}</td>
+      <td class="col-store" title="${escapeHtml(r.store)}">${escapeHtml(r.store)}</td>
+      <td class="col-store" title="${escapeHtml(r.info)}">${escapeHtml(r.info)}</td>
+      <td class="num col-count">${r.jml}</td>
+      <td class="num col-score">${scoreBadgeHtml(r.avg, 2)}</td>
+      <td class="num col-score">${r.high}</td>
     </tr>`;
   }).join('');
 }
@@ -1724,6 +1619,7 @@ function renderNSBatchTable() {
   const panel = $('nsBatchPanel');
   if (mode !== 'ns') {
     panel.style.display = 'none';
+    if (nsBatchChart) { nsBatchChart.destroy(); nsBatchChart = null; }
     return;
   }
   panel.style.display = '';
@@ -1731,68 +1627,92 @@ function renderNSBatchTable() {
   const st = sortState.nsBatch;
   batchRows.sort((a, b) => compareValues(a[st.key], b[st.key], st.dir) || a.batch.localeCompare(b.batch, 'id'));
   $('nsBatchCount').textContent = batchRows.length.toLocaleString('id-ID') + ' BATCH';
-  $('nsBatchThead').innerHTML = `<tr>
-    <th>No</th>
-    ${renderSortableTh('Batch', 'nsBatch', 'batch', false, 'asc')}
-    ${renderSortableTh('Periode', 'nsBatch', 'periode', false, 'asc')}
-    ${renderSortableTh('Jumlah Peserta', 'nsBatch', 'jmlPeserta', true, 'desc')}
-    ${renderSortableTh('Jumlah Topik', 'nsBatch', 'jmlTopik', true, 'desc')}
-    ${renderSortableTh('Rata-rata Nilai', 'nsBatch', 'avg', true, 'desc')}
-    ${renderSortableTh('Tertinggi', 'nsBatch', 'high', true, 'desc')}
-    ${renderSortableTh('Terendah', 'nsBatch', 'low', true, 'asc')}
-  </tr>`;
-  if (!batchRows.length) {
-    $('nsBatchTbody').innerHTML = '<tr><td colspan="8" class="empty">Tidak ada data batch yang sesuai filter aktif.</td></tr>';
-    return;
-  }
-  $('nsBatchTbody').innerHTML = batchRows.map((r, i) => `<tr>
-    <td>${i + 1}</td>
-    <td><strong>${escapeHtml(r.batch)}</strong></td>
-    <td>${escapeHtml(r.periode)}</td>
-    <td class="num">${r.jmlPeserta}</td>
-    <td class="num">${r.jmlTopik}</td>
-    <td class="num">${scoreBadgeHtml(r.avg, 2)}</td>
-    <td class="num">${r.high !== null ? r.high : '—'}</td>
-    <td class="num">${r.low !== null ? r.low : '—'}</td>
-  </tr>`).join('');
+  if ($('nsBatchHint')) $('nsBatchHint').textContent = `${batchRows.length} batch • Merah <80 • Kuning 80–89,9 • Hijau ≥90`;
+
+  if (nsBatchChart) { nsBatchChart.destroy(); nsBatchChart = null; }
+  const canvas = $('nsBatchChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const labels = batchRows.map(r => r.batch);
+  const avgs = batchRows.map(r => r.avg);
+
+  nsBatchChart = new Chart(canvas, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Rata-rata Nilai',
+        data: avgs,
+        backgroundColor: avgs.map(v => makeBarGradient(ctx, false, v)),
+        borderRadius: 8,
+        maxBarThickness: 54
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      layout: { padding: { top: 20 } },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            afterLabel: ctxItem => {
+              const r = batchRows[ctxItem.dataIndex];
+              if (!r) return '';
+              return `Peserta: ${r.jmlPeserta} • Topik: ${r.jmlTopik} • Min/Max: ${r.low ?? '-'} / ${r.high ?? '-'}`;
+            }
+          }
+        },
+        datalabels: {
+          display: ctxItem => ctxItem.dataset.data[ctxItem.dataIndex] !== null,
+          color: ctxItem => (ctxItem.dataset.data[ctxItem.dataIndex] >= 80 && ctxItem.dataset.data[ctxItem.dataIndex] < 90) ? '#3b2500' : '#fff',
+          font: { weight: 'bold', size: 10.5 },
+          anchor: 'center',
+          align: 'center',
+          formatter: v => Number(v).toFixed(1)
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#665d75', font: { weight: '700', size: 11 } } },
+        y: { beginAtZero: true, max: 100, grid: { color: '#ece7f2' }, ticks: { color: '#665d75' } }
+      }
+    }
+  });
 }
 
 function renderNSAverageTable() {
   const panel = $('nsAvgPanel');
-  if (mode !== 'ns') {
-    panel.style.display = 'none';
-    return;
-  }
+  if (mode !== 'ns') { panel.style.display = 'none'; return; }
   panel.style.display = '';
   const summaryRows = [...buildNSAverageSummary(filtered)];
   const st = sortState.nsAvg;
   summaryRows.sort((a, b) => compareValues(a[st.key], b[st.key], st.dir) || a.nama.localeCompare(b.nama, 'id'));
   $('nsAvgCount').textContent = summaryRows.length.toLocaleString('id-ID') + ' PESERTA';
   $('nsAvgThead').innerHTML = `<tr>
-    <th>No</th>
-    ${renderSortableTh('Nama', 'nsAvg', 'nama', false, 'asc')}
-    ${renderSortableTh('Store', 'nsAvg', 'store', false, 'asc')}
-    ${renderSortableTh('Div', 'nsAvg', 'div', false, 'asc')}
-    ${renderSortableTh('Batch', 'nsAvg', 'batch', false, 'asc')}
-    ${renderSortableTh('Periode', 'nsAvg', 'periode', false, 'asc')}
-    ${renderSortableTh('Jumlah Topik', 'nsAvg', 'jmlTopik', true, 'desc')}
-    ${renderSortableTh('Rata-rata Akhir', 'nsAvg', 'avg', true, 'desc')}
-    ${renderSortableTh('Tertinggi', 'nsAvg', 'high', true, 'desc')}
+    <th class="col-idx">No</th>
+    ${renderSortableTh('Nama', 'nsAvg', 'nama', { clsExtra: 'col-name' })}
+    ${renderSortableTh('Store', 'nsAvg', 'store', { clsExtra: 'col-store' })}
+    ${renderSortableTh('Div', 'nsAvg', 'div', { clsExtra: 'col-nik' })}
+    ${renderSortableTh('Batch', 'nsAvg', 'batch', { clsExtra: 'col-store' })}
+    ${renderSortableTh('Periode', 'nsAvg', 'periode', { clsExtra: 'col-period' })}
+    ${renderSortableTh('Jumlah Topik', 'nsAvg', 'jmlTopik', { alignRight: true, defaultDir: 'desc', clsExtra: 'col-count' })}
+    ${renderSortableTh('Rata-rata Akhir', 'nsAvg', 'avg', { alignRight: true, defaultDir: 'desc', clsExtra: 'col-score' })}
+    ${renderSortableTh('Tertinggi', 'nsAvg', 'high', { alignRight: true, defaultDir: 'desc', clsExtra: 'col-score' })}
   </tr>`;
   if (!summaryRows.length) {
     $('nsAvgTbody').innerHTML = '<tr><td colspan="9" class="empty">Tidak ada data peserta yang sesuai filter aktif.</td></tr>';
     return;
   }
   $('nsAvgTbody').innerHTML = summaryRows.map((r, i) => `<tr>
-    <td>${i + 1}</td>
-    <td>${escapeHtml(r.nama)}</td>
-    <td>${escapeHtml(r.store)}</td>
-    <td>${escapeHtml(r.div)}</td>
-    <td>${escapeHtml(r.batch)}</td>
-    <td>${escapeHtml(r.periode)}</td>
-    <td class="num">${r.jmlTopik}</td>
-    <td class="num">${scoreBadgeHtml(r.avg, 2)}</td>
-    <td class="num">${r.high !== null ? r.high : '—'}</td>
+    <td class="col-idx">${i + 1}</td>
+    <td class="col-name" title="${escapeHtml(r.nama)}">${escapeHtml(r.nama)}</td>
+    <td class="col-store" title="${escapeHtml(r.store)}">${escapeHtml(r.store)}</td>
+    <td class="col-nik">${escapeHtml(r.div)}</td>
+    <td class="col-store" title="${escapeHtml(r.batch)}">${escapeHtml(r.batch)}</td>
+    <td class="col-period" title="${escapeHtml(r.periode)}">${escapeHtml(r.periode)}</td>
+    <td class="num col-count">${r.jmlTopik}</td>
+    <td class="num col-score">${scoreBadgeHtml(r.avg, 2)}</td>
+    <td class="num col-score">${r.high !== null ? r.high : '—'}</td>
   </tr>`).join('');
 }
 
@@ -1800,44 +1720,36 @@ function openUnder80Modal() {
   const thead = $('under80Modal').querySelector('thead');
   if (mode === 'ns') {
     $('under80Title').innerHTML = '⚠ Daftar New Staff dengan Rata-rata Nilai &lt; 80';
-    thead.innerHTML = '<tr><th>No</th><th>Nama</th><th>Batch</th><th>Store</th><th>Div</th><th style="text-align:right">Jumlah Topik</th><th style="text-align:right">Rata-rata</th><th style="text-align:right">Terendah</th><th style="text-align:right">Tertinggi</th></tr>';
+    thead.innerHTML = '<tr><th class="col-idx">No</th><th class="col-name">Nama</th><th class="col-store">Batch</th><th class="col-store">Store</th><th class="col-nik">Div</th><th class="col-count">Jumlah Topik</th><th class="col-score">Rata-rata</th><th class="col-score">Terendah</th><th class="col-score">Tertinggi</th></tr>';
     const under80 = buildNSUnder80(getFilteredForMode('ns'));
     $('under80FootCount').textContent = `${under80.length} peserta NS dengan rata-rata nilai < 80`;
-    if (!under80.length) {
-      $('under80Tbody').innerHTML = '<tr><td colspan="9" class="empty">Tidak ada peserta NS dengan rata-rata nilai di bawah 80 pada filter aktif.</td></tr>';
-    } else {
-      $('under80Tbody').innerHTML = under80.map((r, i) => `<tr>
-        <td>${i + 1}</td>
-        <td><strong>${escapeHtml(r.nama)}</strong></td>
-        <td>${escapeHtml(r.batch)}</td>
-        <td>${escapeHtml(r.store)}</td>
-        <td>${escapeHtml(r.div)}</td>
-        <td class="num">${r.jmlTopik}</td>
-        <td class="num">${scoreBadgeHtml(r.avg, 2)}</td>
-        <td class="num">${r.low}</td>
-        <td class="num">${r.high}</td>
-      </tr>`).join('');
-    }
+    $('under80Tbody').innerHTML = under80.length ? under80.map((r, i) => `<tr>
+      <td class="col-idx">${i + 1}</td>
+      <td class="col-name" title="${escapeHtml(r.nama)}"><strong>${escapeHtml(r.nama)}</strong></td>
+      <td class="col-store" title="${escapeHtml(r.batch)}">${escapeHtml(r.batch)}</td>
+      <td class="col-store" title="${escapeHtml(r.store)}">${escapeHtml(r.store)}</td>
+      <td class="col-nik">${escapeHtml(r.div)}</td>
+      <td class="num col-count">${r.jmlTopik}</td>
+      <td class="num col-score">${scoreBadgeHtml(r.avg, 2)}</td>
+      <td class="num col-score">${r.low}</td>
+      <td class="num col-score">${r.high}</td>
+    </tr>`).join('') : '<tr><td colspan="9" class="empty">Tidak ada peserta NS dengan rata-rata nilai di bawah 80 pada filter aktif.</td></tr>';
   } else {
     $('under80Title').innerHTML = '⚠ Daftar General Staff dengan Rata-rata Nilai &lt; 80';
-    thead.innerHTML = '<tr><th>No</th><th>Nama</th><th>NIK</th><th>Store</th><th>Trainer HO</th><th style="text-align:right">Bulan Dinilai</th><th style="text-align:right">Rata-rata</th><th style="text-align:right">Terendah</th><th style="text-align:right">Tertinggi</th></tr>';
+    thead.innerHTML = '<tr><th class="col-idx">No</th><th class="col-name">Nama</th><th class="col-nik">NIK</th><th class="col-store">Store</th><th class="col-store">Trainer HO</th><th class="col-count">Bulan Dinilai</th><th class="col-score">Rata-rata</th><th class="col-score">Terendah</th><th class="col-score">Tertinggi</th></tr>';
     const under80 = buildGSUnder80(getFilteredForMode('gs'));
     $('under80FootCount').textContent = `${under80.length} staff GS dengan rata-rata nilai < 80`;
-    if (!under80.length) {
-      $('under80Tbody').innerHTML = '<tr><td colspan="9" class="empty">Tidak ada staff GS dengan rata-rata nilai di bawah 80 pada filter aktif.</td></tr>';
-    } else {
-      $('under80Tbody').innerHTML = under80.map((r, i) => `<tr>
-        <td>${i + 1}</td>
-        <td><strong>${escapeHtml(r.nama)}</strong></td>
-        <td>${escapeHtml(r.nik)}</td>
-        <td>${escapeHtml(r.store)}</td>
-        <td>${escapeHtml(r.trainerHO)}</td>
-        <td class="num">${r.bulanDinilai}</td>
-        <td class="num">${scoreBadgeHtml(r.avg, 2)}</td>
-        <td class="num">${r.low}</td>
-        <td class="num">${r.high}</td>
-      </tr>`).join('');
-    }
+    $('under80Tbody').innerHTML = under80.length ? under80.map((r, i) => `<tr>
+      <td class="col-idx">${i + 1}</td>
+      <td class="col-name" title="${escapeHtml(r.nama)}"><strong>${escapeHtml(r.nama)}</strong></td>
+      <td class="col-nik">${escapeHtml(r.nik)}</td>
+      <td class="col-store" title="${escapeHtml(r.store)}">${escapeHtml(r.store)}</td>
+      <td class="col-store" title="${escapeHtml(r.trainerHO)}">${escapeHtml(r.trainerHO)}</td>
+      <td class="num col-count">${r.bulanDinilai}</td>
+      <td class="num col-score">${scoreBadgeHtml(r.avg, 2)}</td>
+      <td class="num col-score">${r.low}</td>
+      <td class="num col-score">${r.high}</td>
+    </tr>`).join('') : '<tr><td colspan="9" class="empty">Tidak ada staff GS dengan rata-rata nilai di bawah 80 pada filter aktif.</td></tr>';
   }
   $('under80Modal').classList.add('open');
 }
@@ -1867,17 +1779,13 @@ function renderRemidiSummary() {
   });
   const repeatPeople = Array.from(repeatMap.values()).filter(c => c > 1).length;
   const uniquePeopleExact = repeatMap.size;
-  const avgPerPerson = uniquePeopleExact ? (total / uniquePeopleExact) : 0;
 
   if ($('rPeople')) $('rPeople').textContent = uniquePeopleExact.toLocaleString('id-ID');
-  if ($('rPeopleSub')) $('rPeopleSub').textContent = repeatPeople
-    ? `${repeatPeople.toLocaleString('id-ID')} orang remidi >1x`
-    : 'Semua tercatat 1x remidi';
+  if ($('rPeopleSub')) $('rPeopleSub').textContent = repeatPeople ? `${repeatPeople.toLocaleString('id-ID')} orang remidi >1x` : 'Semua tercatat 1x remidi';
   if ($('rCases')) $('rCases').textContent = total.toLocaleString('id-ID');
   if ($('rCasesSub')) $('rCasesSub').textContent = total ? `Dari ${uniquePeopleExact.toLocaleString('id-ID')} staff unik` : 'Tidak ada data';
   if ($('rStores')) $('rStores').textContent = uniqueStores.toLocaleString('id-ID');
   if ($('rTopics')) $('rTopics').textContent = uniqueTopics.toLocaleString('id-ID');
-  if ($('rAvgPerPerson')) $('rAvgPerPerson').textContent = uniquePeopleExact ? avgPerPerson.toFixed(2) : '—';
 
   const statusCounts = new Map();
   filtered.forEach(r => {
@@ -1886,26 +1794,17 @@ function renderRemidiSummary() {
   });
   const sEntries = Array.from(statusCounts.entries()).sort((a, b) => b[1] - a[1]);
 
-
   if (remidiStatusChart) remidiStatusChart.destroy();
-  const palette = ['#2a7f7c', '#d7ad52', '#482078', '#dc2626', '#5f6b85', '#16a34a'];
+  const palette = makePaletteGradients($('remidiStatusChart').getContext('2d'), sEntries.length, [['#2dd4bf','#115e59'],['#fde047','#ca8a04'],['#a855f7','#3b0764'],['#fb7185','#b91c1c'],['#94a3b8','#334155'],['#4ade80','#15803d']]);
   remidiStatusChart = new Chart($('remidiStatusChart'), {
     type: 'doughnut',
-    data: {
-      labels: sEntries.map(x => x[0]),
-      datasets: [{
-        data: sEntries.map(x => x[1]),
-        backgroundColor: sEntries.map((_, i) => palette[i % palette.length]),
-        borderColor: '#fff', borderWidth: 2
-      }]
-    },
+    data: { labels: sEntries.map(x => x[0]), datasets: [{ data: sEntries.map(x => x[1]), backgroundColor: sEntries.map((_, i) => palette[i % palette.length]), borderColor: '#fff', borderWidth: 2 }] },
     options: {
       responsive: true, maintainAspectRatio: false, cutout: '56%',
       plugins: {
         legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11, weight: '600' } } },
         datalabels: {
-          display: ctx => ctx.dataset.data[ctx.dataIndex] > 0,
-          color: '#fff', font: { weight: 'bold', size: 10.5 },
+          display: ctx => ctx.dataset.data[ctx.dataIndex] > 0, color: '#fff', font: { weight: 'bold', size: 10.5 },
           formatter: (v, ctx) => {
             const sum = ctx.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
             return `${v}\n(${sum ? Math.round((v / sum) * 100) : 0}%)`;
@@ -1932,40 +1831,22 @@ function renderRemidiSummary() {
   const topT = tList.slice(0, 11);
   remidiTopicChart = new Chart($('remidiTopicChart'), {
     type: 'bar',
-    data: {
-      labels: topT.map(x => x.topic),
-      datasets: [{
-        label: 'Jumlah Remidi',
-        data: topT.map(x => x.total),
-        backgroundColor: '#9333ea',
-        borderRadius: 6, maxBarThickness: 28
-      }]
-    },
+    data: { labels: topT.map(x => x.topic), datasets: [{ label: 'Jumlah Remidi', data: topT.map(x => x.total), backgroundColor: (() => { const g = $('remidiTopicChart').getContext('2d').createLinearGradient(0, 0, 520, 0); g.addColorStop(0, '#c084fc'); g.addColorStop(0.6, '#7e22ce'); g.addColorStop(1, '#3b0764'); return g; })(), borderRadius: 6, maxBarThickness: 28 }] },
     options: {
-      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-      layout: { padding: { right: 28 } },
-      plugins: {
-        legend: { display: false },
-        datalabels: {
-          display: ctx => ctx.dataset.data[ctx.dataIndex] > 0,
-          color: '#fff', font: { weight: 'bold', size: 10.5 }, anchor: 'center', align: 'center'
-        }
-      },
-      scales: {
-        x: { beginAtZero: true, ticks: { precision: 0 } },
-        y: { grid: { display: false }, ticks: { font: { weight: '700', size: 11 } } }
-      }
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false, layout: { padding: { right: 28 } },
+      plugins: { legend: { display: false }, datalabels: { display: ctx => ctx.dataset.data[ctx.dataIndex] > 0, color: '#fff', font: { weight: 'bold', size: 10.5 }, anchor: 'center', align: 'center' } },
+      scales: { x: { beginAtZero: true, ticks: { precision: 0 } }, y: { grid: { display: false }, ticks: { font: { weight: '700', size: 11 } } } }
     }
   });
 
   const rTopicThead = $('remidiTopicSummaryTbody')?.closest('table')?.querySelector('thead');
   if (rTopicThead) {
     rTopicThead.innerHTML = `<tr>
-      <th>No</th>
-      ${renderSortableTh('Topic', 'remidiTopic', 'topic', false, 'asc')}
-      ${renderSortableTh('Total Data', 'remidiTopic', 'total', true, 'desc')}
-      ${renderSortableTh('Jumlah Store', 'remidiTopic', 'storeCount', true, 'desc')}
-      ${renderSortableTh('Rincian Status', 'remidiTopic', 'statusText', false, 'asc')}
+      <th class="col-idx">No</th>
+      ${renderSortableTh('Topic', 'remidiTopic', 'topic', { clsExtra: 'col-wrap' })}
+      ${renderSortableTh('Total Data', 'remidiTopic', 'total', { alignRight: true, defaultDir: 'desc', clsExtra: 'col-count' })}
+      ${renderSortableTh('Jumlah Store', 'remidiTopic', 'storeCount', { alignRight: true, defaultDir: 'desc', clsExtra: 'col-count' })}
+      ${renderSortableTh('Rincian Status', 'remidiTopic', 'statusText', { clsExtra: 'col-status-detail' })}
     </tr>`;
   }
   const stTopic = sortState.remidiTopic;
@@ -1976,30 +1857,25 @@ function renderRemidiSummary() {
   })).sort((a, b) => compareValues(a[stTopic.key], b[stTopic.key], stTopic.dir) || a.topic.localeCompare(b.topic, 'id'));
 
   const tbody = $('remidiTopicSummaryTbody');
-  if (!tListSorted.length) {
-    tbody.innerHTML = '<tr><td colspan="5" class="empty">Tidak ada data remidi sesuai filter aktif.</td></tr>';
-    return;
-  }
-  tbody.innerHTML = tListSorted.map((item, i) => `<tr>
-    <td>${i + 1}</td>
-    <td><strong>${escapeHtml(item.topic)}</strong></td>
-    <td class="num">${item.total}</td>
-    <td class="num">${item.storeCount}</td>
-    <td>${escapeHtml(item.statusText)}</td>
-  </tr>`).join('');
+  tbody.innerHTML = tListSorted.length ? tListSorted.map((item, i) => `<tr>
+    <td class="col-idx">${i + 1}</td>
+    <td class="col-wrap"><strong>${escapeHtml(item.topic)}</strong></td>
+    <td class="num col-count">${item.total}</td>
+    <td class="num col-count">${item.storeCount}</td>
+    <td class="col-status-detail">${escapeHtml(item.statusText)}</td>
+  </tr>`).join('') : '<tr><td colspan="5" class="empty">Tidak ada data remidi sesuai filter aktif.</td></tr>';
 
-  // Top 10 kemunculan nama di GS Remidi
   const top10Remidi = [...buildRemidiTop10(filtered)];
   const rTopThead = $('remidiTop10Tbody')?.closest('table')?.querySelector('thead');
   if (rTopThead) {
     rTopThead.innerHTML = `<tr>
-      <th>Rank</th>
-      ${renderSortableTh('Nama', 'remidiTop10', 'nama', false, 'asc')}
-      ${renderSortableTh('NIK', 'remidiTop10', 'nik', false, 'asc')}
-      ${renderSortableTh('Store', 'remidiTop10', 'store', false, 'asc')}
-      ${renderSortableTh('Jumlah Muncul', 'remidiTop10', 'count', true, 'desc')}
-      ${renderSortableTh('Rincian Status', 'remidiTop10', 'statusText', false, 'asc')}
-      ${renderSortableTh('Topic', 'remidiTop10', 'topicText', false, 'asc')}
+      <th class="col-idx">Rank</th>
+      ${renderSortableTh('Nama', 'remidiTop10', 'nama', { clsExtra: 'col-name' })}
+      ${renderSortableTh('NIK', 'remidiTop10', 'nik', { clsExtra: 'col-nik' })}
+      ${renderSortableTh('Store', 'remidiTop10', 'store', { clsExtra: 'col-store' })}
+      ${renderSortableTh('Jumlah Muncul', 'remidiTop10', 'count', { alignRight: true, defaultDir: 'desc', clsExtra: 'col-count' })}
+      ${renderSortableTh('Rincian Status', 'remidiTop10', 'statusText', { clsExtra: 'col-status-detail' })}
+      ${renderSortableTh('Topic', 'remidiTop10', 'topicText', { clsExtra: 'col-wrap' })}
     </tr>`;
   }
   const stTop10 = sortState.remidiTop10;
@@ -2009,22 +1885,18 @@ function renderRemidiSummary() {
   if (rTopMeta) rTopMeta.textContent = `${top10Remidi.length} staff dengan frekuensi remidi terbanyak`;
   const rTopBody = $('remidiTop10Tbody');
   if (rTopBody) {
-    if (!top10Remidi.length) {
-      rTopBody.innerHTML = '<tr><td colspan="7" class="empty">Tidak ada data remidi sesuai filter aktif.</td></tr>';
-    } else {
-      rTopBody.innerHTML = top10Remidi.map((item, i) => {
-        const rankCls = i === 0 ? 'r1' : i === 1 ? 'r2' : i === 2 ? 'r3' : '';
-        return `<tr>
-          <td><span class="rank-badge ${rankCls}">${i + 1}</span></td>
-          <td><strong>${escapeHtml(item.nama)}</strong></td>
-          <td>${escapeHtml(item.nik)}</td>
-          <td>${escapeHtml(item.store)}</td>
-          <td class="num"><strong>${item.count}</strong></td>
-          <td>${escapeHtml(item.statusText)}</td>
-          <td>${escapeHtml(item.topicText)}</td>
-        </tr>`;
-      }).join('');
-    }
+    rTopBody.innerHTML = top10Remidi.length ? top10Remidi.map((item, i) => {
+      const rankCls = i === 0 ? 'r1' : i === 1 ? 'r2' : i === 2 ? 'r3' : '';
+      return `<tr>
+        <td class="col-idx"><span class="rank-badge ${rankCls}">${i + 1}</span></td>
+        <td class="col-name" title="${escapeHtml(item.nama)}"><strong>${escapeHtml(item.nama)}</strong></td>
+        <td class="col-nik">${escapeHtml(item.nik)}</td>
+        <td class="col-store" title="${escapeHtml(item.store)}">${escapeHtml(item.store)}</td>
+        <td class="num col-count"><strong>${item.count}</strong></td>
+        <td class="col-status-detail">${escapeHtml(item.statusText)}</td>
+        <td class="col-wrap">${escapeHtml(item.topicText)}</td>
+      </tr>`;
+    }).join('') : '<tr><td colspan="7" class="empty">Tidak ada data remidi sesuai filter aktif.</td></tr>';
   }
 }
 
@@ -2036,14 +1908,7 @@ function buildRemidiTop10(rows) {
     const nik = String(val(r, ['nik', 'NIK'])).trim();
     const key = `${nama.toLowerCase()}|${nik.toLowerCase()}`;
     if (!map.has(key)) {
-      map.set(key, {
-        nama,
-        nik: nik || '-',
-        store: String(val(r, ['store', 'Store'])).trim() || '-',
-        count: 0,
-        statuses: new Map(),
-        topics: new Set()
-      });
+      map.set(key, { nama, nik: nik || '-', store: String(val(r, ['store', 'Store'])).trim() || '-', count: 0, statuses: new Map(), topics: new Set() });
     }
     const item = map.get(key);
     item.count += 1;
@@ -2052,15 +1917,9 @@ function buildRemidiTop10(rows) {
     const tp = String(val(r, ['topic', 'Topic'])).trim();
     if (tp) item.topics.add(tp);
   });
-
-  return Array.from(map.values())
-    .sort((a, b) => b.count - a.count || a.nama.localeCompare(b.nama, 'id'))
-    .slice(0, 10)
+  return Array.from(map.values()).sort((a, b) => b.count - a.count || a.nama.localeCompare(b.nama, 'id')).slice(0, 10)
     .map(item => ({
-      nama: item.nama,
-      nik: item.nik,
-      store: item.store,
-      count: item.count,
+      nama: item.nama, nik: item.nik, store: item.store, count: item.count,
       statusText: Array.from(item.statuses.entries()).map(([k, v]) => `${k}: ${v}`).join(' • '),
       topicText: Array.from(item.topics).join(', ') || '-'
     }));
@@ -2068,16 +1927,15 @@ function buildRemidiTop10(rows) {
 
 function render() {
   filtered = getFilteredForMode(mode);
-
   const totalStores = unique(filtered.map(r => val(r, ['store', 'Store']))).length;
   const totalBatches = unique(filtered.map(r => val(r, ['batch', 'Batch']))).length;
-  const totalStaffDisplay = mode === 'gs'
-    ? filtered.length
-    : unique(filtered.map(r => val(r, ['nama', 'Nama']))).length;
+  const totalStaffDisplay = mode === 'gs' ? filtered.length : unique(filtered.map(r => val(r, ['nama', 'Nama']))).length;
 
   const breakdownEl = $('kStaffBreakdown');
+  const metaNoteEl = $('kStaffMetaNote');
   breakdownEl.style.display = 'none';
   breakdownEl.innerHTML = '';
+  if (metaNoteEl) { metaNoteEl.style.display = 'none'; metaNoteEl.textContent = ''; }
 
   if (mode === 'remidi') {
     const uniqueTopics = unique(filtered.map(r => val(r, ['topic', 'Topic']))).length;
@@ -2108,9 +1966,10 @@ function render() {
     if ($('summaryBar')) $('summaryBar').style.display = 'none';
     if ($('kpisSection')) $('kpisSection').style.display = 'none';
     document.querySelector('.content').style.display = 'none';
+    if ($('nsChartsRow')) $('nsChartsRow').style.display = 'none';
     $('nsPeriodPanel').style.display = 'none';
     $('gsTrainerPanel').style.display = 'none';
-    $('top10Desc').closest('.panel').style.display = 'none';
+    if ($('top10Desc')) $('top10Desc').closest('.panel').style.display = 'none';
     $('nsBatchPanel').style.display = 'none';
     $('nsAvgPanel').style.display = 'none';
     renderRemidiSummary();
@@ -2121,7 +1980,7 @@ function render() {
   if ($('summaryBar')) $('summaryBar').style.display = '';
   if ($('kpisSection')) $('kpisSection').style.display = '';
   document.querySelector('.content').style.display = '';
-  $('top10Desc').closest('.panel').style.display = '';
+  if ($('top10Desc')) $('top10Desc').closest('.panel').style.display = mode === 'ns' ? 'none' : '';
   $('kAvg').closest('.kpi').style.display = '';
   $('kpiBatchCard').querySelector('.label').textContent = 'Total Batch';
   $('kAvgLabel').textContent = 'Rata-rata Nilai';
@@ -2146,12 +2005,10 @@ function render() {
     $('kUnder80').textContent = under80Count.toLocaleString('id-ID');
     $('kUnder80Sub').textContent = `Dari ${filtered.length.toLocaleString('id-ID')} staff GS terfilter (< 80)`;
   } else {
-    const allScores = filtered
-      .map(r => {
-        const rawVal = val(r, ['nilai', 'Nilai', 'Score', 'Skor']);
-        return (rawVal === '' || rawVal === null || rawVal === undefined) ? null : num(rawVal);
-      })
-      .filter(n => n !== null);
+    const allScores = filtered.map(r => {
+      const rawVal = val(r, ['nilai', 'Nilai', 'Score', 'Skor']);
+      return (rawVal === '' || rawVal === null || rawVal === undefined) ? null : num(rawVal);
+    }).filter(n => n !== null);
     const totalScored = allScores.length;
     const cnt100 = allScores.filter(n => Math.round(n) >= 100).length;
     const cnt90 = allScores.filter(n => n >= 90 && Math.round(n) < 100).length;
@@ -2161,11 +2018,15 @@ function render() {
 
     breakdownEl.style.display = 'flex';
     breakdownEl.innerHTML = totalScored
-      ? `<span class="kpi-chip c100" title="Jumlah kemunculan nilai 100">100: ${cnt100} (${pct(cnt100)}%)</span>` +
-        `<span class="kpi-chip c90" title="Jumlah kemunculan nilai 90–99">90–99: ${cnt90} (${pct(cnt90)}%)</span>` +
-        `<span class="kpi-chip c80" title="Jumlah kemunculan nilai 80–89">80–89: ${cnt80} (${pct(cnt80)}%)</span>` +
-        (cntLow ? `<span class="kpi-chip clow" title="Jumlah kemunculan nilai &lt; 80">&lt;80: ${cntLow} (${pct(cntLow)}%)</span>` : '')
+      ? `<span class="kpi-chip c100">100: ${cnt100.toLocaleString('id-ID')} nilai (${pct(cnt100)}%)</span>` +
+        `<span class="kpi-chip c90">90–99: ${cnt90.toLocaleString('id-ID')} nilai (${pct(cnt90)}%)</span>` +
+        `<span class="kpi-chip c80">80–89: ${cnt80.toLocaleString('id-ID')} nilai (${pct(cnt80)}%)</span>` +
+        (cntLow ? `<span class="kpi-chip clow">&lt;80: ${cntLow.toLocaleString('id-ID')} nilai (${pct(cntLow)}%)</span>` : '')
       : '';
+    if (metaNoteEl && totalScored) {
+      metaNoteEl.style.display = 'block';
+      metaNoteEl.textContent = `Distribusi dari ${totalScored.toLocaleString('id-ID')} record nilai (bukan jumlah orang).`;
+    }
 
     const under80Count = buildNSUnder80(filtered).length;
     $('kUnder80').textContent = under80Count.toLocaleString('id-ID');
@@ -2190,6 +2051,31 @@ function render() {
   renderTable();
 }
 
+
+function makeBarGradient(ctx, isHorizontal, score) {
+  if (!ctx) return '#7c3aed';
+  const g = isHorizontal ? ctx.createLinearGradient(0, 0, 520, 0) : ctx.createLinearGradient(0, 0, 0, 300);
+  if (score === null || score === undefined || Number.isNaN(score)) {
+    g.addColorStop(0, '#e2e8f0'); g.addColorStop(1, '#94a3b8');
+    return g;
+  }
+  if (score >= 90) { g.addColorStop(0, '#4ade80'); g.addColorStop(1, '#15803d'); }
+  else if (score >= 80) { g.addColorStop(0, '#fef08a'); g.addColorStop(1, '#ca8a04'); }
+  else { g.addColorStop(0, '#fb7185'); g.addColorStop(1, '#b91c1c'); }
+  return g;
+}
+
+function makePaletteGradients(ctx, count, pairs) {
+  if (!ctx) return pairs.map(p => p[0]);
+  return Array.from({ length: count }, (_, i) => {
+    const [c0, c1] = pairs[i % pairs.length];
+    const g = ctx.createLinearGradient(0, 0, 280, 280);
+    g.addColorStop(0, c0);
+    g.addColorStop(1, c1);
+    return g;
+  });
+}
+
 function renderCharts() {
   if (scoreChart) scoreChart.destroy();
   if (trendChart) trendChart.destroy();
@@ -2198,93 +2084,37 @@ function renderCharts() {
   if (trainerPieChart) trainerPieChart.destroy();
   const trainerPanel = $('gsTrainerPanel');
   if (trainerPanel) trainerPanel.style.display = mode === 'gs' ? '' : 'none';
+  const nsChartsRow = $('nsChartsRow');
+  if (nsChartsRow) nsChartsRow.style.display = mode === 'ns' ? 'grid' : 'none';
   const nsPeriodPanel = $('nsPeriodPanel');
   if (nsPeriodPanel) nsPeriodPanel.style.display = mode === 'ns' ? '' : 'none';
 
-  const gridColor = '#ece7f2';
-  const tickColor = '#665d75';
-  const deepIndigo = '#2f2957';
-  const mutedTeal = '#2e7d7b';
+  const gridColor = '#ece7f2', tickColor = '#665d75', mutedTeal = '#2e7d7b';
 
   if (mode === 'gs') {
     const avg = MONTHS.map(m => {
       const a = filtered.map(r => getMonthScore(r, m)).filter(n => n !== null);
       return a.length ? Number((a.reduce((x, y) => x + y, 0) / a.length).toFixed(2)) : null;
     });
-    const barColors = avg.map(v => scoreToColor(v));
-
-    // Hitung jumlah partisipasi nilai yang terisi per bulan (menggunakan getMonthScore agar semua alias & format terbaca)
     const count = MONTHS.map(m => filtered.filter(r => getMonthScore(r, m) !== null).length);
 
     scoreChart = new Chart($('scoreChart'), {
       type: 'bar',
-      data: {
-        labels: MONTHS,
-        datasets: [{
-          label: 'Rata-rata nilai',
-          data: avg,
-          backgroundColor: barColors,
-          borderRadius: 6,
-          maxBarThickness: 42
-        }]
-      },
+      data: { labels: MONTHS, datasets: [{ label: 'Rata-rata nilai', data: avg, backgroundColor: avg.map(v => makeBarGradient($('scoreChart').getContext('2d'), false, v)), borderRadius: 6, maxBarThickness: 42 }] },
       options: {
-        responsive: true, maintainAspectRatio: false,
-        layout: { padding: { top: 18 } },
-        plugins: {
-          legend: { display: false },
-          datalabels: {
-            display: ctx => ctx.dataset.data[ctx.dataIndex] !== null && ctx.dataset.data[ctx.dataIndex] !== 0,
-            color: (ctx) => {
-              const v = ctx.dataset.data[ctx.dataIndex];
-              return (v >= 80 && v < 90) ? '#3b2500' : '#fff';
-            },
-            font: { weight: 'bold', size: 10 },
-            anchor: 'center', align: 'center',
-            formatter: v => Number(v).toFixed(1)
-          }
-        },
-        scales: {
-          x: { grid: { display: false }, ticks: { color: tickColor } },
-          y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } }
-        }
+        responsive: true, maintainAspectRatio: false, layout: { padding: { top: 18 } },
+        plugins: { legend: { display: false }, datalabels: { display: ctx => ctx.dataset.data[ctx.dataIndex] !== null && ctx.dataset.data[ctx.dataIndex] !== 0, color: ctx => (ctx.dataset.data[ctx.dataIndex] >= 80 && ctx.dataset.data[ctx.dataIndex] < 90) ? '#3b2500' : '#fff', font: { weight: 'bold', size: 10 }, anchor: 'center', align: 'center', formatter: v => Number(v).toFixed(1) } },
+        scales: { x: { grid: { display: false }, ticks: { color: tickColor } }, y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } } }
       }
     });
 
     trendChart = new Chart($('trendChart'), {
       type: 'line',
-      data: {
-        labels: MONTHS,
-        datasets: [{
-          label: 'Jumlah staff dinilai',
-          data: count,
-          borderColor: mutedTeal,
-          backgroundColor: 'rgba(46, 125, 123, 0.14)',
-          fill: true,
-          tension: .32,
-          borderWidth: 2.5,
-          pointRadius: 4,
-          pointBackgroundColor: '#fff',
-          pointBorderColor: mutedTeal,
-          pointBorderWidth: 2
-        }]
-      },
+      data: { labels: MONTHS, datasets: [{ label: 'Jumlah staff dinilai', data: count, borderColor: mutedTeal, backgroundColor: 'rgba(46, 125, 123, 0.14)', fill: true, tension: .32, borderWidth: 2.5, pointRadius: 4, pointBackgroundColor: '#fff', pointBorderColor: mutedTeal, pointBorderWidth: 2 }] },
       options: {
-        responsive: true, maintainAspectRatio: false,
-        layout: { padding: { top: 20 } },
-        plugins: {
-          legend: { display: false },
-          datalabels: {
-            display: ctx => ctx.dataset.data[ctx.dataIndex] > 0,
-            color: mutedTeal, font: { weight: 'bold', size: 10 },
-            anchor: 'end', align: 'top', offset: 4,
-            formatter: v => v
-          }
-        },
-        scales: {
-          x: { grid: { display: false }, ticks: { color: tickColor } },
-          y: { beginAtZero: true, grid: { color: gridColor }, ticks: { precision: 0, color: tickColor } }
-        }
+        responsive: true, maintainAspectRatio: false, layout: { padding: { top: 20 } },
+        plugins: { legend: { display: false }, datalabels: { display: ctx => ctx.dataset.data[ctx.dataIndex] > 0, color: mutedTeal, font: { weight: 'bold', size: 10 }, anchor: 'end', align: 'top', offset: 4, formatter: v => v } },
+        scales: { x: { grid: { display: false }, ticks: { color: tickColor } }, y: { beginAtZero: true, grid: { color: gridColor }, ticks: { precision: 0, color: tickColor } } }
       }
     });
 
@@ -2292,199 +2122,88 @@ function renderCharts() {
     filtered.forEach(r => {
       const tName = String(val(r, ['trainerHO', 'Trainer HO'])).trim() || '(Tanpa Trainer HO)';
       const vals = MONTHS.map(m => getMonthScore(r, m)).filter(n => n !== null);
-      if (!trainerMap.has(tName)) {
-        trainerMap.set(tName, { name: tName, scores: [], staffCount: 0 });
-      }
+      if (!trainerMap.has(tName)) trainerMap.set(tName, { name: tName, scores: [], staffCount: 0 });
       const entry = trainerMap.get(tName);
       entry.staffCount += 1;
       entry.scores.push(...vals);
     });
-
-    const trainerList = Array.from(trainerMap.values())
-      .map(x => ({
-        name: x.name,
-        staffCount: x.staffCount,
-        avg: x.scores.length ? Number((x.scores.reduce((a, b) => a + b, 0) / x.scores.length).toFixed(2)) : null
-      }))
-      .sort((a, b) => (b.avg ?? -1) - (a.avg ?? -1) || a.name.localeCompare(b.name, 'id'));
-
-    const tLabels = trainerList.map(x => x.name);
-    const tAvgs = trainerList.map(x => x.avg);
-    const tCounts = trainerList.map(x => x.staffCount);
-    const tColors = tAvgs.map(v => scoreToColor(v));
+    const trainerList = Array.from(trainerMap.values()).map(x => ({ name: x.name, staffCount: x.staffCount, avg: x.scores.length ? Number((x.scores.reduce((a, b) => a + b, 0) / x.scores.length).toFixed(2)) : null })).sort((a, b) => (b.avg ?? -1) - (a.avg ?? -1) || a.name.localeCompare(b.name, 'id'));
 
     trainerChart = new Chart($('trainerChart'), {
       type: 'bar',
-      data: {
-        labels: tLabels,
-        datasets: [{
-          label: 'Rata-rata Nilai',
-          data: tAvgs,
-          backgroundColor: tColors,
-          borderRadius: 8,
-          barThickness: 28
-        }]
-      },
+      data: { labels: trainerList.map(x => x.name), datasets: [{ label: 'Rata-rata Nilai', data: trainerList.map(x => x.avg), backgroundColor: trainerList.map(x => makeBarGradient($('trainerChart').getContext('2d'), true, x.avg)), borderRadius: 8, barThickness: 28 }] },
       options: {
-        indexAxis: 'y',
-        responsive: true,
-        maintainAspectRatio: false,
-        layout: { padding: { right: 32 } },
-        plugins: {
-          legend: { display: false },
-          datalabels: {
-            display: ctx => ctx.dataset.data[ctx.dataIndex] !== null,
-            color: ctx => {
-              const v = ctx.dataset.data[ctx.dataIndex];
-              return (v >= 80 && v < 90) ? '#3b2500' : '#fff';
-            },
-            font: { weight: 'bold', size: 11 },
-            anchor: 'center',
-            align: 'center',
-            formatter: v => Number(v).toFixed(1)
-          }
-        },
-        scales: {
-          x: { beginAtZero: true, max: 100, grid: { color: gridColor }, ticks: { color: tickColor } },
-          y: { grid: { display: false }, ticks: { color: tickColor, font: { weight: '700', size: 11.5 } } }
-        }
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false, layout: { padding: { right: 32 } },
+        plugins: { legend: { display: false }, datalabels: { display: ctx => ctx.dataset.data[ctx.dataIndex] !== null, color: ctx => (ctx.dataset.data[ctx.dataIndex] >= 80 && ctx.dataset.data[ctx.dataIndex] < 90) ? '#3b2500' : '#fff', font: { weight: 'bold', size: 11 }, anchor: 'center', align: 'center', formatter: v => Number(v).toFixed(1) } },
+        scales: { x: { beginAtZero: true, max: 100, grid: { color: gridColor }, ticks: { color: tickColor } }, y: { grid: { display: false }, ticks: { color: tickColor, font: { weight: '700', size: 11.5 } } } }
       }
     });
 
-    const piePalette = ['#482078', '#2a7f7c', '#d7ad52', '#6d3aa4', '#3f3b7b', '#5f6b85', '#16a34a', '#ea580c'];
+    const trainerPieList = [...trainerList].sort((a, b) => b.staffCount - a.staffCount || a.name.localeCompare(b.name, 'id'));
+    const piePalette = makePaletteGradients($('trainerPieChart').getContext('2d'), trainerPieList.length, [['#a855f7','#3b0764'],['#2dd4bf','#115e59'],['#fde047','#b45309'],['#c084fc','#581c87'],['#60a5fa','#1e3a8a'],['#4ade80','#15803d'],['#fb7185','#9f1239'],['#fb923c','#9a3412']]);
     trainerPieChart = new Chart($('trainerPieChart'), {
       type: 'doughnut',
-      data: {
-        labels: tLabels,
-        datasets: [{
-          data: tCounts,
-          backgroundColor: tLabels.map((_, i) => piePalette[i % piePalette.length]),
-          borderColor: '#fff',
-          borderWidth: 2,
-          hoverOffset: 6
-        }]
-      },
+      data: { labels: trainerPieList.map(x => x.name), datasets: [{ data: trainerPieList.map(x => x.staffCount), backgroundColor: trainerPieList.map((_, i) => piePalette[i % piePalette.length]), borderColor: '#fff', borderWidth: 2, hoverOffset: 6 }] },
       options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: '54%',
-        plugins: {
-          legend: { position: 'right', labels: { boxWidth: 12, color: tickColor, font: { size: 11, weight: '600' } } },
-          datalabels: {
-            display: ctx => ctx.dataset.data[ctx.dataIndex] > 0,
-            color: '#fff',
-            font: { weight: 'bold', size: 10.5 },
-            formatter: (v, ctx) => {
-              const total = ctx.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
-              const pct = total ? Math.round((v / total) * 100) : 0;
-              return `${v}\n(${pct}%)`;
-            }
-          }
-        }
+        responsive: true, maintainAspectRatio: false, cutout: '54%',
+        plugins: { legend: { position: 'right', labels: { boxWidth: 12, color: tickColor, font: { size: 11, weight: '600' } } }, datalabels: { display: ctx => ctx.dataset.data[ctx.dataIndex] > 0, color: '#fff', font: { weight: 'bold', size: 10.5 }, formatter: (v, ctx) => { const total = ctx.chart.data.datasets[0].data.reduce((a, b) => a + b, 0); return `${v}\n(${total ? Math.round((v / total) * 100) : 0}%)`; } } }
       }
     });
-
   } else {
     const bins = ['100', '90–99', '80–89', '<80'];
-    const scores = filtered.map(r => {
-      const rawVal = val(r, ['nilai', 'Nilai', 'Score', 'Skor']);
-      return (rawVal === '' || rawVal === null || rawVal === undefined) ? null : num(rawVal);
-    }).filter(n => n !== null);
+    const scores = filtered.map(r => { const rawVal = val(r, ['nilai', 'Nilai', 'Score', 'Skor']); return (rawVal === '' || rawVal === null || rawVal === undefined) ? null : num(rawVal); }).filter(n => n !== null);
     const counts = [0, 0, 0, 0];
-    scores.forEach(n => {
-      if (Math.round(n) >= 100) counts[0]++;
-      else if (n >= 90) counts[1]++;
-      else if (n >= 80) counts[2]++;
-      else counts[3]++;
-    });
-
-    const scoreCanvas = $('scoreChart');
-    const scoreCtx = scoreCanvas.getContext('2d');
-    const gradStops = [
-      ['#22c55e', '#15803d'], // 100: emerald gradient
-      ['#a3e635', '#4d7c0f'], // 90-99: lime gradient
-      ['#fde047', '#ca8a04'], // 80-89: amber/gold gradient
-      ['#fb7185', '#b91c1c']  // <80: coral/crimson gradient
-    ];
-    const palette = gradStops.map(([start, end], i) => {
-      const g = scoreCtx.createLinearGradient(0, 0, 260, 260);
-      g.addColorStop(0, start);
-      g.addColorStop(1, end);
-      return g;
-    });
+    scores.forEach(n => { if (Math.round(n) >= 100) counts[0]++; else if (n >= 90) counts[1]++; else if (n >= 80) counts[2]++; else counts[3]++; });
+    const scoreCanvas = $('scoreChart'), scoreCtx = scoreCanvas.getContext('2d');
+    const gradStops = [['#22c55e', '#15803d'], ['#a3e635', '#4d7c0f'], ['#fde047', '#ca8a04'], ['#fb7185', '#b91c1c']];
+    const palette = gradStops.map(([start, end]) => { const g = scoreCtx.createLinearGradient(0, 0, 260, 260); g.addColorStop(0, start); g.addColorStop(1, end); return g; });
 
     scoreChart = new Chart(scoreCanvas, {
       type: 'doughnut',
-      data: {
-        labels: bins,
-        datasets: [{
-          data: counts,
-          backgroundColor: palette,
-          borderColor: '#fff',
-          borderWidth: 2.5,
-          hoverOffset: 8
-        }]
-      },
+      data: { labels: bins, datasets: [{ data: counts, backgroundColor: palette, borderColor: '#fff', borderWidth: 2.5, hoverOffset: 8 }] },
       options: {
-        responsive: true, maintainAspectRatio: false,
-        cutout: '56%',
-        plugins: {
-          legend: { position: 'right', labels: { boxWidth: 12, color: tickColor, font: { size: 11, weight: '600' } } },
-          datalabels: {
-            display: ctx => ctx.dataset.data[ctx.dataIndex] > 0,
-            color: (ctx) => ctx.dataIndex === 2 ? '#3b2500' : '#fff',
-            font: { weight: 'bold', size: 11 },
-            formatter: (v, ctx) => {
-              const total = ctx.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
-              const pct = total ? ((v / total) * 100).toFixed(1).replace('.', ',') : '0';
-              return `${v}\n(${pct}%)`;
-            }
-          }
-        }
+        responsive: true, maintainAspectRatio: false, cutout: '56%',
+        plugins: { legend: { position: 'right', labels: { boxWidth: 12, color: tickColor, font: { size: 11, weight: '600' } } }, datalabels: { display: ctx => ctx.dataset.data[ctx.dataIndex] > 0, color: ctx => ctx.dataIndex === 2 ? '#3b2500' : '#fff', font: { weight: 'bold', size: 11 }, formatter: (v, ctx) => { const total = ctx.chart.data.datasets[0].data.reduce((a, b) => a + b, 0); return `${v}\n(${total ? ((v / total) * 100).toFixed(1).replace('.', ',') : '0'}%)`; } } }
       }
     });
 
-    const topics = unique(filtered.map(r => val(r, ['topic', 'Topic'])));
-    const avgs = topics.map(t => {
-      const a = filtered.filter(r => String(val(r, ['topic', 'Topic'])).trim() === t)
-        .map(r => num(val(r, ['nilai', 'Nilai', 'Score', 'Skor']))).filter(n => n !== null);
-      return a.length ? Number((a.reduce((x, y) => x + y, 0) / a.length).toFixed(2)) : null;
+    const NS_TOPIC_ORDER = [
+      'ACE',
+      'Digicares 1',
+      'Digicares 2',
+      'Digicares 3',
+      'Accessories Workshop',
+      'iPhone Family',
+      'iPad Family',
+      'iOS & iPadOS',
+      'Basic Technology',
+      'Mac Family',
+      'macOS',
+      'Apple Watch Family & watchOS'
+    ];
+    const topicOrderIndex = name => {
+      const normName = String(name ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+      const idx = NS_TOPIC_ORDER.findIndex(x => x.toLowerCase() === normName);
+      return idx === -1 ? NS_TOPIC_ORDER.length : idx;
+    };
+    const topicStats = unique(filtered.map(r => val(r, ['topic', 'Topic']))).map(t => {
+      const a = filtered.filter(r => String(val(r, ['topic', 'Topic'])).trim() === t).map(r => num(val(r, ['nilai', 'Nilai', 'Score', 'Skor']))).filter(n => n !== null);
+      return { topic: t, avg: a.length ? Number((a.reduce((x, y) => x + y, 0) / a.length).toFixed(2)) : null };
+    }).sort((a, b) => {
+      const ia = topicOrderIndex(a.topic);
+      const ib = topicOrderIndex(b.topic);
+      if (ia !== ib) return ia - ib;
+      return a.topic.localeCompare(b.topic, 'id');
     });
-    const ptColors = avgs.map(v => scoreToColor(v));
-
+    const topics = topicStats.map(x => x.topic);
+    const avgs = topicStats.map(x => x.avg);
     trendChart = new Chart($('trendChart'), {
       type: 'bar',
-      data: {
-        labels: topics,
-        datasets: [{
-          label: 'Rata-rata Nilai',
-          data: avgs,
-          backgroundColor: ptColors,
-          borderRadius: 8,
-          maxBarThickness: 56
-        }]
-      },
+      data: { labels: topics, datasets: [{ label: 'Rata-rata Nilai', data: avgs, backgroundColor: avgs.map(v => makeBarGradient($('trendChart').getContext('2d'), false, v)), borderRadius: 8, maxBarThickness: 56 }] },
       options: {
-        responsive: true, maintainAspectRatio: false,
-        layout: { padding: { top: 24, right: 12 } },
-        plugins: {
-          legend: { display: false },
-          datalabels: {
-            display: ctx => ctx.dataset.data[ctx.dataIndex] !== null,
-            color: ctx => {
-              const v = ctx.dataset.data[ctx.dataIndex];
-              return (v >= 80 && v < 90) ? '#3b2500' : '#fff';
-            },
-            font: { weight: 'bold', size: 11 },
-            anchor: 'center',
-            align: 'center',
-            formatter: v => Number(v).toFixed(1)
-          }
-        },
-        scales: {
-          y: { beginAtZero: true, max: 100, grid: { color: gridColor }, ticks: { color: tickColor } },
-          x: { grid: { display: false }, ticks: { maxRotation: 30, minRotation: 0, color: tickColor, font: { weight: '600', size: 10.5 } } }
-        }
+        responsive: true, maintainAspectRatio: false, layout: { padding: { top: 24, right: 12 } },
+        plugins: { legend: { display: false }, datalabels: { display: ctx => ctx.dataset.data[ctx.dataIndex] !== null, color: ctx => (ctx.dataset.data[ctx.dataIndex] >= 80 && ctx.dataset.data[ctx.dataIndex] < 90) ? '#3b2500' : '#fff', font: { weight: 'bold', size: 11 }, anchor: 'center', align: 'center', formatter: v => Number(v).toFixed(1) } },
+        scales: { y: { beginAtZero: true, max: 100, grid: { color: gridColor }, ticks: { color: tickColor } }, x: { grid: { display: false }, ticks: { maxRotation: 30, minRotation: 0, color: tickColor, font: { weight: '600', size: 10.5 } } } }
       }
     });
 
@@ -2498,53 +2217,19 @@ function renderCharts() {
       entry.count += 1;
       if (n !== null) entry.scores.push(n);
     });
-
     const periodEntries = Array.from(periodMap.entries()).sort((a, b) => comparePeriodeLabel(a[0], b[0]));
     const pLabels = periodEntries.map(x => x[0]);
     const pAvgs = periodEntries.map(([, x]) => x.scores.length ? Number((x.scores.reduce((a, b) => a + b, 0) / x.scores.length).toFixed(2)) : null);
     const pCounts = periodEntries.map(([, x]) => x.count);
-    const pColors = pAvgs.map(v => scoreToColor(v));
-    const pHint = $('nsPeriodHint');
-    if (pHint) pHint.textContent = `${pLabels.length} periode • Merah <80 • Kuning 80–89,9 • Hijau ≥90`;
+    if ($('nsPeriodHint')) $('nsPeriodHint').textContent = `${pLabels.length} periode • Merah <80 • Kuning 80–89,9 • Hijau ≥90`;
 
     nsPeriodChart = new Chart($('nsPeriodChart'), {
       type: 'bar',
-      data: {
-        labels: pLabels,
-        datasets: [{
-          label: 'Rata-rata Nilai',
-          data: pAvgs,
-          backgroundColor: pColors,
-          borderRadius: 7,
-          maxBarThickness: 54
-        }]
-      },
+      data: { labels: pLabels, datasets: [{ label: 'Rata-rata Nilai', data: pAvgs, backgroundColor: pAvgs.map(v => makeBarGradient($('nsPeriodChart').getContext('2d'), false, v)), borderRadius: 7, maxBarThickness: 54 }] },
       options: {
-        responsive: true, maintainAspectRatio: false,
-        layout: { padding: { top: 20 } },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            callbacks: {
-              afterLabel: ctx => `Jumlah data: ${pCounts[ctx.dataIndex] ?? 0}`
-            }
-          },
-          datalabels: {
-            display: ctx => ctx.dataset.data[ctx.dataIndex] !== null,
-            color: ctx => {
-              const v = ctx.dataset.data[ctx.dataIndex];
-              return (v >= 80 && v < 90) ? '#3b2500' : '#fff';
-            },
-            font: { weight: 'bold', size: 10.5 },
-            anchor: 'center',
-            align: 'center',
-            formatter: v => Number(v).toFixed(1)
-          }
-        },
-        scales: {
-          x: { grid: { display: false }, ticks: { color: tickColor, font: { weight: '700', size: 11 } } },
-          y: { beginAtZero: true, max: 100, grid: { color: gridColor }, ticks: { color: tickColor } }
-        }
+        responsive: true, maintainAspectRatio: false, layout: { padding: { top: 20 } },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { afterLabel: ctx => `Jumlah data: ${pCounts[ctx.dataIndex] ?? 0}` } }, datalabels: { display: ctx => ctx.dataset.data[ctx.dataIndex] !== null, color: ctx => (ctx.dataset.data[ctx.dataIndex] >= 80 && ctx.dataset.data[ctx.dataIndex] < 90) ? '#3b2500' : '#fff', font: { weight: 'bold', size: 10.5 }, anchor: 'center', align: 'center', formatter: v => Number(v).toFixed(1) } },
+        scales: { x: { grid: { display: false }, ticks: { color: tickColor, font: { weight: '700', size: 11 } } }, y: { beginAtZero: true, max: 100, grid: { color: gridColor }, ticks: { color: tickColor } } }
       }
     });
   }
@@ -2556,23 +2241,34 @@ function cellValue(r, h, targetMode = mode) {
     return r[keyMap[h]] ?? val(r, [keyMap[h], h]) ?? '';
   }
   if (targetMode === 'gs') {
-    if (MONTHS.includes(h)) {
-      const n = getMonthScore(r, h);
-      return n !== null ? n : '';
-    }
+    if (MONTHS.includes(h)) { const n = getMonthScore(r, h); return n !== null ? n : ''; }
     return r[GS_MAP[h]] ?? '';
   }
   if (h === 'Periode') return formatPeriodeText(r[NS_MAP[h]] ?? '');
   return r[NS_MAP[h]] ?? '';
 }
 
+function getMainHeaderClass(h, targetMode) {
+  if (h === 'No.' || h === 'No') return 'col-idx';
+  if (h === 'NIK') return 'col-nik';
+  if (targetMode === 'gs' && MONTHS.includes(h)) return 'col-month';
+  if (h === 'Nilai') return 'col-score';
+  if (h === 'Nama') return 'col-name';
+  if (h === 'Store' || h === 'Trainer HO' || h === 'Batch' || h === 'Lokasi') return 'col-store';
+  if (h === 'Periode') return 'col-period';
+  if (h === 'Topic' || h === 'SEED Registered Email') return 'col-wrap';
+  if (h === 'Status') return 'col-status-detail';
+  return '';
+}
+
 function renderTable() {
   const headers = mode === 'gs' ? GS_HEADERS : (mode === 'ns' ? NS_HEADERS : REMIDI_HEADERS);
   const st = sortState[mode];
   $('thead').innerHTML = '<tr>' + headers.map(h => {
-    if (h === 'No.' || h === 'No') return `<th>${escapeHtml(h)}</th>`;
+    const hCls = getMainHeaderClass(h, mode);
+    if (h === 'No.' || h === 'No') return `<th class="${hCls}">${escapeHtml(h)}</th>`;
     const isNum = (mode === 'gs' && MONTHS.includes(h)) || h === 'Nilai';
-    return renderSortableTh(h, mode, h, isNum, isNum ? 'desc' : 'asc');
+    return renderSortableTh(h, mode, h, { alignRight: isNum, defaultDir: isNum ? 'desc' : 'asc', clsExtra: hCls });
   }).join('') + '</tr>';
 
   if (!filtered.length) {
@@ -2581,28 +2277,26 @@ function renderTable() {
   }
 
   const sortedRows = [...filtered].sort((a, b) => {
-    const va = cellValue(a, st.key, mode);
-    const vb = cellValue(b, st.key, mode);
-    const cmp = compareValues(va, vb, st.dir);
-    if (cmp !== 0) return cmp;
-    return String(val(a, ['nama', 'Nama'])).localeCompare(String(val(b, ['nama', 'Nama'])), 'id');
+    const cmp = compareValues(cellValue(a, st.key, mode), cellValue(b, st.key, mode), st.dir);
+    return cmp !== 0 ? cmp : String(val(a, ['nama', 'Nama'])).localeCompare(String(val(b, ['nama', 'Nama'])), 'id');
   });
 
   $('tbody').innerHTML = sortedRows.map(r => '<tr>' + headers.map(h => {
     const v = cellValue(r, h, mode);
+    const cCls = getMainHeaderClass(h, mode);
     const isNum = (mode === 'gs' && MONTHS.includes(h)) || h === 'Nilai';
     if (isNum) {
       const n = num(v);
-      return `<td class="num">${n !== null ? scoreBadgeHtml(n, Number.isInteger(n) ? 0 : 1) : ''}</td>`;
+      return `<td class="num ${cCls}">${n !== null ? scoreBadgeHtml(n, Number.isInteger(n) ? 0 : 1) : ''}</td>`;
     }
-    return `<td>${escapeHtml(v)}</td>`;
+    const titleAttr = (cCls === 'col-name' || cCls === 'col-store' || cCls === 'col-wrap') && v ? ` title="${escapeHtml(v)}"` : '';
+    return `<td class="${cCls}"${titleAttr}>${escapeHtml(v)}</td>`;
   }).join('') + '</tr>').join('');
 }
 
 function autoFitCols(ws, aoa) {
   if (!aoa.length) return;
-  const cols = aoa[0].length;
-  ws['!cols'] = Array.from({ length: cols }, (_, i) => {
+  ws['!cols'] = Array.from({ length: aoa[0].length }, (_, i) => {
     let max = String(aoa[0][i] ?? '').length;
     for (let r = 1; r < Math.min(aoa.length, 300); r++) {
       const len = String(aoa[r][i] ?? '').length;
@@ -2613,46 +2307,31 @@ function autoFitCols(ws, aoa) {
 }
 
 function exportUnder80XLSX() {
-  if (typeof XLSX === 'undefined') {
-    alert('Pustaka ekspor Excel belum selesai dimuat.');
-    return;
-  }
+  if (typeof XLSX === 'undefined') return alert('Pustaka ekspor Excel belum selesai dimuat.');
   const wb = XLSX.utils.book_new();
   if (mode === 'ns') {
     const under80 = buildNSUnder80(getFilteredForMode('ns'));
-    const aoa = [
-      ['No','Nama','Batch','Store','Div','Jumlah Topik','Rata-rata','Terendah','Tertinggi'],
-      ...under80.map((r, i) => [i + 1, r.nama, r.batch, r.store, r.div, r.jmlTopik, r.avg, r.low, r.high])
-    ];
-    const ws = XLSX.utils.aoa_to_sheet(aoa);
-    autoFitCols(ws, aoa);
+    const aoa = [['No','Nama','Batch','Store','Div','Jumlah Topik','Rata-rata','Terendah','Tertinggi'], ...under80.map((r, i) => [i + 1, r.nama, r.batch, r.store, r.div, r.jmlTopik, r.avg, r.low, r.high])];
+    const ws = XLSX.utils.aoa_to_sheet(aoa); autoFitCols(ws, aoa);
     XLSX.utils.book_append_sheet(wb, ws, 'NS Staff Dibawah 80');
     XLSX.writeFile(wb, 'NS_Staff_Dibawah_80.xlsx');
   } else {
     const under80 = buildGSUnder80(getFilteredForMode('gs'));
-    const aoa = [
-      ['No','Nama','NIK','Store','Trainer HO','Bulan Dinilai','Rata-rata','Terendah','Tertinggi'],
-      ...under80.map((r, i) => [i + 1, r.nama, r.nik, r.store, r.trainerHO, r.bulanDinilai, r.avg, r.low, r.high])
-    ];
-    const ws = XLSX.utils.aoa_to_sheet(aoa);
-    autoFitCols(ws, aoa);
+    const aoa = [['No','Nama','NIK','Store','Trainer HO','Bulan Dinilai','Rata-rata','Terendah','Tertinggi'], ...under80.map((r, i) => [i + 1, r.nama, r.nik, r.store, r.trainerHO, r.bulanDinilai, r.avg, r.low, r.high])];
+    const ws = XLSX.utils.aoa_to_sheet(aoa); autoFitCols(ws, aoa);
     XLSX.utils.book_append_sheet(wb, ws, 'GS Staff Dibawah 80');
     XLSX.writeFile(wb, 'GS_Staff_Dibawah_80.xlsx');
   }
 }
 
 function exportXLSX() {
-  if (typeof XLSX === 'undefined') {
-    alert('Pustaka ekspor Excel belum selesai dimuat. Silakan coba beberapa saat lagi.');
-    return;
-  }
+  if (typeof XLSX === 'undefined') return alert('Pustaka ekspor Excel belum selesai dimuat. Silakan coba beberapa saat lagi.');
   const wb = XLSX.utils.book_new();
-  const gsData = getFilteredForMode('gs');
-  const nsData = getFilteredForMode('ns');
+  const gsData = getFilteredForMode('gs'), nsData = getFilteredForMode('ns'), remidiData = getFilteredForMode('remidi');
   const under80GS = buildGSUnder80(gsData);
-
   const gsScores = gsData.flatMap(r => MONTHS.map(m => getMonthScore(r, m)).filter(n => n !== null));
   const nsScores = nsData.map(r => num(val(r, ['nilai', 'Nilai', 'Score', 'Skor']))).filter(n => n !== null);
+
   const kpiAoA = [
     ['LAPORAN RINGKASAN EVALUASI STAFF DIGIMAP', ''],
     ['Waktu Ekspor', new Date().toLocaleString('id-ID')],
@@ -2669,165 +2348,70 @@ function exportXLSX() {
     ['Total Batch NS', unique(nsData.map(r => val(r, ['batch', 'Batch']))).length],
     ['Rata-rata Nilai NS', nsScores.length ? Number((nsScores.reduce((a, b) => a + b, 0) / nsScores.length).toFixed(2)) : '']
   ];
-  const wsKpi = XLSX.utils.aoa_to_sheet(kpiAoA);
-  autoFitCols(wsKpi, kpiAoA);
-  XLSX.utils.book_append_sheet(wb, wsKpi, 'Ringkasan KPI');
+  const wsKpi = XLSX.utils.aoa_to_sheet(kpiAoA); autoFitCols(wsKpi, kpiAoA); XLSX.utils.book_append_sheet(wb, wsKpi, 'Ringkasan KPI');
 
-  const gsRows = [
-    GS_HEADERS,
-    ...gsData.map(r => GS_HEADERS.map(h => {
-      const v = cellValue(r, h, 'gs');
-      if (MONTHS.includes(h)) {
-        const n = num(v);
-        return n !== null ? n : '';
-      }
-      return v ?? '';
-    }))
-  ];
-  const wsGS = XLSX.utils.aoa_to_sheet(gsRows);
-  autoFitCols(wsGS, gsRows);
-  XLSX.utils.book_append_sheet(wb, wsGS, 'GS Data Lengkap');
+  const gsRows = [GS_HEADERS, ...gsData.map(r => GS_HEADERS.map(h => { const v = cellValue(r, h, 'gs'); if (MONTHS.includes(h)) { const n = num(v); return n !== null ? n : ''; } return v ?? ''; }))];
+  const wsGS = XLSX.utils.aoa_to_sheet(gsRows); autoFitCols(wsGS, gsRows); XLSX.utils.book_append_sheet(wb, wsGS, 'GS Data Lengkap');
 
-  const underAoA = [
-    ['No','Nama','NIK','Store','Trainer HO','Bulan Dinilai','Rata-rata','Terendah','Tertinggi'],
-    ...under80GS.map((r, i) => [i + 1, r.nama, r.nik, r.store, r.trainerHO, r.bulanDinilai, r.avg, r.low, r.high])
-  ];
-  const wsUnder = XLSX.utils.aoa_to_sheet(underAoA);
-  autoFitCols(wsUnder, underAoA);
-  XLSX.utils.book_append_sheet(wb, wsUnder, 'GS Staff Dibawah 80');
+  const underAoA = [['No','Nama','NIK','Store','Trainer HO','Bulan Dinilai','Rata-rata','Terendah','Tertinggi'], ...under80GS.map((r, i) => [i + 1, r.nama, r.nik, r.store, r.trainerHO, r.bulanDinilai, r.avg, r.low, r.high])];
+  const wsUnder = XLSX.utils.aoa_to_sheet(underAoA); autoFitCols(wsUnder, underAoA); XLSX.utils.book_append_sheet(wb, wsUnder, 'GS Staff Dibawah 80');
 
-  const topGS = buildTop10Rows(gsData, 'gs');
-  const topGSAoA = [
-    ['Rank','Nama','Store','Trainer HO','Bulan Dinilai','Rata-rata','Tertinggi'],
-    ...topGS.map((r, i) => [i + 1, r.nama, r.store, r.info, r.jml, r.avg, r.high])
-  ];
-  const wsTopGS = XLSX.utils.aoa_to_sheet(topGSAoA);
-  autoFitCols(wsTopGS, topGSAoA);
-  XLSX.utils.book_append_sheet(wb, wsTopGS, 'GS Top 10');
+  const topGSAoA = [['Rank','Nama','Store','Trainer HO','Bulan Dinilai','Rata-rata','Tertinggi'], ...buildTop10Rows(gsData, 'gs').map((r, i) => [i + 1, r.nama, r.store, r.info, r.jml, r.avg, r.high])];
+  const wsTopGS = XLSX.utils.aoa_to_sheet(topGSAoA); autoFitCols(wsTopGS, topGSAoA); XLSX.utils.book_append_sheet(wb, wsTopGS, 'GS Top 10');
 
-  const batchNS = buildNSBatchSummary(nsData);
-  const batchAoA = [
-    ['No','Batch','Periode','Jumlah Peserta','Jumlah Topik','Rata-rata Nilai','Tertinggi','Terendah'],
-    ...batchNS.map((r, i) => [i + 1, r.batch, r.periode, r.jmlPeserta, r.jmlTopik, r.avg ?? '', r.high ?? '', r.low ?? ''])
-  ];
-  const wsBatch = XLSX.utils.aoa_to_sheet(batchAoA);
-  autoFitCols(wsBatch, batchAoA);
-  XLSX.utils.book_append_sheet(wb, wsBatch, 'NS Rata-rata Batch');
+  const batchAoA = [['No','Batch','Periode','Jumlah Peserta','Jumlah Topik','Rata-rata Nilai','Tertinggi','Terendah'], ...buildNSBatchSummary(nsData).map((r, i) => [i + 1, r.batch, r.periode, r.jmlPeserta, r.jmlTopik, r.avg ?? '', r.high ?? '', r.low ?? ''])];
+  const wsBatch = XLSX.utils.aoa_to_sheet(batchAoA); autoFitCols(wsBatch, batchAoA); XLSX.utils.book_append_sheet(wb, wsBatch, 'NS Rata-rata Batch');
 
-  const avgNS = buildNSAverageSummary(nsData);
-  const avgAoA = [
-    ['No','Nama','Store','Div','Batch','Periode','Jumlah Topik','Rata-rata Akhir','Tertinggi'],
-    ...avgNS.map((r, i) => [i + 1, r.nama, r.store, r.div, r.batch, r.periode, r.jmlTopik, r.avg ?? '', r.high ?? ''])
-  ];
-  const wsAvg = XLSX.utils.aoa_to_sheet(avgAoA);
-  autoFitCols(wsAvg, avgAoA);
-  XLSX.utils.book_append_sheet(wb, wsAvg, 'NS Rata-rata Peserta');
+  const avgAoA = [['No','Nama','Store','Div','Batch','Periode','Jumlah Topik','Rata-rata Akhir','Tertinggi'], ...buildNSAverageSummary(nsData).map((r, i) => [i + 1, r.nama, r.store, r.div, r.batch, r.periode, r.jmlTopik, r.avg ?? '', r.high ?? ''])];
+  const wsAvg = XLSX.utils.aoa_to_sheet(avgAoA); autoFitCols(wsAvg, avgAoA); XLSX.utils.book_append_sheet(wb, wsAvg, 'NS Rata-rata Peserta');
 
-  const topNS = buildTop10Rows(nsData, 'ns');
-  const topNSAoA = [
-    ['Rank','Nama','Store','Batch','Jumlah Topik','Rata-rata','Tertinggi'],
-    ...topNS.map((r, i) => [i + 1, r.nama, r.store, r.info, r.jml, r.avg, r.high])
-  ];
-  const wsTopNS = XLSX.utils.aoa_to_sheet(topNSAoA);
-  autoFitCols(wsTopNS, topNSAoA);
-  XLSX.utils.book_append_sheet(wb, wsTopNS, 'NS Top 10');
+  const topNSAoA = [['Rank','Nama','Store','Batch','Jumlah Topik','Rata-rata','Tertinggi'], ...buildTop10Rows(nsData, 'ns').map((r, i) => [i + 1, r.nama, r.store, r.info, r.jml, r.avg, r.high])];
+  const wsTopNS = XLSX.utils.aoa_to_sheet(topNSAoA); autoFitCols(wsTopNS, topNSAoA); XLSX.utils.book_append_sheet(wb, wsTopNS, 'NS Top 10');
 
-  const nsRows = [
-    NS_HEADERS,
-    ...nsData.map(r => NS_HEADERS.map(h => {
-      const v = cellValue(r, h, 'ns');
-      if (h === 'Nilai') {
-        const n = num(v);
-        return n !== null ? n : '';
-      }
-      return v ?? '';
-    }))
-  ];
-  const wsNS = XLSX.utils.aoa_to_sheet(nsRows);
-  autoFitCols(wsNS, nsRows);
-  XLSX.utils.book_append_sheet(wb, wsNS, 'NS Detail Topik');
+  const nsRows = [NS_HEADERS, ...nsData.map(r => NS_HEADERS.map(h => { const v = cellValue(r, h, 'ns'); if (h === 'Nilai') { const n = num(v); return n !== null ? n : ''; } return v ?? ''; }))];
+  const wsNS = XLSX.utils.aoa_to_sheet(nsRows); autoFitCols(wsNS, nsRows); XLSX.utils.book_append_sheet(wb, wsNS, 'NS Detail Topik');
 
-  // --- GS REMIDI (Keseluruhan) ---
-  const remidiData = getFilteredForMode('remidi');
-  const remidiRows = [
-    REMIDI_HEADERS,
-    ...remidiData.map(r => REMIDI_HEADERS.map(h => cellValue(r, h, 'remidi') ?? ''))
-  ];
-  const wsRemidi = XLSX.utils.aoa_to_sheet(remidiRows);
-  autoFitCols(wsRemidi, remidiRows);
-  XLSX.utils.book_append_sheet(wb, wsRemidi, 'GS Remidi Data');
+  const remidiRows = [REMIDI_HEADERS, ...remidiData.map(r => REMIDI_HEADERS.map(h => cellValue(r, h, 'remidi') ?? ''))];
+  const wsRemidi = XLSX.utils.aoa_to_sheet(remidiRows); autoFitCols(wsRemidi, remidiRows); XLSX.utils.book_append_sheet(wb, wsRemidi, 'GS Remidi Data');
 
-  const remidiTop10 = buildRemidiTop10(remidiData);
-  const remidiTopAoA = [
-    ['Rank', 'Nama', 'NIK', 'Store', 'Jumlah Muncul', 'Rincian Status', 'Topic'],
-    ...remidiTop10.map((r, i) => [i + 1, r.nama, r.nik, r.store, r.count, r.statusText, r.topicText])
-  ];
-  const wsRemidiTop = XLSX.utils.aoa_to_sheet(remidiTopAoA);
-  autoFitCols(wsRemidiTop, remidiTopAoA);
-  XLSX.utils.book_append_sheet(wb, wsRemidiTop, 'GS Remidi Top 10');
+  const remidiTopAoA = [['Rank', 'Nama', 'NIK', 'Store', 'Jumlah Muncul', 'Rincian Status', 'Topic'], ...buildRemidiTop10(remidiData).map((r, i) => [i + 1, r.nama, r.nik, r.store, r.count, r.statusText, r.topicText])];
+  const wsRemidiTop = XLSX.utils.aoa_to_sheet(remidiTopAoA); autoFitCols(wsRemidiTop, remidiTopAoA); XLSX.utils.book_append_sheet(wb, wsRemidiTop, 'GS Remidi Top 10');
 
   const rTopicMap = new Map();
   remidiData.forEach(r => {
     const t = String(val(r, ['topic', 'Topic'])).trim() || '(Tanpa Topic)';
     if (!rTopicMap.has(t)) rTopicMap.set(t, { topic: t, total: 0, stores: new Set(), statuses: new Map() });
-    const item = rTopicMap.get(t);
-    item.total += 1;
-    const st = String(val(r, ['store', 'Store'])).trim();
-    if (st) item.stores.add(st);
-    const status = String(val(r, ['status', 'Status'])).trim() || '(Tanpa Status)';
-    item.statuses.set(status, (item.statuses.get(status) || 0) + 1);
+    const item = rTopicMap.get(t); item.total += 1;
+    const st = String(val(r, ['store', 'Store'])).trim(); if (st) item.stores.add(st);
+    const status = String(val(r, ['status', 'Status'])).trim() || '(Tanpa Status)'; item.statuses.set(status, (item.statuses.get(status) || 0) + 1);
   });
-  const rTopicList = Array.from(rTopicMap.values()).sort((a, b) => b.total - a.total || a.topic.localeCompare(b.topic, 'id'));
-  const rTopicAoA = [
-    ['No', 'Topic', 'Total Data', 'Jumlah Store', 'Rincian Status'],
-    ...rTopicList.map((item, i) => [
-      i + 1,
-      item.topic,
-      item.total,
-      item.stores.size,
-      Array.from(item.statuses.entries()).map(([k, v]) => `${k}: ${v}`).join(' • ')
-    ])
-  ];
-  const wsRemidiTopic = XLSX.utils.aoa_to_sheet(rTopicAoA);
-  autoFitCols(wsRemidiTopic, rTopicAoA);
-  XLSX.utils.book_append_sheet(wb, wsRemidiTopic, 'GS Remidi Topic');
+  const rTopicAoA = [['No', 'Topic', 'Total Data', 'Jumlah Store', 'Rincian Status'], ...Array.from(rTopicMap.values()).sort((a, b) => b.total - a.total || a.topic.localeCompare(b.topic, 'id')).map((item, i) => [i + 1, item.topic, item.total, item.stores.size, Array.from(item.statuses.entries()).map(([k, v]) => `${k}: ${v}`).join(' • ')])];
+  const wsRemidiTopic = XLSX.utils.aoa_to_sheet(rTopicAoA); autoFitCols(wsRemidiTopic, rTopicAoA); XLSX.utils.book_append_sheet(wb, wsRemidiTopic, 'GS Remidi Topic');
 
   XLSX.writeFile(wb, 'Digimap_Laporan_Evaluasi_Lengkap.xlsx');
 }
 
 function resetCurrentFilters() {
-  if (mode === 'gs') {
-    filterState.gs = { search: '', store: '', trainer: '' };
-  } else if (mode === 'ns') {
-    filterState.ns = { search: '', store: '', period: '', topic: '' };
-  } else {
-    filterState.remidi = { search: '', store: '', status: '', topic: '' };
-  }
+  if (mode === 'gs') filterState.gs = { search: '', store: '', trainer: '' };
+  else if (mode === 'ns') filterState.ns = { search: '', store: '', period: '', topic: '' };
+  else filterState.remidi = { search: '', store: '', status: '', topic: '' };
   applySavedFiltersToUI();
   render();
 }
 
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
-  if (b.dataset.mode === mode) return;
-  saveCurrentFilters();
-  mode = b.dataset.mode;
-  syncModeControls();
-  applySavedFiltersToUI();
-  render();
+  if (b.dataset.mode === mode) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  saveCurrentFilters(); mode = b.dataset.mode; syncModeControls(); applySavedFiltersToUI(); render();
+  window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
 }));
 
 ['search', 'store', 'trainer', 'period', 'topic', 'statusFilter', 'remidiTopic'].forEach(id => {
-  $(id).addEventListener(id === 'search' ? 'input' : 'change', () => {
-    saveCurrentFilters();
-    render();
-  });
+  $(id).addEventListener(id === 'search' ? 'input' : 'change', () => { saveCurrentFilters(); render(); });
 });
 
 $('btnLihatUnder80').addEventListener('click', openUnder80Modal);
 $('closeUnder80').addEventListener('click', () => $('under80Modal').classList.remove('open'));
-$('under80Modal').addEventListener('click', e => {
-  if (e.target === $('under80Modal')) $('under80Modal').classList.remove('open');
-});
+$('under80Modal').addEventListener('click', e => { if (e.target === $('under80Modal')) $('under80Modal').classList.remove('open'); });
 $('exportUnder80Only').addEventListener('click', exportUnder80XLSX);
 $('resetFilter').addEventListener('click', resetCurrentFilters);
 $('export').addEventListener('click', exportXLSX);
@@ -2840,40 +2424,21 @@ document.addEventListener('click', e => {
 window.addEventListener('offline', () => setStatus('err', '● OFFLINE'));
 window.addEventListener('online', () => fetchData(true, false));
 
-
 function syncModeControls() {
-  document.querySelectorAll('.tab').forEach(x => {
-    const isActive = x.dataset.mode === mode;
-    x.classList.toggle('active', isActive);
-    x.setAttribute('aria-selected', isActive ? 'true' : 'false');
-  });
-  document.querySelectorAll('.dock-btn[data-dock-mode]').forEach(btn => {
-    const isActive = btn.dataset.dockMode === mode;
-    btn.classList.toggle('active', isActive);
-    btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-  });
+  document.querySelectorAll('.tab').forEach(x => { const isActive = x.dataset.mode === mode; x.classList.toggle('active', isActive); x.setAttribute('aria-selected', isActive ? 'true' : 'false'); });
+  document.querySelectorAll('.dock-btn[data-dock-mode]').forEach(btn => { const isActive = btn.dataset.dockMode === mode; btn.classList.toggle('active', isActive); btn.setAttribute('aria-pressed', isActive ? 'true' : 'false'); });
 }
 
 document.querySelectorAll('.dock-btn[data-dock-mode]').forEach(btn => {
   btn.addEventListener('click', () => {
     const target = btn.dataset.dockMode;
-    if (target !== mode) {
-      saveCurrentFilters();
-      mode = target;
-      syncModeControls();
-      applySavedFiltersToUI();
-      render();
-    }
+    if (target !== mode) { saveCurrentFilters(); mode = target; syncModeControls(); applySavedFiltersToUI(); render(); }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 });
 
 const dockExportBtn = $('dockExportBtn');
-if (dockExportBtn) {
-  dockExportBtn.addEventListener('click', () => {
-    exportXLSX();
-  });
-}
+if (dockExportBtn) dockExportBtn.addEventListener('click', exportXLSX);
 syncModeControls();
 
 startNaturalSplash();
@@ -2881,10 +2446,7 @@ applySavedFiltersToUI();
 fetchData(false, true);
 
 window.addEventListener('orientationchange', () => {
-  setTimeout(() => {
-    [scoreChart, trendChart, nsPeriodChart, trainerChart, trainerPieChart, remidiStatusChart, remidiTopicChart]
-      .forEach(ch => { if (ch) ch.resize(); });
-  }, 260);
+  setTimeout(() => { [scoreChart, trendChart, nsPeriodChart, nsBatchChart, trainerChart, trainerPieChart, remidiStatusChart, remidiTopicChart].forEach(ch => { if (ch) ch.resize(); }); }, 260);
 });
 
 clearInterval(healthTimer);
@@ -2893,19 +2455,42 @@ healthTimer = setInterval(() => fetchData(false, false), 25000);
 let slidesData = [], currentSlideIdx = 0, slideAutoTimer = null;
 
 function buildSlidesData() {
-  const gsData = getFilteredForMode('gs');
-  const nsData = getFilteredForMode('ns');
-  const remidiData = getFilteredForMode('remidi');
+  const gsData = getFilteredForMode('gs'), nsData = getFilteredForMode('ns'), remidiData = getFilteredForMode('remidi');
   const gsScores = gsData.flatMap(r => MONTHS.map(m => getMonthScore(r, m)).filter(n => n !== null));
-  const gsAvg = gsScores.length ? (gsScores.reduce((a, b) => a + b, 0) / gsScores.length).toFixed(1) : '—';
+  const gsAvg = gsScores.length ? (gsScores.reduce((a, b) => a + b, 0) / gsScores.length) : null;
+  const gsAvgStr = gsAvg !== null ? gsAvg.toFixed(1) : '—';
+  const gsStores = unique(gsData.map(r => val(r, ['store', 'Store']))).length;
   const gsUnder80 = buildGSUnder80(gsData);
   const gsTop10 = buildTop10Rows(gsData, 'gs');
-  const nsAvgList = buildNSAverageSummary(nsData);
-  const nsScores = nsData.map(r => num(val(r, ['nilai', 'Nilai', 'Score', 'Skor']))).filter(n => n !== null);
-  const nsAvg = nsScores.length ? (nsScores.reduce((a, b) => a + b, 0) / nsScores.length).toFixed(1) : '—';
-  const nsTop10 = buildTop10Rows(nsData, 'ns');
-  const remidiTop10 = buildRemidiTop10(remidiData);
+  const gsPctUnder80 = gsData.length ? ((gsUnder80.length / gsData.length) * 100).toFixed(1) : '0.0';
 
+  // GS Monthly trend
+  const gsMonthly = MONTHS.map(m => {
+    const arr = gsData.map(r => getMonthScore(r, m)).filter(n => n !== null);
+    return { month: m, avg: arr.length ? Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1)) : null, count: arr.length };
+  }).filter(x => x.avg !== null);
+
+  // GS Trainer HO summary
+  const trainerMap = new Map();
+  gsData.forEach(r => {
+    const tName = String(val(r, ['trainerHO', 'Trainer HO'])).trim() || '(Tanpa Trainer HO)';
+    const vals = MONTHS.map(m => getMonthScore(r, m)).filter(n => n !== null);
+    if (!trainerMap.has(tName)) trainerMap.set(tName, { name: tName, staff: 0, scores: [], under80: 0 });
+    const e = trainerMap.get(tName);
+    e.staff += 1;
+    e.scores.push(...vals);
+    if (vals.length && (vals.reduce((a, b) => a + b, 0) / vals.length) < 80) e.under80 += 1;
+  });
+  const trainerRows = Array.from(trainerMap.values())
+    .map(x => ({
+      name: x.name,
+      staff: x.staff,
+      avg: x.scores.length ? (x.scores.reduce((a, b) => a + b, 0) / x.scores.length).toFixed(1) : '—',
+      under80: x.under80
+    }))
+    .sort((a, b) => (parseFloat(b.avg) || -1) - (parseFloat(a.avg) || -1));
+
+  // Remidi summary
   const repeatMap = new Map();
   remidiData.forEach(r => {
     const nama = String(val(r, ['nama', 'Nama'])).trim().toLowerCase();
@@ -2917,6 +2502,40 @@ function buildSlidesData() {
   const rRepeat = Array.from(repeatMap.values()).filter(c => c > 1).length;
   const rStores = unique(remidiData.map(r => val(r, ['store', 'Store']))).length;
   const rTopics = unique(remidiData.map(r => val(r, ['topic', 'Topic']))).length;
+  const remidiTop10 = buildRemidiTop10(remidiData);
+
+  const rTopicMap = new Map();
+  remidiData.forEach(r => {
+    const t = String(val(r, ['topic', 'Topic'])).trim() || '(Tanpa Topic)';
+    if (!rTopicMap.has(t)) rTopicMap.set(t, { topic: t, total: 0, stores: new Set() });
+    const item = rTopicMap.get(t);
+    item.total += 1;
+    const st = String(val(r, ['store', 'Store'])).trim();
+    if (st) item.stores.add(st);
+  });
+  const remidiTopTopics = Array.from(rTopicMap.values())
+    .sort((a, b) => b.total - a.total || a.topic.localeCompare(b.topic, 'id'))
+    .slice(0, 8);
+
+  // NS summary
+  const nsAvgList = buildNSAverageSummary(nsData);
+  const nsBatchList = buildNSBatchSummary(nsData);
+  const nsScores = nsData.map(r => num(val(r, ['nilai', 'Nilai', 'Score', 'Skor']))).filter(n => n !== null);
+  const nsAvg = nsScores.length ? (nsScores.reduce((a, b) => a + b, 0) / nsScores.length) : null;
+  const nsAvgStr = nsAvg !== null ? nsAvg.toFixed(1) : '—';
+  const nsUnder80 = buildNSUnder80(nsData);
+
+  // Management Insights
+  const bestTrainer = trainerRows[0];
+  const topRemidiTopic = remidiTopTopics[0];
+  const bestBatch = nsBatchList[0];
+  const insights = [
+    `General Staff mencatat rata-rata ${gsAvgStr} dari ${gsData.length} staff di ${gsStores} store; terdapat ${gsUnder80.length} staff (${gsPctUnder80}%) dengan rata-rata <80 yang perlu coaching prioritas.`,
+    bestTrainer ? `Performa Trainer HO tertinggi dicapai oleh ${bestTrainer.name} (rata-rata ${bestTrainer.avg} dari ${bestTrainer.staff} staff).` : 'Distribusi Trainer HO siap dievaluasi lebih lanjut setelah data lengkap.',
+    `Pada GS Remidi tercatat ${remidiData.length} kasus dari ${rUnique} staff unik (${rRepeat} orang remidi >1x) di ${rStores} store.`,
+    topRemidiTopic ? `Topik remidi tertinggi adalah "${topRemidiTopic.topic}" (${topRemidiTopic.total} kasus di ${topRemidiTopic.stores.size} store) — perlu penyegaran materi terfokus.` : 'Belum ada topik remidi dominan pada filter aktif.',
+    bestBatch ? `Onboarding New Staff rata-rata ${nsAvgStr} (${nsAvgList.length} peserta, ${nsBatchList.length} batch). Batch terbaik: ${bestBatch.batch} (avg ${bestBatch.avg ?? '—'}).` : `Onboarding New Staff mencatat rata-rata ${nsAvgStr} dari ${nsAvgList.length} peserta unik.`
+  ];
 
   const todayStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
   const modeLabel = mode === 'gs' ? 'GS Digimap' : (mode === 'ns' ? 'NS Digimap' : 'GS Remidi');
@@ -2924,31 +2543,51 @@ function buildSlidesData() {
   return [
     {
       type: 'cover',
-      eyebrow: 'DIGIMAP • LEARNING PERFORMANCE',
-      title: 'Digimap Scoreboard Report',
-      sub: `Executive Summary • Mode Aktif: ${modeLabel} • ${todayStr}`,
+      eyebrow: 'DIGIMAP • EXECUTIVE LEARNING REPORT',
+      title: 'Digimap Scoreboard\nManagement Report',
+      sub: `Ringkasan Kinerja GS, Remidi & New Staff • Filter Aktif: ${modeLabel} • ${todayStr}`,
       footLeft: 'Concept & Curation by Novi Riyanto',
       footRight: 'Digimap Training & Experience'
     },
     {
       type: 'kpis',
-      eyebrow: 'EXECUTIVE SNAPSHOT',
-      title: 'Ringkasan General Staff (GS)',
-      sub: 'Kinerja rata-rata nilai bulanan & cakupan store sesuai filter aktif',
+      eyebrow: '01 • EXECUTIVE SNAPSHOT',
+      title: 'Ringkasan Eksekutif — General Staff (GS)',
+      sub: 'Indikator utama performa nilai bulanan dan cakupan store sesuai filter aktif',
       kpis: [
-        { lbl: 'Total Staff GS', val: gsData.length.toLocaleString('id-ID'), sub: 'Staff terfilter' },
-        { lbl: 'Total Store GS', val: unique(gsData.map(r => val(r, ['store', 'Store']))).length.toLocaleString('id-ID'), sub: 'Cabang unik' },
-        { lbl: 'Rata-rata Nilai', val: gsAvg, sub: 'Skala 0–100' },
-        { lbl: 'Staff < 80', val: gsUnder80.length.toLocaleString('id-ID'), sub: 'Perlu coaching prioritas' }
+        { lbl: 'Total Staff GS', val: gsData.length.toLocaleString('id-ID'), sub: 'Peserta terfilter' },
+        { lbl: 'Total Store', val: gsStores.toLocaleString('id-ID'), sub: 'Cabang unik' },
+        { lbl: 'Rata-rata Nilai', val: gsAvgStr, sub: gsAvg !== null && gsAvg >= 90 ? 'Kategori: Hijau (≥90)' : gsAvg !== null && gsAvg >= 80 ? 'Kategori: Kuning (80–89,9)' : 'Kategori: Merah (<80)' },
+        { lbl: 'Perlu Coaching (<80)', val: gsUnder80.length.toLocaleString('id-ID'), sub: `${gsPctUnder80}% dari total GS` }
       ],
-      footLeft: 'GS Digimap',
+      footLeft: 'GS Digimap • Executive Summary',
       footRight: todayStr
     },
     {
       type: 'table',
-      eyebrow: 'PRESTASI TERBAIK',
+      eyebrow: '02 • TREN & KINERJA TIM',
+      title: 'Performa per Trainer HO — General Staff',
+      sub: 'Perbandingan rata-rata nilai, jumlah staff binaan, dan staff dengan rata-rata <80',
+      headers: ['Rank', 'Trainer HO', 'Staff', 'Rata-rata', 'Staff <80'],
+      rows: trainerRows.slice(0, 10).map((t, i) => [i + 1, t.name, t.staff, t.avg, t.under80]),
+      footLeft: 'GS Digimap • Trainer HO',
+      footRight: todayStr
+    },
+    {
+      type: 'table',
+      eyebrow: '03 • PRIORITAS COACHING GS',
+      title: 'Staff GS Dibawah 80 (Top 10 Terendah)',
+      sub: 'Prioritas pendampingan 1-on-1 untuk meningkatkan standar kompetensi toko',
+      headers: ['No', 'Nama', 'Store', 'Trainer HO', 'Bulan', 'Rata-rata'],
+      rows: gsUnder80.slice(0, 10).map((r, i) => [i + 1, r.nama, r.store, r.trainerHO, r.bulanDinilai, r.avg.toFixed(2)]),
+      footLeft: `GS Digimap • ${gsUnder80.length} Staff <80`,
+      footRight: todayStr
+    },
+    {
+      type: 'table',
+      eyebrow: '04 • PRESTASI TERBAIK GS',
       title: 'Top 10 Nilai Tertinggi — General Staff',
-      sub: '10 peserta dengan rata-rata skor bulanan tertinggi',
+      sub: '10 peserta General Staff dengan capaian rata-rata skor bulanan tertinggi',
       headers: ['Rank', 'Nama', 'Store', 'Trainer HO', 'Bulan', 'Rata-rata'],
       rows: gsTop10.map((r, i) => [i + 1, r.nama, r.store, r.info, r.jml, r.avg.toFixed(2)]),
       footLeft: 'GS Digimap • Top 10',
@@ -2956,50 +2595,69 @@ function buildSlidesData() {
     },
     {
       type: 'kpis',
-      eyebrow: 'REMIDI OVERVIEW',
-      title: 'Ringkasan GS Remidi',
-      sub: 'Jumlah orang unik, total kasus, dan sebaran remidi sesuai filter aktif',
+      eyebrow: '05 • REMIDI OVERVIEW',
+      title: 'Ringkasan Eksekutif — GS Remidi',
+      sub: 'Total staff unik, kasus remidi berulang, dan sebaran toko terdampak',
       kpis: [
-        { lbl: 'Total Orang Remidi', val: rUnique.toLocaleString('id-ID'), sub: `${rRepeat} orang remidi >1x` },
+        { lbl: 'Orang Unik Remidi', val: rUnique.toLocaleString('id-ID'), sub: `${rRepeat} orang remidi >1x` },
         { lbl: 'Total Kasus Remidi', val: remidiData.length.toLocaleString('id-ID'), sub: 'Total baris kejadian' },
         { lbl: 'Store Terdampak', val: rStores.toLocaleString('id-ID'), sub: 'Cabang unik' },
         { lbl: 'Topic Terdampak', val: rTopics.toLocaleString('id-ID'), sub: 'Topik unik' }
       ],
-      footLeft: 'GS Remidi',
+      footLeft: 'GS Remidi • Overview',
       footRight: todayStr
     },
     {
       type: 'table',
-      eyebrow: 'PRIORITAS COACHING',
-      title: 'Top 10 Nama Paling Sering Remidi',
+      eyebrow: '06 • ANALISIS TOPIK REMIDI',
+      title: 'Top 8 Topic Remidi Terbanyak',
+      sub: 'Topik dengan jumlah remidi tertinggi sebagai dasar refreshment training',
+      headers: ['No', 'Topic', 'Total Kasus', 'Store Terdampak'],
+      rows: remidiTopTopics.map((t, i) => [i + 1, t.topic, t.total, t.stores.size]),
+      footLeft: 'GS Remidi • Analisis Topic',
+      footRight: todayStr
+    },
+    {
+      type: 'table',
+      eyebrow: '07 • PRIORITAS REMIDI',
+      title: 'Top 10 Staff Paling Sering Remidi',
       sub: 'Staff dengan frekuensi kemunculan terbanyak pada data GS Remidi',
       headers: ['Rank', 'Nama', 'NIK', 'Store', 'Muncul', 'Topic'],
       rows: remidiTop10.map((r, i) => [i + 1, r.nama, r.nik, r.store, r.count, r.topicText]),
-      footLeft: 'GS Remidi • Top 10',
+      footLeft: 'GS Remidi • Top 10 Repeat',
       footRight: todayStr
     },
     {
       type: 'kpis',
-      eyebrow: 'NEW STAFF ONBOARDING',
-      title: 'Ringkasan New Staff (NS)',
-      sub: 'Akumulasi performa pelatihan New Staff lintas topik & batch',
+      eyebrow: '08 • NEW STAFF ONBOARDING',
+      title: 'Ringkasan New Staff (NS) Digimap',
+      sub: 'Akumulasi performa pelatihan New Staff lintas topik dan batch',
       kpis: [
         { lbl: 'Peserta Unik NS', val: nsAvgList.length.toLocaleString('id-ID'), sub: 'Peserta terfilter' },
-        { lbl: 'Total Batch', val: unique(nsData.map(r => val(r, ['batch', 'Batch']))).length.toLocaleString('id-ID'), sub: 'Batch unik' },
-        { lbl: 'Rata-rata Nilai NS', val: nsAvg, sub: 'Seluruh topik' },
-        { lbl: 'Total Baris Nilai', val: nsScores.length.toLocaleString('id-ID'), sub: 'Data nilai tersedia' }
+        { lbl: 'Total Batch', val: nsBatchList.length.toLocaleString('id-ID'), sub: 'Batch unik' },
+        { lbl: 'Rata-rata Nilai NS', val: nsAvgStr, sub: `${nsScores.length} nilai terekam` },
+        { lbl: 'Peserta NS <80', val: nsUnder80.length.toLocaleString('id-ID'), sub: 'Perlu evaluasi lanjutan' }
       ],
-      footLeft: 'NS Digimap',
+      footLeft: 'NS Digimap • Onboarding',
       footRight: todayStr
     },
     {
       type: 'table',
-      eyebrow: 'PRESTASI ONBOARDING',
-      title: 'Top 10 Nilai Tertinggi — New Staff',
-      sub: '10 peserta New Staff dengan rata-rata akhir tertinggi',
-      headers: ['Rank', 'Nama', 'Store', 'Batch', 'Topik', 'Rata-rata'],
-      rows: nsTop10.map((r, i) => [i + 1, r.nama, r.store, r.info, r.jml, r.avg.toFixed(2)]),
-      footLeft: 'NS Digimap • Top 10',
+      eyebrow: '09 • PERFORMA BATCH NS',
+      title: 'Rata-rata Nilai per Batch (New Staff)',
+      sub: 'Perbandingan kualitas onboarding antar batch sesuai filter aktif',
+      headers: ['No', 'Batch', 'Periode', 'Peserta', 'Topik', 'Rata-rata'],
+      rows: nsBatchList.slice(0, 10).map((b, i) => [i + 1, b.batch, b.periode, b.jmlPeserta, b.jmlTopik, b.avg !== null ? b.avg.toFixed(2) : '—']),
+      footLeft: 'NS Digimap • Batch Summary',
+      footRight: todayStr
+    },
+    {
+      type: 'bullets',
+      eyebrow: '10 • KEY TAKEAWAYS & ACTION PLAN',
+      title: 'Management Insights & Rekomendasi',
+      sub: 'Sorotan utama untuk pengambilan keputusan dan tindak lanjut tim training',
+      bullets: insights,
+      footLeft: 'Digimap Scoreboard • Management Action Plan',
       footRight: todayStr
     }
   ];
@@ -3008,55 +2666,19 @@ function buildSlidesData() {
 function renderSlideAt(idx) {
   if (!slidesData.length) return;
   currentSlideIdx = (idx + slidesData.length) % slidesData.length;
-  const s = slidesData[currentSlideIdx];
-  const card = $('slideCard');
+  const s = slidesData[currentSlideIdx], card = $('slideCard');
   card.className = 'slide-card' + (s.type === 'cover' ? ' cover' : '');
 
   if (s.type === 'cover') {
-    card.innerHTML = `
-      <div>
-        <div class="slide-eyebrow">${escapeHtml(s.eyebrow)}</div>
-        <h2 class="slide-h1">${escapeHtml(s.title)}</h2>
-        <p class="slide-sub">${escapeHtml(s.sub)}</p>
-      </div>
-      <div class="slide-foot"><span>${escapeHtml(s.footLeft)}</span><span>${escapeHtml(s.footRight)}</span></div>
-    `;
+    card.innerHTML = `<div><div class="slide-eyebrow">${escapeHtml(s.eyebrow)}</div><h2 class="slide-h1">${escapeHtml(s.title).replace(/\n/g, '<br>')}</h2><p class="slide-sub">${escapeHtml(s.sub)}</p></div><div class="slide-foot"><span>${escapeHtml(s.footLeft)}</span><span>${escapeHtml(s.footRight)}</span></div>`;
   } else if (s.type === 'kpis') {
-    card.innerHTML = `
-      <div>
-        <div class="slide-eyebrow">${escapeHtml(s.eyebrow)}</div>
-        <h2 class="slide-h1">${escapeHtml(s.title)}</h2>
-        <p class="slide-sub">${escapeHtml(s.sub)}</p>
-        <div class="slide-grid">
-          ${s.kpis.map(k => `
-            <div class="slide-kpi">
-              <div class="sl-lbl">${escapeHtml(k.lbl)}</div>
-              <div class="sl-val">${escapeHtml(k.val)}</div>
-              <div class="sl-sub">${escapeHtml(k.sub)}</div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-      <div class="slide-foot"><span>${escapeHtml(s.footLeft)}</span><span>${escapeHtml(s.footRight)}</span></div>
-    `;
+    card.innerHTML = `<div><div class="slide-eyebrow">${escapeHtml(s.eyebrow)}</div><h2 class="slide-h1">${escapeHtml(s.title)}</h2><p class="slide-sub">${escapeHtml(s.sub)}</p><div class="slide-grid">${s.kpis.map(k => `<div class="slide-kpi"><div class="sl-lbl">${escapeHtml(k.lbl)}</div><div class="sl-val">${escapeHtml(k.val)}</div><div class="sl-sub">${escapeHtml(k.sub)}</div></div>`).join('')}</div></div><div class="slide-foot"><span>${escapeHtml(s.footLeft)}</span><span>${escapeHtml(s.footRight)}</span></div>`;
+  } else if (s.type === 'bullets') {
+    card.innerHTML = `<div><div class="slide-eyebrow">${escapeHtml(s.eyebrow)}</div><h2 class="slide-h1" style="font-size:clamp(20px,2.4vw,30px)">${escapeHtml(s.title)}</h2><p class="slide-sub">${escapeHtml(s.sub)}</p><ul style="margin:18px 0 0;padding-left:20px;display:grid;gap:12px;font-size:clamp(13px,1.35vw,16px);line-height:1.5;color:#2b1548">${s.bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul></div><div class="slide-foot"><span>${escapeHtml(s.footLeft)}</span><span>${escapeHtml(s.footRight)}</span></div>`;
   } else {
-    const bodyHtml = s.rows.length
-      ? s.rows.map(row => `<tr>${row.map((c, i) => `<td${i >= 4 && s.headers[i] !== 'Topic' ? ' class="num"' : ''}>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')
-      : `<tr><td colspan="${s.headers.length}" class="empty">Tidak ada data.</td></tr>`;
-    card.innerHTML = `
-      <div style="overflow:auto">
-        <div class="slide-eyebrow">${escapeHtml(s.eyebrow)}</div>
-        <h2 class="slide-h1" style="font-size:clamp(18px,2.2vw,28px)">${escapeHtml(s.title)}</h2>
-        <p class="slide-sub">${escapeHtml(s.sub)}</p>
-        <table class="slide-table">
-          <thead><tr>${s.headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>
-          <tbody>${bodyHtml}</tbody>
-        </table>
-      </div>
-      <div class="slide-foot"><span>${escapeHtml(s.footLeft)}</span><span>${escapeHtml(s.footRight)}</span></div>
-    `;
+    const bodyHtml = s.rows.length ? s.rows.map(row => `<tr>${row.map((c, i) => { const isTopic = s.headers[i] === 'Topic'; return `<td class="${i >= 2 && !isTopic && !isNaN(Number(String(c).replace(',','.'))) ? 'num' : (isTopic ? 'col-wrap' : '')}">${escapeHtml(c)}</td>`; }).join('')}</tr>`).join('') : `<tr><td colspan="${s.headers.length}" class="empty">Tidak ada data.</td></tr>`;
+    card.innerHTML = `<div style="overflow:auto"><div class="slide-eyebrow">${escapeHtml(s.eyebrow)}</div><h2 class="slide-h1" style="font-size:clamp(18px,2.2vw,28px)">${escapeHtml(s.title)}</h2><p class="slide-sub">${escapeHtml(s.sub)}</p><table class="slide-table"><thead><tr>${s.headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${bodyHtml}</tbody></table></div><div class="slide-foot"><span>${escapeHtml(s.footLeft)}</span><span>${escapeHtml(s.footRight)}</span></div>`;
   }
-
   $('slideCounter').textContent = `${currentSlideIdx + 1} / ${slidesData.length}`;
   $('slideProgressFill').style.width = `${((currentSlideIdx + 1) / slidesData.length) * 100}%`;
 }
@@ -3065,130 +2687,91 @@ function setSlideAutoUI(playing) {
   const btn = $('slideAutoBtn');
   if (!btn) return;
   btn.classList.toggle('active', playing);
-  btn.innerHTML = playing
-    ? '<span class="lbl-full">⏸ Pause</span><span class="lbl-short">⏸ Pause</span>'
-    : '<span class="lbl-full">▶ Auto-Play (8s)</span><span class="lbl-short">▶ Auto</span>';
+  btn.innerHTML = playing ? '<span class="lbl-full">⏸ Pause</span><span class="lbl-short">⏸ Pause</span>' : '<span class="lbl-full">▶ Auto-Play (8s)</span><span class="lbl-short">▶ Auto</span>';
 }
-
-function stopSlideAuto() {
-  if (slideAutoTimer) {
-    clearInterval(slideAutoTimer);
-    slideAutoTimer = null;
-  }
-  setSlideAutoUI(false);
-}
-
-function toggleSlideAuto() {
-  if (slideAutoTimer) {
-    stopSlideAuto();
-  } else {
-    setSlideAutoUI(true);
-    slideAutoTimer = setInterval(() => renderSlideAt(currentSlideIdx + 1), 8000);
-  }
-}
-
+function stopSlideAuto() { if (slideAutoTimer) { clearInterval(slideAutoTimer); slideAutoTimer = null; } setSlideAutoUI(false); }
+function toggleSlideAuto() { if (slideAutoTimer) stopSlideAuto(); else { setSlideAutoUI(true); slideAutoTimer = setInterval(() => renderSlideAt(currentSlideIdx + 1), 8000); } }
 function syncFullscreenBtnUI() {
-  const btn = $('slideFullBtn');
-  if (!btn) return;
+  const btn = $('slideFullBtn'); if (!btn) return;
   const isFull = Boolean(document.fullscreenElement);
   btn.classList.toggle('active', isFull);
-  btn.innerHTML = isFull
-    ? '<span class="lbl-full">✕ Keluar Full</span><span class="lbl-short">✕ Exit</span>'
-    : '<span class="lbl-full">⛶ Fullscreen</span><span class="lbl-short">⛶ Full</span>';
+  btn.innerHTML = isFull ? '<span class="lbl-full">✕ Keluar Full</span><span class="lbl-short">✕ Exit</span>' : '<span class="lbl-full">⛶ Fullscreen</span><span class="lbl-short">⛶ Full</span>';
 }
-
-function openSlideshow() {
-  slidesData = buildSlidesData();
-  $('slideOverlay').classList.add('open');
-  renderSlideAt(0);
-}
-
-function closeSlideshow() {
-  stopSlideAuto();
-  $('slideOverlay').classList.remove('open');
-  if (document.fullscreenElement) {
-    document.exitFullscreen().catch(() => {});
-  }
-}
+function openSlideshow() { slidesData = buildSlidesData(); $('slideOverlay').classList.add('open'); renderSlideAt(0); }
+function closeSlideshow() { stopSlideAuto(); $('slideOverlay').classList.remove('open'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
 
 function exportPPTX() {
-  if (typeof PptxGenJS === 'undefined') {
-    alert('Pustaka PptxGenJS belum selesai dimuat. Pastikan koneksi internet aktif.');
-    return;
-  }
-  const slides = buildSlidesData();
-  const pptx = new PptxGenJS();
-  pptx.layout = 'LAYOUT_WIDE';
+  if (typeof PptxGenJS === 'undefined') return alert('Pustaka PptxGenJS belum selesai dimuat. Pastikan koneksi internet aktif.');
+  const slides = buildSlidesData(), pptx = new PptxGenJS();
+  pptx.layout = 'LAYOUT_WIDE'; // 16:9 widescreen (13.33 x 7.5 in)
   pptx.author = 'Novi Riyanto';
-  pptx.title = 'Digimap Scoreboard Report';
-
-  slides.forEach(s => {
+  pptx.title = 'Digimap Scoreboard Management Report';
+  slides.forEach((s, idx) => {
     const sl = pptx.addSlide();
     if (s.type === 'cover') {
       sl.background = { color: '2E1065' };
-      sl.addText(s.eyebrow, { x: 0.8, y: 2.0, w: 11.7, h: 0.4, fontSize: 13, bold: true, color: 'FDE047', align: 'center' });
-      sl.addText(s.title, { x: 0.8, y: 2.6, w: 11.7, h: 1.0, fontSize: 36, bold: true, color: 'FFFFFF', align: 'center' });
-      sl.addText(s.sub, { x: 0.8, y: 3.7, w: 11.7, h: 0.5, fontSize: 15, color: 'E3D9EF', align: 'center' });
-      sl.addText(`${s.footLeft}  |  ${s.footRight}`, { x: 0.8, y: 6.7, w: 11.7, h: 0.35, fontSize: 10, color: 'D6CAE7', align: 'center' });
+      sl.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.12, fill: { color: 'D4AF37' } });
+      sl.addText(s.eyebrow, { x: 0.8, y: 2.0, w: 11.73, h: 0.4, fontSize: 13, bold: true, color: 'FDE047', align: 'center' });
+      sl.addText(s.title, { x: 0.8, y: 2.55, w: 11.73, h: 1.4, fontSize: 38, bold: true, color: 'FFFFFF', align: 'center', lineSpacingMultiple: 1.1 });
+      sl.addText(s.sub, { x: 0.8, y: 4.15, w: 11.73, h: 0.5, fontSize: 14, color: 'E3D9EF', align: 'center' });
+      sl.addText(`${s.footLeft}  |  ${s.footRight}`, { x: 0.8, y: 6.75, w: 11.73, h: 0.35, fontSize: 10, color: 'D6CAE7', align: 'center' });
     } else if (s.type === 'kpis') {
       sl.background = { color: 'F7F2FD' };
-      sl.addText(s.eyebrow, { x: 0.6, y: 0.45, w: 12, h: 0.3, fontSize: 11, bold: true, color: '581C87' });
-      sl.addText(s.title, { x: 0.6, y: 0.78, w: 12, h: 0.55, fontSize: 26, bold: true, color: '2E1065' });
-      sl.addText(s.sub, { x: 0.6, y: 1.35, w: 12, h: 0.35, fontSize: 12, color: '6B5B82' });
-      const cardW = 2.85, gap = 0.25, startX = 0.6;
+      sl.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.08, fill: { color: '3B106D' } });
+      sl.addText(s.eyebrow, { x: 0.6, y: 0.42, w: 12.1, h: 0.3, fontSize: 11, bold: true, color: '581C87' });
+      sl.addText(s.title, { x: 0.6, y: 0.75, w: 12.1, h: 0.55, fontSize: 26, bold: true, color: '2E1065' });
+      sl.addText(s.sub, { x: 0.6, y: 1.32, w: 12.1, h: 0.35, fontSize: 12, color: '6B5B82' });
+      const cardW = 2.85, gap = 0.24, startX = 0.6;
       s.kpis.forEach((k, i) => {
         const x = startX + i * (cardW + gap);
-        sl.addShape(pptx.ShapeType.roundRect, { x, y: 2.2, w: cardW, h: 2.2, fill: { color: 'FFFFFF' }, line: { color: 'D4AF37', width: 1.2 }, rectRadius: 0.12 });
-        sl.addText(k.lbl.toUpperCase(), { x: x + 0.2, y: 2.45, w: cardW - 0.4, h: 0.35, fontSize: 10, bold: true, color: '6B5B82' });
-        sl.addText(String(k.val), { x: x + 0.2, y: 2.95, w: cardW - 0.4, h: 0.7, fontSize: 30, bold: true, color: '2E1065' });
-        sl.addText(k.sub, { x: x + 0.2, y: 3.75, w: cardW - 0.4, h: 0.4, fontSize: 10.5, color: '6B5B82' });
+        sl.addShape(pptx.ShapeType.roundRect, { x, y: 2.15, w: cardW, h: 2.35, fill: { color: 'FFFFFF' }, line: { color: 'D4AF37', width: 1.2 }, rectRadius: 0.12 });
+        sl.addText(k.lbl.toUpperCase(), { x: x + 0.22, y: 2.45, w: cardW - 0.44, h: 0.35, fontSize: 10, bold: true, color: '6B5B82' });
+        sl.addText(String(k.val), { x: x + 0.22, y: 2.95, w: cardW - 0.44, h: 0.75, fontSize: 32, bold: true, color: '2E1065' });
+        sl.addText(k.sub, { x: x + 0.22, y: 3.8, w: cardW - 0.44, h: 0.45, fontSize: 10.5, color: '6B5B82' });
       });
-      sl.addText(`${s.footLeft}  •  ${s.footRight}`, { x: 0.6, y: 6.9, w: 12, h: 0.3, fontSize: 9.5, color: '6B5B82' });
+      sl.addText(`${s.footLeft}  •  ${s.footRight}`, { x: 0.6, y: 6.9, w: 10.5, h: 0.3, fontSize: 9.5, color: '6B5B82' });
+      sl.addText(`${idx + 1} / ${slides.length}`, { x: 11.4, y: 6.9, w: 1.3, h: 0.3, fontSize: 9.5, color: '6B5B82', align: 'right' });
+    } else if (s.type === 'bullets') {
+      sl.background = { color: 'F7F2FD' };
+      sl.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.08, fill: { color: '3B106D' } });
+      sl.addText(s.eyebrow, { x: 0.6, y: 0.42, w: 12.1, h: 0.3, fontSize: 11, bold: true, color: '581C87' });
+      sl.addText(s.title, { x: 0.6, y: 0.75, w: 12.1, h: 0.55, fontSize: 26, bold: true, color: '2E1065' });
+      sl.addText(s.sub, { x: 0.6, y: 1.32, w: 12.1, h: 0.35, fontSize: 12, color: '6B5B82' });
+      sl.addShape(pptx.ShapeType.roundRect, { x: 0.6, y: 1.9, w: 12.13, h: 4.5, fill: { color: 'FFFFFF' }, line: { color: 'D4AF37', width: 1.0 }, rectRadius: 0.1 });
+      const bulletRuns = s.bullets.map(b => ({ text: b, options: { bullet: true, paraSpaceAfter: 14, color: '1E1033', fontSize: 14 } }));
+      sl.addText(bulletRuns, { x: 0.95, y: 2.25, w: 11.4, h: 3.9, valign: 'top', lineSpacingMultiple: 1.2 });
+      sl.addText(`${s.footLeft}  •  ${s.footRight}`, { x: 0.6, y: 6.9, w: 10.5, h: 0.3, fontSize: 9.5, color: '6B5B82' });
+      sl.addText(`${idx + 1} / ${slides.length}`, { x: 11.4, y: 6.9, w: 1.3, h: 0.3, fontSize: 9.5, color: '6B5B82', align: 'right' });
     } else {
       sl.background = { color: 'F7F2FD' };
-      sl.addText(s.eyebrow, { x: 0.6, y: 0.4, w: 12, h: 0.3, fontSize: 11, bold: true, color: '581C87' });
-      sl.addText(s.title, { x: 0.6, y: 0.7, w: 12, h: 0.5, fontSize: 22, bold: true, color: '2E1065' });
-      sl.addText(s.sub, { x: 0.6, y: 1.18, w: 12, h: 0.3, fontSize: 11, color: '6B5B82' });
+      sl.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.08, fill: { color: '3B106D' } });
+      sl.addText(s.eyebrow, { x: 0.6, y: 0.38, w: 12.1, h: 0.3, fontSize: 11, bold: true, color: '581C87' });
+      sl.addText(s.title, { x: 0.6, y: 0.68, w: 12.1, h: 0.5, fontSize: 22, bold: true, color: '2E1065' });
+      sl.addText(s.sub, { x: 0.6, y: 1.15, w: 12.1, h: 0.3, fontSize: 11, color: '6B5B82' });
       const tblRows = [
         s.headers.map(h => ({ text: h, options: { bold: true, fill: '3B106D', color: 'FFFFFF', fontSize: 10 } })),
         ...s.rows.map((r, ri) => r.map(c => ({ text: String(c), options: { fill: ri % 2 === 0 ? 'FFFFFF' : 'F3E8FF', color: '1E1033', fontSize: 9.5 } })))
       ];
-      sl.addTable(tblRows, { x: 0.6, y: 1.65, w: 12.1, border: { type: 'solid', color: 'DED5E9', pt: 0.5 }, autoPage: false });
-      sl.addText(`${s.footLeft}  •  ${s.footRight}`, { x: 0.6, y: 6.9, w: 12, h: 0.3, fontSize: 9.5, color: '6B5B82' });
+      sl.addTable(tblRows, { x: 0.6, y: 1.6, w: 12.13, border: { type: 'solid', color: 'DED5E9', pt: 0.5 }, autoPage: false });
+      sl.addText(`${s.footLeft}  •  ${s.footRight}`, { x: 0.6, y: 6.9, w: 10.5, h: 0.3, fontSize: 9.5, color: '6B5B82' });
+      sl.addText(`${idx + 1} / ${slides.length}`, { x: 11.4, y: 6.9, w: 1.3, h: 0.3, fontSize: 9.5, color: '6B5B82', align: 'right' });
     }
   });
-
-  pptx.writeFile({ fileName: 'Digimap_Scoreboard_Presentation.pptx' });
+  pptx.writeFile({ fileName: 'Digimap_Scoreboard_Management_Report_16x9.pptx' });
 }
 
-const presentMenuBtn = $('presentMenuBtn');
-const presentMenuPop = $('presentMenuPop');
-function closePresentMenu() {
-  if (!presentMenuPop || !presentMenuBtn) return;
-  presentMenuPop.classList.remove('open');
-  presentMenuBtn.setAttribute('aria-expanded', 'false');
-}
+const presentMenuBtn = $('presentMenuBtn'), presentMenuPop = $('presentMenuPop');
+function closePresentMenu() { if (!presentMenuPop || !presentMenuBtn) return; presentMenuPop.classList.remove('open'); presentMenuBtn.setAttribute('aria-expanded', 'false'); }
 function positionPresentMenu() {
   if (!presentMenuBtn || !presentMenuPop) return;
-  const r = presentMenuBtn.getBoundingClientRect();
-  const popW = Math.max(presentMenuPop.offsetWidth || 200, r.width);
-  let left = r.right - popW;
-  if (left < 10) left = 10;
+  const r = presentMenuBtn.getBoundingClientRect(), popW = Math.max(presentMenuPop.offsetWidth || 200, r.width);
+  let left = r.right - popW; if (left < 10) left = 10;
   if (left + popW > window.innerWidth - 10) left = Math.max(10, window.innerWidth - popW - 10);
-  presentMenuPop.style.top = `${Math.round(r.bottom + 8)}px`;
-  presentMenuPop.style.left = `${Math.round(left)}px`;
-  presentMenuPop.style.minWidth = `${Math.round(Math.max(195, r.width))}px`;
+  presentMenuPop.style.top = `${Math.round(r.bottom + 8)}px`; presentMenuPop.style.left = `${Math.round(left)}px`; presentMenuPop.style.minWidth = `${Math.round(Math.max(195, r.width))}px`;
 }
 if (presentMenuBtn && presentMenuPop) {
-  presentMenuBtn.addEventListener('click', e => {
-    e.stopPropagation();
-    const isOpen = presentMenuPop.classList.toggle('open');
-    presentMenuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    if (isOpen) positionPresentMenu();
-  });
-  document.addEventListener('click', e => {
-    if (!e.target.closest('.menu-wrap') && !e.target.closest('#presentMenuPop')) closePresentMenu();
-  });
+  presentMenuBtn.addEventListener('click', e => { e.stopPropagation(); const isOpen = presentMenuPop.classList.toggle('open'); presentMenuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false'); if (isOpen) positionPresentMenu(); });
+  document.addEventListener('click', e => { if (!e.target.closest('.menu-wrap') && !e.target.closest('#presentMenuPop')) closePresentMenu(); });
   window.addEventListener('scroll', () => { if (presentMenuPop.classList.contains('open')) positionPresentMenu(); }, { passive: true });
   window.addEventListener('resize', () => { if (presentMenuPop.classList.contains('open')) positionPresentMenu(); }, { passive: true });
 }
@@ -3199,70 +2782,33 @@ if ($('slideCloseBtn')) $('slideCloseBtn').addEventListener('click', closeSlides
 if ($('slidePrevBtn')) $('slidePrevBtn').addEventListener('click', () => renderSlideAt(currentSlideIdx - 1));
 if ($('slideNextBtn')) $('slideNextBtn').addEventListener('click', () => renderSlideAt(currentSlideIdx + 1));
 if ($('slideAutoBtn')) $('slideAutoBtn').addEventListener('click', toggleSlideAuto);
-if ($('slideFullBtn')) $('slideFullBtn').addEventListener('click', () => {
-  const el = $('slideOverlay');
-  if (!document.fullscreenElement) {
-    el.requestFullscreen?.().catch(() => {});
-  } else {
-    document.exitFullscreen?.().catch(() => {});
-  }
-});
+if ($('slideFullBtn')) $('slideFullBtn').addEventListener('click', () => { const el = $('slideOverlay'); if (!document.fullscreenElement) el.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.().catch(() => {}); });
 document.addEventListener('fullscreenchange', syncFullscreenBtnUI);
-document.addEventListener('keydown', e => {
-  if (!$('slideOverlay').classList.contains('open')) return;
-  if (e.key === 'ArrowRight') renderSlideAt(currentSlideIdx + 1);
-  else if (e.key === 'ArrowLeft') renderSlideAt(currentSlideIdx - 1);
-  else if (e.key === ' ') { e.preventDefault(); toggleSlideAuto(); }
-  else if (e.key === 'Escape') closeSlideshow();
-});
+document.addEventListener('keydown', e => { if (!$('slideOverlay').classList.contains('open')) return; if (e.key === 'ArrowRight') renderSlideAt(currentSlideIdx + 1); else if (e.key === 'ArrowLeft') renderSlideAt(currentSlideIdx - 1); else if (e.key === ' ') { e.preventDefault(); toggleSlideAuto(); } else if (e.key === 'Escape') closeSlideshow(); });
 let touchStartX = 0;
 $('slideStage')?.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].clientX; }, { passive: true });
-$('slideStage')?.addEventListener('touchend', e => {
-  if (!slidesData.length) return;
-  const dx = e.changedTouches[0].clientX - touchStartX;
-  if (Math.abs(dx) > 48) renderSlideAt(currentSlideIdx + (dx < 0 ? 1 : -1));
-}, { passive: true });
+$('slideStage')?.addEventListener('touchend', e => { if (!slidesData.length) return; const dx = e.changedTouches[0].clientX - touchStartX; if (Math.abs(dx) > 48) renderSlideAt(currentSlideIdx + (dx < 0 ? 1 : -1)); }, { passive: true });
 
-
-// Delegated click handler (capture phase) untuk tombol slideshow & export
 document.addEventListener('click', e => {
-  const btn = e.target.closest('button');
-  if (!btn || !btn.id) return;
+  const btn = e.target.closest('button'); if (!btn || !btn.id) return;
   const id = btn.id;
-  if (id === 'slidePrevBtn') {
-    e.preventDefault(); e.stopPropagation();
-    renderSlideAt(currentSlideIdx - 1);
-  } else if (id === 'slideNextBtn') {
-    e.preventDefault(); e.stopPropagation();
-    renderSlideAt(currentSlideIdx + 1);
-  } else if (id === 'slideAutoBtn') {
-    e.preventDefault(); e.stopPropagation();
-    toggleSlideAuto();
-  } else if (id === 'slideFullBtn') {
-    e.preventDefault(); e.stopPropagation();
-    const el = $('slideOverlay');
-    if (!el) return;
-    if (!document.fullscreenElement) el.requestFullscreen?.().catch(() => {});
-    else document.exitFullscreen?.().catch(() => {});
-  } else if (id === 'slidePptxBtn') {
-    e.preventDefault(); e.stopPropagation();
-    exportPPTX();
-  } else if (id === 'slideCloseBtn') {
-    e.preventDefault(); e.stopPropagation();
-    closeSlideshow();
-  } else if (id === 'exportPptxBtn') {
-    e.preventDefault(); e.stopPropagation();
-    closePresentMenu();
-    exportPPTX();
-  } else if (id === 'playSlideBtn') {
-    e.preventDefault(); e.stopPropagation();
-    closePresentMenu();
-    openSlideshow();
-  } else if (id === 'export' || id === 'dlRemidiXlsx' || id === 'dockExportBtn') {
-    e.preventDefault(); e.stopPropagation();
-    exportXLSX();
-  }
+  if (id === 'slidePrevBtn') { e.preventDefault(); e.stopPropagation(); renderSlideAt(currentSlideIdx - 1); }
+  else if (id === 'slideNextBtn') { e.preventDefault(); e.stopPropagation(); renderSlideAt(currentSlideIdx + 1); }
+  else if (id === 'slideAutoBtn') { e.preventDefault(); e.stopPropagation(); toggleSlideAuto(); }
+  else if (id === 'slideFullBtn') { e.preventDefault(); e.stopPropagation(); const el = $('slideOverlay'); if (!el) return; if (!document.fullscreenElement) el.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.().catch(() => {}); }
+  else if (id === 'slidePptxBtn') { e.preventDefault(); e.stopPropagation(); exportPPTX(); }
+  else if (id === 'slideCloseBtn') { e.preventDefault(); e.stopPropagation(); closeSlideshow(); }
+  else if (id === 'exportPptxBtn') { e.preventDefault(); e.stopPropagation(); closePresentMenu(); exportPPTX(); }
+  else if (id === 'playSlideBtn') { e.preventDefault(); e.stopPropagation(); closePresentMenu(); openSlideshow(); }
+  else if (id === 'export' || id === 'dlRemidiXlsx' || id === 'dockExportBtn') { e.preventDefault(); e.stopPropagation(); exportXLSX(); }
 }, true);
+
+if ($('copyShareLinkBtn')) $('copyShareLinkBtn').addEventListener('click', async () => {
+  const valStr = $('shareLinkInput')?.value || '';
+  try { await navigator.clipboard.writeText(valStr); $('copyShareLinkBtn').textContent = '✓ Tersalin'; }
+  catch (_) { $('shareLinkInput')?.select(); document.execCommand('copy'); $('copyShareLinkBtn').textContent = '✓ Tersalin'; }
+  setTimeout(() => { if ($('copyShareLinkBtn')) $('copyShareLinkBtn').textContent = 'Salin'; }, 1800);
+});
 
 </script>
 
